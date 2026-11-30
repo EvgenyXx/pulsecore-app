@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.checkerframework.checker.nullness.qual.NonNull;
+import org.springframework.context.annotation.Profile;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -14,7 +15,7 @@ import org.springframework.security.web.context.HttpSessionSecurityContextReposi
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 import ru.pulsecore.app.player.application.player.PlayerSearchService;
-import ru.pulsecore.app.player.infrastructure.config.SecurityUser;
+import ru.pulsecore.app.player.infrastructure.config.legacy.SecurityUser;
 import ru.pulsecore.app.player.domain.Player;
 import ru.pulsecore.app.player.infrastructure.properties.SecurityProperties;
 import ru.pulsecore.app.player.infrastructure.session.RememberMeService;
@@ -24,6 +25,7 @@ import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor
+@Profile("security-legacy")
 public class SessionRestoreFilter extends OncePerRequestFilter {
 
     private final RememberMeService rememberMeService;

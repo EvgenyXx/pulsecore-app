@@ -38,6 +38,9 @@ public class PlayerAuthenticationService {
     }
 
     private void checkPassword(String rawPassword, Player player) {
+        System.out.println("Encoder: " + passwordEncoder.getClass().getName());
+        System.out.println("Hash prefix: " + player.getPassword().substring(0, 4));
+        System.out.println("Hash length: " + player.getPassword().length());
         if (!passwordEncoder.matches(rawPassword, player.getPassword())) {
             throw new BadCredentialsException();
         }

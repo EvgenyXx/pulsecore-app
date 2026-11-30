@@ -1,13 +1,15 @@
-package ru.pulsecore.app.player.infrastructure.config;
+package ru.pulsecore.app.player.infrastructure.config.legacy;
 
 import lombok.Getter;
+import org.springframework.context.annotation.Profile;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;
 import ru.pulsecore.app.player.domain.Player;
-
+import ru.pulsecore.app.player.infrastructure.config.PlayerSecurityUser;
 
 @Getter
-public class SecurityUser extends User {
+@Profile("security-legacy")
+public class SecurityUser extends User implements PlayerSecurityUser {
 
     private final String playerId;
     private final String playerName;
