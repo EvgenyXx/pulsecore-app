@@ -1,5 +1,3 @@
-// js/admin/admin-scheduler.js
-
 import { AdminAPI } from './admin-api.js';
 
 export async function loadSchedulerStatus() {
@@ -35,6 +33,44 @@ export async function runSchedulerTask(apiMethod) {
     }
 }
 
+export async function syncUpcomingCities() {
+    try {
+        await AdminAPI.syncUpcomingCities();
+        showToast('Синхронизация городов запущена', 'success');
+    } catch (e) {
+        console.error('Ошибка синхронизации городов:', e);
+        showToast('Ошибка запуска: ' + e.message, 'error');
+    }
+}
+
+export async function resyncCityTournaments() {
+    const city = document.getElementById('cityTournamentSyncCity')?.value;
+    const from = document.getElementById('cityTournamentSyncFrom')?.value;
+    const to = document.getElementById('cityTournamentSyncTo')?.value;
+    const button = document.getElementById('cityTournamentSyncBtn');
+
+    if (!city || !from || !to) {
+        showToast('Выбери город и укажи обе даты', 'error');
+        return;
+    }
+
+    try {
+        if (button) button.disabled = true;
+
+        const response = await AdminAPI.resyncCityTournaments(city, from, to);
+
+        showToast(
+            response?.message || 'Массовая синхронизация запущена',
+            'success'
+        );
+    } catch (e) {
+        console.error('Ошибка массовой синхронизации города:', e);
+        showToast('Ошибка запуска: ' + e.message, 'error');
+    } finally {
+        if (button) button.disabled = false;
+    }
+}
+
 function showToast(message, type = 'success') {
     const toast = document.createElement('div');
     const bgColor = type === 'success' ? 'bg-emerald-600' : 'bg-red-500';
@@ -62,17 +98,8 @@ function updateSchedulerUI(isPaused) {
     }
 }
 
-export async function syncUpcomingCities() {
-    try {
-        await AdminAPI.syncUpcomingCities();
-        showToast('Синхронизация городов запущена', 'success');
-    } catch (e) {
-        console.error('Ошибка синхронизации городов:', e);
-        showToast('Ошибка запуска: ' + e.message, 'error');
-    }
-}
-
 window.loadSchedulerStatus = loadSchedulerStatus;
 window.toggleScheduler = toggleScheduler;
 window.runSchedulerTask = runSchedulerTask;
 window.syncUpcomingCities = syncUpcomingCities;
+window.resyncCityTournaments = resyncCityTournaments;

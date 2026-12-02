@@ -23,6 +23,7 @@ public class TournamentResultMapper {
                 .bonus(bonus)
                 .hasRemoved(hasRemoved)
                 .league(league)
+                .place(r.getPlace() > 0 ? r.getPlace() : null)
                 .build();
     }
 }

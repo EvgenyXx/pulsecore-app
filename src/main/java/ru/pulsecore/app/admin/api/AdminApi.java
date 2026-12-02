@@ -128,8 +128,15 @@ public final class AdminApi {
 
     /**
      * Синхронизация городов игроков.
-     * PLAYER_CITIES_SYNC — /players/cities/sync, запустить синхронизацию городов.
+     * PLAYER_CITIES_SYNC — /players/cities/sync, синхронизация городов игроков.
      * Admin.
      */
     public static final String PLAYER_CITIES_SYNC = "/players/cities/sync";
+
+    /**
+     * Синхронизация турниров игроков выбранного города.
+     * CITY_TOURNAMENTS_RESYNC — /players/cities/tournaments/resync, массовая синхронизация турниров.
+     * Admin.
+     */
+    public static final String CITY_TOURNAMENTS_RESYNC = "/players/cities/tournaments/resync";
 }

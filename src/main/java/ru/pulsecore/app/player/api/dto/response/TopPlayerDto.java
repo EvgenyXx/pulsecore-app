@@ -19,6 +19,6 @@ public class TopPlayerDto implements Serializable {
     private String name;
     private DetailPeriod detailPeriod;
     private String primaryLeague;
-    private Integer winrate;
     private City city;
+    private Integer strengthRating;
 }

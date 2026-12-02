@@ -1,6 +1,7 @@
 package ru.pulsecore.app.shared.api.tournament;
 
 import ru.pulsecore.app.admin.api.dto.UpdateTournamentRequest;
+import ru.pulsecore.app.player.domain.enums.City;
 import ru.pulsecore.app.shared.dto.response.AdminCalculateResponse;
 import ru.pulsecore.app.shared.dto.response.AdminTournamentResponse;
 import ru.pulsecore.app.shared.dto.response.MessageResponse;
@@ -10,6 +11,17 @@ import java.util.List;
 import java.util.UUID;
 
 public interface TournamentAdminClient {
+
+    /**
+     * Запускает фоновую синхронизацию турниров всех игроков выбранного города
+     * за указанный период.
+     *
+     * @param city город игроков
+     * @param from начальная дата
+     * @param to   конечная дата
+     * @return сообщение о запуске синхронизации
+     */
+    MessageResponse resyncCity(City city, LocalDate from, LocalDate to);
 
     /**
      * Пересчитывает заработок игрока за указанный период.
@@ -24,6 +36,7 @@ public interface TournamentAdminClient {
 
     /**
      * Удаляет все турниры выбранного игрока.
+     *
      * @param playerId ID игрока
      * @return сообщение с количеством удалённых турниров
      */

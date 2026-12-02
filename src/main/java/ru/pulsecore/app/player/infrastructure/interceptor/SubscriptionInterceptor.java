@@ -9,7 +9,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 import ru.pulsecore.app.player.application.subscription.SubscriptionQueryService;
-import ru.pulsecore.app.player.infrastructure.config.SecurityUser;
+import ru.pulsecore.app.player.infrastructure.config.PlayerSecurityUser;
+import ru.pulsecore.app.player.infrastructure.config.legacy.SecurityUser;
 import ru.pulsecore.app.player.infrastructure.exception.SubscriptionRequiredException;
 import ru.pulsecore.app.shared.exception.UnauthorizedException;
 
@@ -26,7 +27,7 @@ public class SubscriptionInterceptor implements HandlerInterceptor {
                              @NonNull HttpServletResponse response,
                              @NonNull Object handler) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null || !auth.isAuthenticated() || !(auth.getPrincipal() instanceof SecurityUser user)) {
+        if (auth == null || !auth.isAuthenticated() || !(auth.getPrincipal() instanceof PlayerSecurityUser user)) {
             throw new UnauthorizedException();
         }
 

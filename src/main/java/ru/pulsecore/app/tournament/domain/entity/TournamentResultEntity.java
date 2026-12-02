@@ -52,4 +52,7 @@ public class TournamentResultEntity {
     @Column(nullable = false)
     private String league;
 
+    @Column
+    private Integer place;
+
 }

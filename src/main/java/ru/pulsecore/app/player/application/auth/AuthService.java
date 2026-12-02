@@ -3,23 +3,27 @@ package ru.pulsecore.app.player.application.auth;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Profile;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import ru.pulsecore.app.player.application.mapper.PlayerMapper;
-import ru.pulsecore.app.player.application.player.PlayerSearchService;
-import ru.pulsecore.app.player.infrastructure.config.SecurityUser;
 import ru.pulsecore.app.player.api.dto.response.AuthResponse;
 import ru.pulsecore.app.player.api.dto.response.MeResponse;
+import ru.pulsecore.app.player.application.mapper.PlayerMapper;
+import ru.pulsecore.app.player.application.player.PlayerSearchService;
+import ru.pulsecore.app.player.application.profile.ThemeService;
 import ru.pulsecore.app.player.domain.Player;
+import ru.pulsecore.app.player.infrastructure.config.PlayerSecurityUser;
+import ru.pulsecore.app.player.infrastructure.config.PlayerSecurityUserFactory;
 import ru.pulsecore.app.player.infrastructure.repository.PlayerRepository;
 import ru.pulsecore.app.player.infrastructure.session.RememberMeService;
-import ru.pulsecore.app.player.application.profile.ThemeService;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+
+@Profile("security-legacy")
 @Service
 @RequiredArgsConstructor
 public class AuthService {
@@ -30,20 +34,31 @@ public class AuthService {
     private final ThemeService themeService;
     private final RememberMeService rememberMeService;
     private final PlayerRepository playerRepository;
+    private final PlayerSecurityUserFactory securityUserFactory;
 
-
-    public AuthResponse login(String email, String rawPassword, HttpSession session, HttpServletResponse response) {
+    public AuthResponse login(String email, String rawPassword, HttpSession session,
+                              HttpServletResponse response) {
         Player player = authenticationService.authenticate(email, rawPassword);
         AuthResponse authResponse = playerMapper.toAuthResponse(player);
 
-        SecurityUser securityUser = new SecurityUser(player);
+        PlayerSecurityUser securityUser = securityUserFactory.create(player);
+
         UsernamePasswordAuthenticationToken authToken =
-                new UsernamePasswordAuthenticationToken(securityUser, null, securityUser.getAuthorities());
+                new UsernamePasswordAuthenticationToken(
+                        securityUser,
+                        null,
+                        securityUser.getAuthorities()
+                );
+
         SecurityContextHolder.getContext().setAuthentication(authToken);
-        session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
-                SecurityContextHolder.getContext());
+
+        session.setAttribute(
+                HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
+                SecurityContextHolder.getContext()
+        );
 
         rememberMeService.set(response, player.getId().toString());
+
         return authResponse;
     }
 

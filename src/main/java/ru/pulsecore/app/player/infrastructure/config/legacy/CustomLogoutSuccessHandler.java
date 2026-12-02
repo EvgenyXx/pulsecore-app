@@ -1,4 +1,4 @@
-package ru.pulsecore.app.player.infrastructure.config;
+package ru.pulsecore.app.player.infrastructure.config.legacy;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
