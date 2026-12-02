@@ -12,7 +12,8 @@ import java.util.List;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class TopLeagueResponse  implements Serializable {
+public class TopLeagueResponse implements Serializable {
+
     private List<TopPlayerDto> top5;
     private int playerPosition;
     private int playerTournaments;

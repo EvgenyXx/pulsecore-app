@@ -9,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import ru.pulsecore.app.tournament.domain.entity.TournamentResultEntity;
 import ru.pulsecore.app.tournament.infrastructure.repository.projection.*;
+
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -18,14 +19,54 @@ import java.util.UUID;
 @Repository
 public interface TournamentResultRepository extends JpaRepository<TournamentResultEntity, Long> {
 
+    @Modifying
+    @Query("""
+            UPDATE TournamentResultEntity r
+            SET r.place = :place
+            WHERE r.playerId = :playerId
+              AND r.tournament.externalId = :externalId
+              AND r.place IS NULL
+            """)
+    int updateMissingPlace(
+            @Param("playerId") UUID playerId,
+            @Param("externalId") Long externalId,
+            @Param("place") Integer place
+    );
+
+
     @Query(value = """
-            SELECT 
-                player_id AS playerId, 
-                COUNT(id) AS tournaments, 
-                COALESCE(SUM(amount), 0) AS totalAmount,
-                CAST(ROUND(CAST(COALESCE(AVG(amount), 0) AS numeric), 0) AS double precision) AS averageAmount
+            SELECT
+                player_id AS playerId,
+                league AS league,
+                COUNT(*) FILTER (WHERE place = 1) AS firstPlaces,
+                COUNT(*) FILTER (WHERE place = 2) AS secondPlaces,
+                COUNT(*) FILTER (WHERE place = 3) AS thirdPlaces,
+                COUNT(*) FILTER (WHERE place = 4) AS fourthPlaces
             FROM tournament_results
-            WHERE player_id IN (:playerIds) 
+            WHERE player_id IN (:playerIds)
+              AND date BETWEEN :start AND :end
+              AND place BETWEEN 1 AND 4
+            GROUP BY player_id, league
+            """, nativeQuery = true)
+    List<PlayerLeaguePlaceStatsProjection> getPlaceStatsByLeague(
+            @Param("playerIds") Set<UUID> playerIds,
+            @Param("start") LocalDate start,
+            @Param("end") LocalDate end
+    );
+
+
+    @Query(value = """
+            SELECT
+                player_id AS playerId,
+                COUNT(id) AS tournaments,
+                COALESCE(SUM(amount), 0) AS totalAmount,
+                CAST(ROUND(CAST(COALESCE(AVG(amount), 0) AS numeric), 0) AS double precision) AS averageAmount,
+                COUNT(*) FILTER (WHERE place = 1) AS firstPlaces,
+                COUNT(*) FILTER (WHERE place = 2) AS secondPlaces,
+                COUNT(*) FILTER (WHERE place = 3) AS thirdPlaces,
+                COUNT(*) FILTER (WHERE place = 4) AS fourthPlaces
+            FROM tournament_results
+            WHERE player_id IN (:playerIds)
               AND date BETWEEN :start AND :end
             GROUP BY player_id
             """, nativeQuery = true)

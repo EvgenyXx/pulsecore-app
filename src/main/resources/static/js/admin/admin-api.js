@@ -1,8 +1,7 @@
-
 const BASE = '/api';
 
 async function apiRequest(endpoint, options = {}) {
-    const res = await fetch(`${BASE}${endpoint}`, { credentials: 'same-origin', ...options });
+    const res = await fetch(`${BASE}${endpoint}`, {credentials: 'same-origin', ...options});
 
     if (!res.ok) {
         const err = await res.json().catch(() => ({}));
@@ -40,7 +39,7 @@ export const AdminAPI = {
     createPlayer: (payload) =>
         apiRequest('/admin/players/create', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {'Content-Type': 'application/json'},
             body: JSON.stringify(payload)
         }),
 
@@ -51,17 +50,17 @@ export const AdminAPI = {
         apiRequest(`/admin/players/${playerId}/roles`),
 
     deletePlayerTournaments: (playerId) =>
-        apiRequest(`/admin/players/${playerId}/tournaments`, { method: 'DELETE' }),
+        apiRequest(`/admin/players/${playerId}/tournaments`, {method: 'DELETE'}),
 
     resyncPlayerTournaments: (playerId, from, to) =>
         apiRequest(`/admin/players/${playerId}/tournaments/resync`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ from, to })
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({from, to})
         }),
 
     deletePlayerAccount: (playerId) =>
-        apiRequest(`/admin/players/${playerId}`, { method: 'DELETE' }),
+        apiRequest(`/admin/players/${playerId}`, {method: 'DELETE'}),
 
     togglePlayerRole: (playerId, role, isGrant) =>
         apiRequest(`/admin/players/${playerId}/roles/${isGrant ? 'grant' : 'revoke'}?role=${role}`, {
@@ -74,22 +73,22 @@ export const AdminAPI = {
         }),
 
     removeSubscription: (playerId) =>
-        apiRequest(`/admin/players/${playerId}/unsubscribe`, { method: 'DELETE' }),
+        apiRequest(`/admin/players/${playerId}/unsubscribe`, {method: 'DELETE'}),
 
     enableSubscription: (playerId) =>
-        apiRequest(`/admin/players/${playerId}/subscription/enable`, { method: 'POST' }),
+        apiRequest(`/admin/players/${playerId}/subscription/enable`, {method: 'POST'}),
 
     activateSubscriptionForPeriod: (playerId, start, end) =>
         apiRequest(`/admin/players/${playerId}/subscription/period`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ start, end })
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({start, end})
         }),
 
     updatePlayer: (playerId, data) =>
         apiRequest(`/admin/players/${playerId}`, {
             method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {'Content-Type': 'application/json'},
             body: JSON.stringify(data)
         }),
 
@@ -98,22 +97,22 @@ export const AdminAPI = {
     updatePrices: (prices) =>
         apiRequest('/admin/update', {
             method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {'Content-Type': 'application/json'},
             body: JSON.stringify(prices)
         }),
 
-    calculatePlayer: ({ name, startDate, endDate }) =>
+    calculatePlayer: ({name, startDate, endDate}) =>
         apiRequest('/admin/tournaments/calculate', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name, startDate, endDate })
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({name, startDate, endDate})
         }),
 
     broadcast: (message) =>
         apiRequest('/admin/broadcast', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ message })
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({message})
         }),
 
     getPageStats: (days) =>
@@ -134,7 +133,7 @@ export const AdminAPI = {
     updateTournament: (id, data) =>
         apiRequest(`/admin/tournaments/${id}`, {
             method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {'Content-Type': 'application/json'},
             body: JSON.stringify(data)
         }),
 
@@ -142,22 +141,29 @@ export const AdminAPI = {
         apiRequest('/admin/scheduler/status'),
 
     pauseScheduler: () =>
-        apiRequest('/admin/scheduler/pause', { method: 'POST' }),
+        apiRequest('/admin/scheduler/pause', {method: 'POST'}),
 
     resumeScheduler: () =>
-        apiRequest('/admin/scheduler/resume', { method: 'POST' }),
+        apiRequest('/admin/scheduler/resume', {method: 'POST'}),
 
-    checkStart: () => apiRequest('/admin/scheduler/check-start', { method: 'POST' }),
-    processFinished: () => apiRequest('/admin/scheduler/process-finished', { method: 'POST' }),
-    checkNew: () => apiRequest('/admin/scheduler/check-new', { method: 'POST' }),
-    checkChanged: () => apiRequest('/admin/scheduler/check-changed', { method: 'POST' }),
-    checkCanceled: () => apiRequest('/admin/scheduler/check-canceled', { method: 'POST' }),
+    checkStart: () => apiRequest('/admin/scheduler/check-start', {method: 'POST'}),
+    processFinished: () => apiRequest('/admin/scheduler/process-finished', {method: 'POST'}),
+    checkNew: () => apiRequest('/admin/scheduler/check-new', {method: 'POST'}),
+    checkChanged: () => apiRequest('/admin/scheduler/check-changed', {method: 'POST'}),
+    checkCanceled: () => apiRequest('/admin/scheduler/check-canceled', {method: 'POST'}),
     syncUpcomingCities: () =>
-    apiRequest('/admin/players/cities/sync', { method: 'POST' }),
+        apiRequest('/admin/players/cities/sync', {method: 'POST'}),
+    resyncCityTournaments: (city, from, to) => {
+        const params = new URLSearchParams({city, from, to});
+
+        return apiRequest(`/admin/players/cities/tournaments/resync?${params}`, {
+            method: 'POST'
+        });
+    },
 
     getAllSubscriptions: () =>
         apiRequest('/admin/subscriptions/overview'),
 
     logout: () =>
-        fetch(`${BASE}/player/logout`, { method: 'POST', credentials: 'same-origin' })
+        fetch(`${BASE}/player/logout`, {method: 'POST', credentials: 'same-origin'})
 };

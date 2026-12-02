@@ -21,13 +21,19 @@ import java.util.UUID;
 public interface TopLeagueMapper {
 
     @Mapping(target = "detailPeriod", expression = "java(details.get(view.getPlayerId()))")
-    @Mapping(target = "city", source = "city")
-    @Mapping(target = "winrate", expression = "java(TopPlayerMapperHelper.calculateWinrate(details.get(view.getPlayerId())))")
+    @Mapping(
+            target = "strengthRating",
+            expression = "java(TopPlayerMapperHelper.calculateStrengthRating(details.get(view.getPlayerId())))"
+    )
     TopPlayerDto toDto(TopPlayersView view, @Context Map<UUID, DetailPeriod> details);
 
     List<TopPlayerDto> toDtoList(List<TopPlayersView> views, @Context Map<UUID, DetailPeriod> details);
 
-    default TopLeagueResponse toLeagueResponse(List<TopPlayersView> players, UUID playerId, @Context Map<UUID, DetailPeriod> details) {
+    default TopLeagueResponse toLeagueResponse(
+            List<TopPlayersView> players,
+            UUID playerId,
+            @Context Map<UUID, DetailPeriod> details
+    ) {
         return TopLeagueResponse.builder()
                 .top5(toDtoList(players, details))
                 .playerPosition(TopPlayersViewMapperHelper.findPlayerPosition(players, playerId))
@@ -35,7 +41,10 @@ public interface TopLeagueMapper {
                 .build();
     }
 
-    default TopLeagueResponse toLeagueResponseWithoutPlayer(List<TopPlayersView> players, @Context Map<UUID, DetailPeriod> details) {
+    default TopLeagueResponse toLeagueResponseWithoutPlayer(
+            List<TopPlayersView> players,
+            @Context Map<UUID, DetailPeriod> details
+    ) {
         return TopLeagueResponse.builder()
                 .top5(toDtoList(players, details))
                 .playerPosition(0)

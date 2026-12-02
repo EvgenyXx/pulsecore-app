@@ -1,31 +1,32 @@
 package ru.pulsecore.app.tournament.application.calculation.league;
 
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import ru.pulsecore.app.tournament.domain.enums.LegacyMatchStage;
+import ru.pulsecore.app.tournament.domain.enums.Place;
 import ru.pulsecore.app.tournament.domain.model.Match;
 
 @Component
-@Slf4j
 public class PlacementCalculator {
 
     public int calculatePlace(Match match) {
 
-        String stage = match.getStage();
-        int a = match.getScore1();
-
-
-
-
-        if (stage.equals("Финал")) {
-
-            return (a == 4) ? 1 : 2;
+        if (match == null) {
+            return 0;
         }
 
-        if (stage.equals("За 3-е место")) {
-
-            return (a == 4) ? 3 : 4;
+        if (LegacyMatchStage.FINAL.matches(match.getStage())) {
+            if (match.winnerOf().equals(match.getPlayer1())) {
+                return Place.FIRST.getValue();
+            }
+            return Place.SECOND.getValue();
         }
 
+        if (LegacyMatchStage.THIRD_PLACE.matches(match.getStage())) {
+            if (match.winnerOf().equals(match.getPlayer1())) {
+                return Place.THIRD.getValue();
+            }
+            return Place.FOURTH.getValue();
+        }
 
         return 0;
     }
