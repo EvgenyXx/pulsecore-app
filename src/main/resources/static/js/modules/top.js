@@ -1,10 +1,11 @@
+
 import { API } from '../core/api.js';
 import { state } from '../core/state.js';
 import { capitalizeName } from '../core/utils.js';
 import { checkSubscription, subBlockHtml } from './subscription-block.js';
 
 const LEAGUES = ['A', 'B', 'C', 'D', 'SUPER_LEAGUE'];
-const LABELS = {'A': 'A', 'B': 'B', 'C': 'C', 'D': 'D', 'SUPER_LEAGUE': 'SL'};
+const LABELS = { 'A': 'A', 'B': 'B', 'C': 'C', 'D': 'D', 'SUPER_LEAGUE': 'SL' };
 
 const CITY_CODES = {
     'PITER': 'SPB',
@@ -28,9 +29,9 @@ let activeDetailId = null;
 let isCityFetched = false;
 let isCityDropdownOpen = false;
 
-// Управление дропдауном
 window.toggleCityDropdown = function(event) {
     if (event) event.stopPropagation();
+
     const dropdown = document.getElementById('cityDropdown');
     if (!dropdown) return;
 
@@ -48,60 +49,67 @@ window.toggleCityDropdown = function(event) {
 
 function closeCityDropdownOnClickOutside(e) {
     const container = document.getElementById('cityDropdownContainer');
+
     if (container && !container.contains(e.target)) {
         const dropdown = document.getElementById('cityDropdown');
         if (dropdown) dropdown.classList.remove('show');
+
         isCityDropdownOpen = false;
         window.removeEventListener('click', closeCityDropdownOnClickOutside);
     }
 }
 
 window.selectCity = function(cityCode) {
-    // Закрываем дропдаун
     const dropdown = document.getElementById('cityDropdown');
+
     if (dropdown) dropdown.classList.remove('show');
+
     isCityDropdownOpen = false;
     window.removeEventListener('click', closeCityDropdownOnClickOutside);
 
-    // Меняем состояние
     state.currentCity = cityCode;
     activeDetailId = null;
 
-    // Обновляем текст на кнопке
     const btnText = document.querySelector('#cityBtnText');
+
     if (btnText) {
         const city = CITIES.find(c => c.code === cityCode);
         btnText.textContent = city ? city.label : 'Все города';
     }
 
-    // ОБНОВЛЯЕМ ПОДСВЕТКУ В ДРОПДАУНЕ (без пересоздания элементов)
     if (dropdown) {
         const items = dropdown.querySelectorAll('.city-dropdown-item');
+
         items.forEach(item => {
             const itemCode = item.getAttribute('data-code');
+            const checkContainer = item.querySelector('.check-container');
+
             if (itemCode === cityCode) {
                 item.classList.add('selected');
-                // Обновляем галочку внутри (если нужно)
-                const checkContainer = item.querySelector('.check-container');
+
                 if (checkContainer) {
-                    checkContainer.innerHTML = `<svg class="w-4 h-4 text-indigo-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+                    checkContainer.innerHTML = `
+                        <svg class="w-4 h-4 text-indigo-500" viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor" stroke-width="2.5">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>`;
                 }
             } else {
                 item.classList.remove('selected');
-                const checkContainer = item.querySelector('.check-container');
+
                 if (checkContainer) {
-                    checkContainer.innerHTML = `<div class="w-4"></div>`;
+                    checkContainer.innerHTML = '<div class="w-4"></div>';
                 }
             }
         });
     }
 
-    // Перерисовываем список игроков
     refreshTopListOnly(state.currentLeague);
 };
 
 window.toggleTopInfoSheet = function() {
     const overlay = document.getElementById('topInfoSheetOverlay');
+
     if (overlay) {
         overlay.classList.toggle('open');
         document.body.style.overflow = overlay.classList.contains('open') ? 'hidden' : '';
@@ -110,14 +118,30 @@ window.toggleTopInfoSheet = function() {
 
 function getLeagueBadge(league) {
     if (!league) return '';
+
     const label = league === 'SUPER_LEAGUE' ? 'SL' : league;
     return `<span class="league-badge">${label}</span>`;
 }
 
 function getCityBadge(city) {
     if (!city) return '';
+
     const code = CITY_CODES[city] || city.substring(0, 3).toUpperCase();
     return `<span class="city-badge">${code}</span>`;
+}
+
+function getRatingClass(rating) {
+    if (rating >= 70) return 'rating-high';
+    if (rating >= 50) return 'rating-mid';
+    return 'rating-low';
+}
+
+function getPercentage(value) {
+    const number = Number(value);
+
+    if (!Number.isFinite(number)) return 0;
+
+    return Math.min(100, Math.max(0, number));
 }
 
 export async function loadTopWeek(league) {
@@ -125,18 +149,23 @@ export async function loadTopWeek(league) {
     if (!panel) return;
 
     const hasSub = await checkSubscription();
+
     if (!hasSub) {
         panel.innerHTML = subBlockHtml();
         return;
     }
 
-    // === УМНАЯ ПОДСТАНОВКА ГОРОДА ===
     if (!isCityFetched && !state.currentCity) {
         isCityFetched = true;
+
         try {
-            const res = await fetch('/api/player/me', { credentials: 'same-origin' });
+            const res = await fetch('/api/player/me', {
+                credentials: 'same-origin'
+            });
+
             if (res.ok) {
                 const me = await res.json();
+
                 if (me.city) {
                     state.currentCity = me.city;
                 }
@@ -147,7 +176,10 @@ export async function loadTopWeek(league) {
     }
 
     state.currentLeague = league;
-    if (state.currentCity === undefined) state.currentCity = '';
+
+    if (state.currentCity === undefined) {
+        state.currentCity = '';
+    }
 
     const activeCity = CITIES.find(c => c.code === (state.currentCity || '')) || CITIES[0];
     const activeLeagueIndex = league === null ? 0 : LEAGUES.indexOf(league) + 1;
@@ -156,28 +188,46 @@ export async function loadTopWeek(league) {
         <div class="flex items-center justify-between mb-5">
             <div class="flex items-center gap-2">
                 <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400/20 to-amber-600/10 flex items-center justify-center flex-shrink-0">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                         stroke="#fbbf24" stroke-width="2">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                    </svg>
                 </div>
                 <h3 class="text-[17px] font-semibold text-white tracking-tight">Зал славы</h3>
-                <button onclick="toggleTopInfoSheet()" class="flex items-center justify-center w-5 h-5 rounded-full bg-white/10 hover:bg-white/20 text-zinc-400 hover:text-white transition-colors text-[10px] font-bold ml-1" aria-label="Информация">?</button>
+                <button onclick="toggleTopInfoSheet()"
+                        class="flex items-center justify-center w-5 h-5 rounded-full bg-white/10 hover:bg-white/20 text-zinc-400 hover:text-white transition-colors text-[10px] font-bold ml-1"
+                        aria-label="Информация">?</button>
             </div>
-            
-            <!-- КАСТОМНЫЙ ДРОПДАУН -->
+
             <div class="relative" id="cityDropdownContainer">
                 <button onclick="toggleCityDropdown(event)" class="city-selector-btn">
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                        <circle cx="12" cy="10" r="3"></circle>
+                    </svg>
                     <span id="cityBtnText">${activeCity.label}</span>
-                    <svg class="w-3 h-3 text-zinc-500 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                    <svg class="w-3 h-3 text-zinc-500 transition-transform"
+                         viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="6 9 12 15 18 9"/>
+                    </svg>
                 </button>
-                
+
                 <div id="cityDropdown" class="city-dropdown">
                     ${CITIES.map(c => `
-                        <div class="city-dropdown-item ${state.currentCity === c.code ? 'selected' : ''}" data-code="${c.code}" onclick="selectCity('${c.code}')">
+                        <div class="city-dropdown-item ${state.currentCity === c.code ? 'selected' : ''}"
+                             data-code="${c.code}" onclick="selectCity('${c.code}')">
                             <span class="city-name">${c.label}</span>
                             <div class="flex items-center gap-2">
                                 ${c.badge ? `<span class="city-option-badge">${c.badge}</span>` : ''}
                                 <div class="check-container">
-                                    ${state.currentCity === c.code ? `<svg class="w-4 h-4 text-indigo-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>` : `<div class="w-4"></div>`}
+                                    ${state.currentCity === c.code
+                                        ? `<svg class="w-4 h-4 text-indigo-500" viewBox="0 0 24 24"
+                                               fill="none" stroke="currentColor" stroke-width="2.5">
+                                               <polyline points="20 6 9 17 4 12"></polyline>
+                                           </svg>`
+                                        : '<div class="w-4"></div>'}
                                 </div>
                             </div>
                         </div>
@@ -188,43 +238,53 @@ export async function loadTopWeek(league) {
 
         <div class="period-switcher mb-4">
             <div class="period-slider ${state.currentPeriod === 'week' ? 'pos-0' : state.currentPeriod === 'month' ? 'pos-1' : 'pos-2'}"></div>
-            <span class="period-pill ${state.currentPeriod === 'week' ? 'active' : ''}" onclick="switchPeriod('week')">Неделя</span>
-            <span class="period-pill ${state.currentPeriod === 'month' ? 'active' : ''}" onclick="switchPeriod('month')">Месяц</span>
-            <span class="period-pill ${state.currentPeriod === 'year' ? 'active' : ''}" onclick="switchPeriod('year')">Год</span>
+            <span class="period-pill ${state.currentPeriod === 'week' ? 'active' : ''}"
+                  onclick="switchPeriod('week')">Неделя</span>
+            <span class="period-pill ${state.currentPeriod === 'month' ? 'active' : ''}"
+                  onclick="switchPeriod('month')">Месяц</span>
+            <span class="period-pill ${state.currentPeriod === 'year' ? 'active' : ''}"
+                  onclick="switchPeriod('year')">Год</span>
         </div>
-        
+
         <div class="league-switcher mb-5">
             <div class="league-slider pos-${activeLeagueIndex}"></div>
-            <span class="league-pill ${league === null ? 'active' : ''}" data-league="null" onclick="switchLeague(null)">Все</span>
+            <span class="league-pill ${league === null ? 'active' : ''}"
+                  data-league="null" onclick="switchLeague(null)">Все</span>
     `;
 
     LEAGUES.forEach(l => {
         const isActive = l === league;
         const isMy = l === state.primaryLeague;
-        html += `<span class="league-pill ${isActive ? 'active' : ''} ${isMy ? 'my' : ''}" data-league="${l}" onclick="switchLeague('${l}')">${LABELS[l]}</span>`;
+
+        html += `
+            <span class="league-pill ${isActive ? 'active' : ''} ${isMy ? 'my' : ''}"
+                  data-league="${l}" onclick="switchLeague('${l}')">${LABELS[l]}</span>`;
     });
+
     html += '</div>';
 
-    html += `<div id="topWeekWrapper" class="top-list-wrapper"><div id="topWeekList" class="top-list-container"></div></div>`;
+    html += `
+        <div id="topWeekWrapper" class="top-list-wrapper">
+            <div id="topWeekList" class="top-list-container"></div>
+        </div>`;
 
     html += `
         <div id="myPositionBlock" class="my-position-block hidden">
             <div class="my-position-label">Твоя позиция</div>
             <div id="myPositionCard"></div>
-        </div>
-    `;
+        </div>`;
 
     html += `
         <div id="topToggleWrapper" class="mt-4 hidden">
             <button id="topToggleBtn" class="top-toggle-btn-full" onclick="toggleTopList()">
                 Показать всех
             </button>
-        </div>
-    `;
+        </div>`;
 
     panel.innerHTML = html;
 
     const list = document.getElementById('topWeekList');
+
     if (list && !list.dataset.bound) {
         list.dataset.bound = 'true';
         list.addEventListener('click', handleCardClick);
@@ -232,19 +292,30 @@ export async function loadTopWeek(league) {
 
     isExpanded = false;
     activeDetailId = null;
+
     await refreshTopListOnly(league);
 }
 
 export function switchLeague(league) {
     state.currentLeague = league;
+
     const activeIndex = league === null ? 0 : LEAGUES.indexOf(league) + 1;
     const slider = document.querySelector('.league-slider');
-    if (slider) slider.className = `league-slider pos-${activeIndex}`;
 
-    document.querySelectorAll('.league-pill').forEach(pill => pill.classList.remove('active'));
-    const key = league === null ? 'null' : league;
+    if (slider) {
+        slider.className = `league-slider pos-${activeIndex}`;
+    }
+
     document.querySelectorAll('.league-pill').forEach(pill => {
-        if (pill.getAttribute('data-league') === key) pill.classList.add('active');
+        pill.classList.remove('active');
+    });
+
+    const key = league === null ? 'null' : league;
+
+    document.querySelectorAll('.league-pill').forEach(pill => {
+        if (pill.getAttribute('data-league') === key) {
+            pill.classList.add('active');
+        }
     });
 
     activeDetailId = null;
@@ -253,13 +324,22 @@ export function switchLeague(league) {
 
 export function switchPeriod(period) {
     state.currentPeriod = period;
+
     const slider = document.querySelector('.period-slider');
+
     if (slider) {
         slider.className = `period-slider ${period === 'week' ? 'pos-0' : period === 'month' ? 'pos-1' : 'pos-2'}`;
     }
-    document.querySelectorAll('.period-pill').forEach(pill => pill.classList.remove('active'));
+
+    document.querySelectorAll('.period-pill').forEach(pill => {
+        pill.classList.remove('active');
+    });
+
     const target = document.querySelector(`.period-pill[onclick*="'${period}'"]`);
-    if (target) target.classList.add('active');
+
+    if (target) {
+        target.classList.add('active');
+    }
 
     activeDetailId = null;
     refreshTopListOnly(state.currentLeague);
@@ -285,9 +365,11 @@ async function refreshTopListOnly(league) {
         let html = '';
 
         if (fullList.length === 0) {
-            html = `<div class="text-center py-10">
-                <p class="text-[13px] text-zinc-500 mt-3">Нет данных за ${periodLabel}</p>
-            </div>`;
+            html = `
+                <div class="text-center py-10">
+                    <p class="text-[13px] text-zinc-500 mt-3">Нет данных за ${periodLabel}</p>
+                </div>`;
+
             if (toggleWrapper) toggleWrapper.classList.add('hidden');
             if (myPosBlock) myPosBlock.classList.add('hidden');
         } else {
@@ -302,15 +384,12 @@ async function refreshTopListOnly(league) {
                 const isFirst = position === 1;
 
                 const leagueBadge = getLeagueBadge(p.primaryLeague);
-
                 const showCity = !state.currentCity && p.city;
                 const cityBadge = showCity ? getCityBadge(p.city) : '';
 
-                const winrate = p.winrate ?? 0;
-
-                let wrClass = 'wr-low';
-                if (winrate >= 55) wrClass = 'wr-high';
-                else if (winrate >= 45) wrClass = 'wr-mid';
+                const detail = p.detailPeriod || {};
+                const strengthRating = getPercentage(p.strengthRating);
+                const ratingClass = getRatingClass(strengthRating);
 
                 const isHiddenClass = (!isExpanded && position > 5) ? 'hidden-item' : '';
 
@@ -318,50 +397,57 @@ async function refreshTopListOnly(league) {
                 const safeDetails = detailJson.replace(/"/g, '&quot;');
 
                 html += `
-                    <details class="rank-card-details hof-item ${isMe ? 'mine' : ''} ${isFirst ? 'first' : ''} ${isHiddenClass}" 
-                         data-pos="${position}" 
-                         data-details="${safeDetails}"
-                         data-player-id="${p.playerId || ''}"
-                         data-no-swipe="true">
-                        <summary class="rank-card ${wrClass}" style="--winrate: ${winrate}%;">
+                    <details class="rank-card-details hof-item ${isMe ? 'mine' : ''} ${isFirst ? 'first' : ''} ${isHiddenClass}"
+                             data-pos="${position}"
+                             data-details="${safeDetails}"
+                             data-player-id="${p.playerId || ''}"
+                             data-no-swipe="true">
+                        <summary class="rank-card ${ratingClass}" style="--strength: ${strengthRating}%;">
                             <div class="rank-number">${position}</div>
+
                             <div class="flex-1 min-w-0">
                                 <div class="flex items-center justify-between gap-2">
                                     <span class="text-[15px] font-medium text-white truncate">${name}</span>
+
                                     <div class="rank-meta flex items-center gap-2">
-                                        <span class="rank-winrate">${winrate}%</span>
+                                        <span class="rank-strength">${strengthRating}%</span>
                                         ${leagueBadge}
                                         ${cityBadge}
                                     </div>
                                 </div>
                             </div>
                         </summary>
+
                         <div class="rank-details-wrapper"></div>
-                    </details>
-                `;
+                    </details>`;
             });
 
             if (myPosBlock && myPosCard) {
                 if (data.playerPosition > 5 && !isExpanded) {
                     myPosBlock.classList.remove('hidden');
-                    const myBadge = data.playerLeague ? getLeagueBadge(data.playerLeague) : '';
 
-                    const myCityBadge = (!state.currentCity && data.playerCity) ? getCityBadge(data.playerCity) : '';
+                    const myBadge = data.playerLeague ? getLeagueBadge(data.playerLeague) : '';
+                    const myCityBadge = (!state.currentCity && data.playerCity)
+                        ? getCityBadge(data.playerCity)
+                        : '';
 
                     myPosCard.innerHTML = `
                         <div class="rank-card mine" data-no-swipe="true">
                             <div class="rank-number">${data.playerPosition}</div>
+
                             <div class="flex-1 min-w-0">
                                 <div class="flex items-center justify-between gap-2">
-                                    <span class="text-[15px] font-medium text-white truncate">${currentPlayerName || 'Игрок'}</span>
+                                    <span class="text-[15px] font-medium text-white truncate">
+                                        ${currentPlayerName || 'Игрок'}
+                                    </span>
+
                                     <div class="rank-meta">
                                         ${myBadge}
                                         ${myCityBadge}
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                    `;
+                        </div>`;
                 } else {
                     myPosBlock.classList.add('hidden');
                 }
@@ -373,17 +459,23 @@ async function refreshTopListOnly(league) {
         if (isExpanded) {
             container.classList.add('expanded');
             container.classList.remove('collapsed');
+
             if (toggleBtn) toggleBtn.textContent = 'Свернуть';
         } else {
             container.classList.add('collapsed');
             container.classList.remove('expanded');
+
             if (toggleBtn) toggleBtn.textContent = 'Показать всех';
         }
 
     } catch (e) {
-        container.innerHTML = `<div class="text-center py-10">
-            <p class="text-[13px] text-red-400">Ошибка загрузки</p>
-        </div>`;
+        console.error('Ошибка загрузки рейтинга игроков:', e);
+
+        container.innerHTML = `
+            <div class="text-center py-10">
+                <p class="text-[13px] text-red-400">Ошибка загрузки</p>
+            </div>`;
+
         if (toggleWrapper) toggleWrapper.classList.add('hidden');
         if (myPosBlock) myPosBlock.classList.add('hidden');
     }
@@ -405,42 +497,98 @@ function handleCardClick(e) {
 
         const data = JSON.parse(detailJson);
 
+        const winrate = getPercentage(data.winrate);
+        const firstPlaces = data.firstPlaces || 0;
+        const secondPlaces = data.secondPlaces || 0;
+        const thirdPlaces = data.thirdPlaces || 0;
+        const fourthPlaces = data.fourthPlaces || 0;
+
         wrapper.innerHTML = `
             <div class="rd-grid">
                 <div class="rd-item">
                     <span class="rd-label">ТУРНИРЫ</span>
                     <span class="rd-value">${data.tournaments || 0}</span>
                 </div>
+
                 <div class="rd-item">
                     <span class="rd-label">ЗАРАБОТАЛ</span>
-                    <span class="rd-value text-emerald-400">${(data.totalAmount || 0).toLocaleString()} ₽</span>
+                    <span class="rd-value text-emerald-400">
+                        ${(data.totalAmount || 0).toLocaleString()} ₽
+                    </span>
                 </div>
+
                 <div class="rd-item">
                     <span class="rd-label">СРЕДНИЙ ЧЕК</span>
-                    <span class="rd-value">${(data.averageAmount || 0).toLocaleString()} ₽</span>
+                    <span class="rd-value">
+                        ${(data.averageAmount || 0).toLocaleString()} ₽
+                    </span>
                 </div>
+
                 <div class="rd-item">
                     <span class="rd-label">МАТЧИ</span>
                     <span class="rd-value">${data.matchesCount || 0}</span>
                 </div>
+
                 <div class="rd-item">
                     <span class="rd-label">ПОБЕДЫ</span>
                     <span class="rd-value text-emerald-400">${data.wins || 0}</span>
                 </div>
+
                 <div class="rd-item">
                     <span class="rd-label">ПОРАЖЕНИЯ</span>
                     <span class="rd-value text-red-400">${data.loses || 0}</span>
                 </div>
             </div>
-        `;
+
+            <div class="rd-winrate">
+                <div class="rd-winrate-header">
+                    <span class="rd-label">ВИНРЕЙТ ПО МАТЧАМ</span>
+                    <span class="rd-winrate-value">${winrate}%</span>
+                </div>
+
+                <div class="rd-winrate-track">
+                    <div class="rd-winrate-fill" style="width: ${winrate}%"></div>
+                </div>
+            </div>
+
+            <div class="rd-places">
+                <div class="rd-places-title">ЗАНЯТЫЕ МЕСТА</div>
+
+                <div class="rd-places-grid">
+                    <div class="rd-place-item place-first">
+                        <span class="rd-place-number">1</span>
+                        <span class="rd-place-count">${firstPlaces}</span>
+                    </div>
+
+                    <div class="rd-place-item place-second">
+                        <span class="rd-place-number">2</span>
+                        <span class="rd-place-count">${secondPlaces}</span>
+                    </div>
+
+                    <div class="rd-place-item place-third">
+                        <span class="rd-place-number">3</span>
+                        <span class="rd-place-count">${thirdPlaces}</span>
+                    </div>
+
+                    <div class="rd-place-item place-fourth">
+                        <span class="rd-place-number">4</span>
+                        <span class="rd-place-count">${fourthPlaces}</span>
+                    </div>
+                </div>
+            </div>`;
 
         document.querySelectorAll('.rank-card-details').forEach(el => {
-            if (el !== detailsEl) el.open = false;
+            if (el !== detailsEl) {
+                el.open = false;
+            }
         });
 
         const container = document.getElementById('topWeekList');
-        container.classList.remove('collapsed');
-        container.classList.add('expanded');
+
+        if (container) {
+            container.classList.remove('collapsed');
+            container.classList.add('expanded');
+        }
     }
 }
 
@@ -451,33 +599,48 @@ window.toggleTopList = function() {
 
     if (!container || !btn) return;
 
-    document.querySelectorAll('.rank-card-details').forEach(el => el.open = false);
+    document.querySelectorAll('.rank-card-details').forEach(el => {
+        el.open = false;
+    });
 
     if (container.classList.contains('collapsed')) {
         isExpanded = true;
+
         container.classList.remove('collapsed');
         container.classList.add('expanded');
+
         btn.textContent = 'Свернуть';
 
-        container.querySelectorAll('.hidden-item').forEach(el => el.classList.remove('hidden-item'));
+        container.querySelectorAll('.hidden-item').forEach(el => {
+            el.classList.remove('hidden-item');
+        });
+
         if (myPosBlock) myPosBlock.classList.add('hidden');
 
     } else {
         isExpanded = false;
+
         container.classList.remove('expanded');
         container.classList.add('collapsed');
+
         btn.textContent = 'Показать всех';
 
-        container.scrollTo({ top: 0, behavior: 'smooth' });
+        container.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        });
 
         setTimeout(() => {
             const items = container.querySelectorAll('.hof-item');
-            items.forEach((el) => {
-                const pos = parseInt(el.getAttribute('data-pos'));
+
+            items.forEach(el => {
+                const pos = parseInt(el.getAttribute('data-pos'), 10);
+
                 if (pos > 5) {
                     el.classList.add('hidden-item');
                 }
             });
+
             refreshTopListOnly(state.currentLeague);
         }, 400);
     }

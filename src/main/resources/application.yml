@@ -75,6 +75,12 @@ app:
   base-url: ${APP_BASE_URL:http://localhost:8080}
   qr-color: ${QR_COLOR}
   security:
+    remember-me:
+      key: ${REMEMBER_ME_KEY}
+      cookie-name: REMEMBER_ME
+      token-validity-seconds: 2592000
+      max-age-seconds: 2592000
+      secure-cookie: true
     public-urls:
       - /
       - /index.html
@@ -107,10 +113,7 @@ app:
     oauth:
       unknown-email-domain: "@unknown.pulsecore"
 
-  remember-me:
-    cookie-name: REMEMBER_ME
-    max-age-seconds: 2592000
-    same-site: Lax
+
 
   vapid:
     public-key: ${VAPID_PUBLIC_KEY}

@@ -14,15 +14,17 @@ import ru.pulsecore.app.tournament.domain.entity.TournamentResultEntity;
 import ru.pulsecore.app.tournament.domain.model.ParsedResult;
 import ru.pulsecore.app.tournament.infrastructure.config.RateLimiterConfig;
 import ru.pulsecore.app.tournament.infrastructure.util.MonthUtils;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
 
+
 @Service
 @Slf4j
 public class TournamentUrlProcessor {
+
+
 
     private final ResultService resultService;
     private final TournamentSingleProcessor singleProcessor;
@@ -45,6 +47,7 @@ public class TournamentUrlProcessor {
 
     @Transactional
     public void processUrlsForPlayer(List<String> urls, UUID playerId, String playerName) {
+
         List<TournamentEntity> allTournaments = new ArrayList<>();
         List<TournamentMatchEntity> allMatches = new ArrayList<>();
         List<TournamentResultEntity> allResults = new ArrayList<>();
@@ -53,6 +56,8 @@ public class TournamentUrlProcessor {
             try {
                 tournamentRateLimiter.asBlocking().consume(1);
                 ParsedResult parsed = resultService.calculateAll(url);
+                resultPersistence.updateMissingPlaces(parsed, playerId, playerName);
+
 
                 ProcessedTournament processed = singleProcessor.processSingleUrl(parsed, url, playerId, playerName);
 

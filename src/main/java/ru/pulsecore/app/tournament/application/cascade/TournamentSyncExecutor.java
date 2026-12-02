@@ -52,7 +52,7 @@ public class TournamentSyncExecutor {
 
             currentMonth = currentMonth.minusMonths(1);
             if (!currentMonth.isBefore(endMonth)) {
-                SleepUtils.sleepSeconds(30);
+                SleepUtils.sleepSeconds(5);
             }
         }
     }

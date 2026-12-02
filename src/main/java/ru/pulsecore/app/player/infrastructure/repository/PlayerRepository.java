@@ -7,9 +7,11 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import ru.pulsecore.app.player.domain.Player;
+import ru.pulsecore.app.player.domain.enums.City;
 import ru.pulsecore.app.player.infrastructure.repository.projection.PlayerDataProjection;
 import ru.pulsecore.app.player.infrastructure.repository.projection.PlayerLastLoginProjection;
 import ru.pulsecore.app.player.infrastructure.repository.projection.PlayerSubscriptionExpiryProjection;
+import ru.pulsecore.app.player.infrastructure.repository.projection.PlayerSyncProjection;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -19,6 +21,8 @@ import java.util.UUID;
 
 @Repository
 public interface PlayerRepository extends JpaRepository<Player, UUID> {
+
+    List<PlayerSyncProjection> findAllByCity(City city);
 
 
     @Query(value = """

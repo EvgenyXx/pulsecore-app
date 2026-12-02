@@ -599,6 +599,49 @@
                                 </button>
                             </div>
                         </div>
+
+                        <div class="border-t border-white/10 pt-4 mt-4">
+                            <p class="text-white font-semibold mb-3 text-sm">
+                                Массовая синхронизация игроков города
+                            </p>
+
+                            <div class="mb-3">
+                                <label class="text-xs text-zinc-400 mb-1 block" for="cityTournamentSyncCity">
+                                    Город
+                                </label>
+                                <select id="cityTournamentSyncCity" class="input w-full">
+                                    <option value="">Выберите город</option>
+                                    <option value="PITER">Питер</option>
+                                    <option value="ROSTOV">Ростов</option>
+                                    <option value="ORENBURG">Оренбург</option>
+                                    <option value="SARANSK">Саранск</option>
+                                    <option value="USSURIYSK">Уссурийск</option>
+                                </select>
+                            </div>
+
+                            <div class="resync-row mb-3">
+                                <div class="resync-date-field">
+                                    <span class="resync-date-caption">С</span>
+                                    <input id="cityTournamentSyncFrom"
+                                           type="date"
+                                           class="resync-date-input">
+                                </div>
+
+                                <div class="resync-date-field">
+                                    <span class="resync-date-caption">По</span>
+                                    <input id="cityTournamentSyncTo"
+                                           type="date"
+                                           class="resync-date-input">
+                                </div>
+                            </div>
+
+                            <button id="cityTournamentSyncBtn"
+                                    class="btn btn-indigo w-full"
+                                    onclick="resyncCityTournaments()">
+                                Запустить синхронизацию
+                            </button>
+                        </div>
+
                     </div>
                 </div>
 

@@ -1,6 +1,7 @@
 package ru.pulsecore.app.tournament.application.calculation;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import ru.pulsecore.app.shared.dto.response.ResultDto;
 import ru.pulsecore.app.tournament.application.calculation.league.BonusCalculator;
@@ -12,6 +13,7 @@ import java.util.List;
 
 @Component
 @RequiredArgsConstructor
+@Slf4j
 public class ResultBuilder {
 
     private final BonusCalculator bonusCalculator;
@@ -25,9 +27,21 @@ public class ResultBuilder {
 
         for (String player : matchResult.getPointsMap().keySet()) {
 
-            int place = matchResult.getPlaceMap().getOrDefault(player, 0);
+            Integer calculatedPlace = matchResult.getPlaceMap().get(player);
 
-            // Бонус за место — только для standart. Для 4pl_new очки уже включают место.
+            if (calculatedPlace == null || calculatedPlace <= 0) {
+                log.error(
+                        "Не определено место игрока: player={}, placeMap={}, points={}, tournamentType={}, date={}",
+                        player,
+                        matchResult.getPlaceMap(),
+                        matchResult.getPointsMap().get(player),
+                        ctx.getTypeId(),
+                        ctx.getDate()
+                );
+            }
+
+            int place = calculatedPlace != null ? calculatedPlace : 0;
+
             int bonus = isNewFormat ? 0 : bonusCalculator.getBonus(place);
 
             int base = matchResult.getPointsMap().get(player) + bonus;
