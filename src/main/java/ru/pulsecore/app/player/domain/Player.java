@@ -107,6 +107,9 @@ public class Player {
     @Column(name = "last_login_at")
     private LocalDateTime lastLoginAt;
 
+    @Column(name = "earnings_start_date")
+    private LocalDate earningsStartDate;
+
     public boolean hasActiveSubscription() {
         return subscription != null && subscription.isActiveNow();
     }

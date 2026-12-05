@@ -8,10 +8,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import ru.pulsecore.app.player.api.PlayerApi;
-import ru.pulsecore.app.player.api.dto.request.ChangePasswordRequest;
-import ru.pulsecore.app.player.api.dto.request.SetThemeRequest;
-import ru.pulsecore.app.player.api.dto.request.UpdateProfileRequest;
-import ru.pulsecore.app.player.api.dto.request.VerifyPasswordRequest;
+import ru.pulsecore.app.player.api.dto.request.*;
 import ru.pulsecore.app.player.api.dto.response.NotificationsStatusResponse;
 import ru.pulsecore.app.player.api.dto.response.PlayerProfileResponse;
 import ru.pulsecore.app.player.application.profile.ProfileFacade;
@@ -19,7 +16,7 @@ import ru.pulsecore.app.shared.dto.response.MessageResponse;
 import ru.pulsecore.app.shared.security.CurrentPlayer;
 import ru.pulsecore.app.shared.security.PlayerPrincipal;
 
-import java.util.Map;
+
 
 @Tag(name = "Player", description = "Профиль игрока: настройки, безопасность, тема")
 @RequestMapping(PlayerApi.BASE_PATH)
@@ -28,6 +25,15 @@ import java.util.Map;
 public class ProfileController {
 
     private final ProfileFacade profileFacade;
+
+    @Operation(summary = "Изменить начальную дату периода заработка")
+    @PutMapping(PlayerApi.EARNINGS_START_DATE)
+    public ResponseEntity<MessageResponse> updateEarningsStartDate(
+            @CurrentPlayer PlayerPrincipal principal,
+            @Valid @RequestBody UpdateEarningsStartDateRequest request) {
+        profileFacade.updateEarningsStartDate(principal.playerId(), request.startDate());
+        return ResponseEntity.ok(new MessageResponse(PlayerApi.OK));
+    }
 
     @Operation(summary = "Подтвердить текущий пароль")
     @PostMapping(PlayerApi.VERIFY_PASSWORD)
@@ -81,7 +87,7 @@ public class ProfileController {
 
     @Operation(summary = "Получить QR-код для авторизации")
     @GetMapping(PlayerApi.QR)
-    public ResponseEntity<byte[]> getQrCode(){
+    public ResponseEntity<byte[]> getQrCode() {
         return ResponseEntity.ok()
                 .contentType(MediaType.IMAGE_PNG)
                 .body(profileFacade.generateQrCode());

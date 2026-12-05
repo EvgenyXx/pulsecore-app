@@ -1,3 +1,4 @@
+
 export async function apiRequest(endpoint, options = {}) {
     const res = await fetch(endpoint, { credentials: 'same-origin', ...options });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -14,6 +15,16 @@ export const API = {
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ halls: hallsStr })
+    }),
+
+    updateEarningsStartDate: (startDate) => fetch('/api/player/earnings/start-date', {
+        method: 'PUT',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ startDate })
+    }).then(res => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res;
     }),
 
     getMyLineups: (date, page = 0, size = 7) => apiRequest(`/api/tournament/my?date=${date}&page=${page}&size=${size}`),

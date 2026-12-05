@@ -76,6 +76,14 @@ public final class PlayerApi {
 
 
     /**
+     * Настройки заработка.
+     * EARNINGS_START_DATE — изменение начальной даты периода заработка.
+     * Profile.
+     */
+    public static final String EARNINGS_START_DATE = "/earnings/start-date";
+
+
+    /**
      * Онлайн трансляции.
      * BASE_PATH — базовый путь для онлайн API.
      * Online.

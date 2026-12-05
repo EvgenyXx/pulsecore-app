@@ -13,6 +13,7 @@
 
     <script type="module">
         import {initThemeSync} from '/js/modules/theme-sync.js';
+
         initThemeSync();
     </script>
 
@@ -1033,19 +1034,25 @@
                 <!-- Блок 1 -->
                 <div style="margin-bottom: 24px;">
                     <div style="color: #ffffff; font-weight: 600; font-size: 15px; margin-bottom: 6px;">Рейтинг</div>
-                    <div>Игроки сортируются по сумме заработка. Кто больше поднял за выбранный период — тот и на вершине. Список обновляется автоматически.</div>
+                    <div>Игроки сортируются по сумме заработка за выбранный период. Список обновляется автоматически.
+                    </div>
                 </div>
 
                 <div style="height: 1px; background: rgba(255, 255, 255, 0.08); margin: 20px 0;"></div>
 
                 <!-- Блок 2 -->
                 <div style="margin-bottom: 24px;">
-                    <div style="color: #ffffff; font-weight: 600; font-size: 15px; margin-bottom: 8px;">Цвета и проценты</div>
-                    <div style="margin-bottom: 12px;">Цифра рядом с именем — это процент побед.</div>
+                    <div style="color: #ffffff; font-weight: 600; font-size: 15px; margin-bottom: 8px;">Цвета и
+                        проценты
+                    </div>
+                    <div style="margin-bottom: 12px;">Цифра рядом с именем — это оценка силы игрока от 0 до 100%. Чем
+                        выше процент, тем сильнее игрок.
+                    </div>
                     <div style="display: flex; flex-direction: column; gap: 8px;">
                         <div style="display: flex; align-items: baseline; gap: 8px;">
                             <span style="color: #10b981; font-size: 16px;">●</span>
-                            <span><span style="color: #e4e4e7; font-weight: 500;">55% и выше</span> — отличный результат</span>
+                            <span><span
+                                    style="color: #e4e4e7; font-weight: 500;">55% и выше</span> — высокий уровень</span>
                         </div>
                         <div style="display: flex; align-items: baseline; gap: 8px;">
                             <span style="color: #f59e0b; font-size: 16px;">●</span>
@@ -1053,18 +1060,22 @@
                         </div>
                         <div style="display: flex; align-items: baseline; gap: 8px;">
                             <span style="color: #f43f5e; font-size: 16px;">●</span>
-                            <span><span style="color: #e4e4e7; font-weight: 500;">Ниже 45%</span> — есть куда расти</span>
+                            <span><span
+                                    style="color: #e4e4e7; font-weight: 500;">Ниже 45%</span> — низкий уровень</span>
                         </div>
                     </div>
-                    <div style="color: #71717a; font-size: 13px; margin-top: 10px;">Цвета показывают ваш уровень на фоне всех игроков.</div>
                 </div>
 
                 <div style="height: 1px; background: rgba(255, 255, 255, 0.08); margin: 20px 0;"></div>
 
                 <!-- Блок 3 -->
                 <div style="margin-bottom: 24px;">
-                    <div style="color: #ffffff; font-weight: 600; font-size: 15px; margin-bottom: 6px;">Топ-5</div>
-                    <div>Показываем только 5 лучших. Если вас нет в списке — ваша строка закреплена внизу. Нажмите «Показать всех», чтобы увидеть полный рейтинг.</div>
+                    <div style="color: #ffffff; font-weight: 600; font-size: 15px; margin-bottom: 6px;">Топ-5 и
+                        «Показать всех»
+                    </div>
+                    <div>Показываем 5 лучших. Если вас нет в списке — ваша строка закреплена внизу. Нажмите «Показать
+                        всех», чтобы увидеть полный рейтинг.
+                    </div>
                 </div>
 
                 <div style="height: 1px; background: rgba(255, 255, 255, 0.08); margin: 20px 0;"></div>
@@ -1072,21 +1083,22 @@
                 <!-- Блок 4 -->
                 <div>
                     <div style="color: #ffffff; font-weight: 600; font-size: 15px; margin-bottom: 6px;">Детали</div>
-                    <div>Нажмите на любого игрока, чтобы раскрыть его статистику: заработок, средний чек и количество матчей.</div>
+                    <div>Нажмите на игрока, чтобы раскрыть статистику: заработок, средний чек, матчи, винрейт и занятые
+                        места.
+                    </div>
                 </div>
 
             </div>
         </div>
+
+        <div class="report-backdrop" id="reportBackdrop" onclick="closeScheduledReports()"></div>
+        <div class="report-dropdown" id="reportDropdown">
+            <div class="report-dropdown-handle"></div>
+            <div id="reportSheetContent"></div>
+        </div>
+
     </div>
 
-    <div class="report-backdrop" id="reportBackdrop" onclick="closeScheduledReports()"></div>
-    <div class="report-dropdown" id="reportDropdown">
-        <div class="report-dropdown-handle"></div>
-        <div id="reportSheetContent"></div>
-    </div>
-
-</div>
-
-<script type="module" src="/js/boot.js"></script>
+    <script type="module" src="/js/boot.js"></script>
 </body>
 </html>
