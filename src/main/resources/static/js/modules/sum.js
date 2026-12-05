@@ -1,6 +1,9 @@
+
 import {API} from '../core/api.js';
 import {state} from '../core/state.js';
 import {formatMoney} from '../core/utils.js';
+
+let tournamentListExpanded = false;
 
 export function openEditTournamentModal(id, date, amount) {
     state.editingTournamentResultId = id;
@@ -17,6 +20,7 @@ export function closeEditTournamentModal() {
 export async function saveTournamentEdit() {
     const amount = parseFloat(document.getElementById('editTournamentAmount').value);
     if (!state.editingTournamentResultId || isNaN(amount)) return;
+
     try {
         await API.updateResult(state.editingTournamentResultId, amount, 0);
         closeEditTournamentModal();
@@ -44,6 +48,36 @@ export function changePage(page) {
     executeSum();
 }
 
+export async function saveEarningsStartDate() {
+    const startInput = document.getElementById('dateStart');
+    const message = document.getElementById('sumError');
+    const startDate = startInput?.value;
+
+    if (!startDate) {
+        message.textContent = 'Выберите дату начала';
+        message.classList.remove('hidden', 'text-emerald-400');
+        message.classList.add('text-red-400');
+        return;
+    }
+
+    try {
+        await API.updateEarningsStartDate(startDate);
+
+        message.textContent = 'Дата начала отчёта сохранена';
+        message.classList.remove('hidden', 'text-red-400');
+        message.classList.add('text-emerald-400');
+
+        state.currentSumPage = 0;
+        await executeSum();
+    } catch (e) {
+        console.error('Ошибка сохранения даты начала:', e);
+
+        message.textContent = 'Не удалось сохранить дату начала';
+        message.classList.remove('hidden', 'text-emerald-400');
+        message.classList.add('text-red-400');
+    }
+}
+
 window.toggleTournamentMatches = async function (resultId, el) {
     const container = el.querySelector('.matches-container');
     if (!container) return;
@@ -61,11 +95,8 @@ window.toggleTournamentMatches = async function (resultId, el) {
         if (!response.ok) throw new Error('HTTP ' + response.status);
 
         const matches = await response.json();
-
-        // 1. Разворачиваем массив (Финал станет первым, группы уйдут в конец)
         const reversedMatches = [...matches].reverse();
 
-        // 2. Разбиваем на пары (по 2 штуки в слайд)
         const slides = [];
         for (let i = 0; i < reversedMatches.length; i += 2) {
             slides.push(reversedMatches.slice(i, i + 2));
@@ -82,7 +113,7 @@ window.toggleTournamentMatches = async function (resultId, el) {
                             const p2Name = m.player2Name || m.player2ShortName;
                             const isPlayer1Winner = winnerName === p1Name;
                             const isPlayer2Winner = winnerName === p2Name;
-                            
+
                             const rawScore = m.score || '—';
                             const parts = rawScore.split(':');
                             const s1 = parts[0] || '—';
@@ -119,6 +150,7 @@ window.toggleTournamentMatches = async function (resultId, el) {
 
 function getStageLabel(stage) {
     if (!stage) return 'Группа';
+
     switch (stage.toUpperCase()) {
         case 'GROUP': return 'Группа';
         case 'SEMIFINAL': return '1/2 финала';
@@ -134,27 +166,62 @@ function getStageLabel(stage) {
     }
 }
 
+window.toggleSumTournamentList = function () {
+    tournamentListExpanded = !tournamentListExpanded;
+
+    const list = document.getElementById('sumTournamentList');
+    const button = document.getElementById('sumTournamentListToggle');
+
+    if (!list || !button) return;
+
+    list.classList.toggle('hidden', !tournamentListExpanded);
+    button.textContent = tournamentListExpanded
+        ? 'Скрыть подробный список'
+        : 'Показать подробный список';
+};
+
 export async function executeSum() {
-    const start = document.getElementById('dateStart').value;
-    const end = document.getElementById('dateEnd').value;
+    const startInput = document.getElementById('dateStart');
+    const endInput = document.getElementById('dateEnd');
     const err = document.getElementById('sumError');
     const res = document.getElementById('actionResult');
 
-    err.classList.add('hidden');
-    if (!start && !end) {
-        err.textContent = 'Выберите дату';
-        err.classList.remove('hidden');
-        return;
-    }
+    if (!startInput || !endInput || !err || !res) return;
 
-    const params = {page: state.currentSumPage, size: 20};
+    const start = startInput.value;
+    const end = endInput.value;
+
+    err.classList.add('hidden');
+
+    const params = {
+        page: state.currentSumPage,
+        size: 20
+    };
+
     if (start) params.start = start;
     if (end) params.end = end;
 
     try {
         const data = await API.getSum(params);
-        if (!data.tournaments || data.tournaments.length === 0) {
-            res.innerHTML = `<div class="text-center py-8"><span class="text-4xl">📭</span><p class="text-gray-400 mt-3">Нет турниров</p></div>`;
+
+        if (!start && data.start) {
+            startInput._flatpickr
+                ? startInput._flatpickr.setDate(data.start, false)
+                : startInput.value = data.start;
+        }
+
+        if (!end && data.end) {
+            endInput._flatpickr
+                ? endInput._flatpickr.setDate(data.end, false)
+                : endInput.value = data.end;
+        }
+
+        if (!data.start) {
+            res.innerHTML = `
+                <div class="text-center py-8">
+                    <p class="text-gray-400">Укажите дату начала отчёта и сохраните её</p>
+                </div>
+            `;
             return;
         }
 
@@ -175,8 +242,34 @@ export async function executeSum() {
             </div>
         </div>`;
 
-        html += '<div class="space-y-1.5">';
-        data.tournaments.forEach((t, i) => {
+        const tournaments = data.tournaments || [];
+
+        if (tournaments.length === 0) {
+            html += `
+                <div class="text-center py-6">
+                    <span class="text-3xl">📭</span>
+                    <p class="text-gray-400 mt-2">Нет турниров за выбранный период</p>
+                </div>
+            `;
+            res.innerHTML = html;
+            return;
+        }
+
+        html += `
+            <button
+                id="sumTournamentListToggle"
+                type="button"
+                onclick="toggleSumTournamentList()"
+                class="apple-save-btn w-full mb-3"
+            >
+                ${tournamentListExpanded ? 'Скрыть подробный список' : 'Показать подробный список'}
+            </button>
+
+            <div id="sumTournamentList" class="${tournamentListExpanded ? '' : 'hidden'}">
+                <div class="space-y-1.5">
+        `;
+
+        tournaments.forEach((t, i) => {
             const isRemoved = t.hasRemoved === true;
             const removedClass = isRemoved ? ' tour-row-removed' : '';
 
@@ -198,6 +291,7 @@ export async function executeSum() {
                     <div class="matches-container hidden"></div>
                 </div>`;
         });
+
         html += '</div>';
 
         if (data.totalPages > 1) {
@@ -208,8 +302,11 @@ export async function executeSum() {
             </div>`;
         }
 
+        html += '</div>';
+
         res.innerHTML = html;
     } catch (e) {
+        console.error('Ошибка загрузки суммы:', e);
         res.innerHTML = '<p class="text-red-400 text-center py-6">Ошибка соединения</p>';
     }
 }
