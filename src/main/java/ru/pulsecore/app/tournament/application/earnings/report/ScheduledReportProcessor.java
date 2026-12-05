@@ -9,7 +9,7 @@ import ru.pulsecore.app.player.api.dto.response.SumResponse;
 import ru.pulsecore.app.shared.dispetcher.MailDispatcher;
 import ru.pulsecore.app.shared.dto.response.PlayerData;
 import ru.pulsecore.app.shared.event.MailContent;
-import ru.pulsecore.app.tournament.application.earnings.sum.SumService;
+import ru.pulsecore.app.tournament.application.earnings.sum.EarningsService;
 import ru.pulsecore.app.shared.api.player.PlayerTournamentClient;
 import ru.pulsecore.app.tournament.infrastructure.repository.projection.ScheduledReportProjection;
 
@@ -25,7 +25,7 @@ public class ScheduledReportProcessor {
     private final ScheduledReportService reportService;
     private final MailDispatcher mailDispatcher;
     private final PlayerTournamentClient playerClient;
-    private final SumService sumService;
+    private final EarningsService sumService;
 
     public void processReport() {
         List<ScheduledReportProjection> ready = reportService.findPendingBefore(LocalDateTime.now());

@@ -2,6 +2,7 @@ package ru.pulsecore.app.shared.dto.response;
 
 import ru.pulsecore.app.player.domain.enums.City;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -16,5 +17,6 @@ public record PlayerData(
         String selectedHalls,
         String liveSelectedHalls,
         LocalDateTime lastLoginAt,
-        City city
+        City city,
+        LocalDate earningsStartDate
 ) {}

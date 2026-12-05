@@ -93,7 +93,8 @@ public interface PlayerRepository extends JpaRepository<Player, UUID> {
     @Query("SELECT p.id as id, p.name as name, p.email as email, p.primaryLeague as primaryLeague, " +
             "p.pushEnabled as pushEnabled, p.notificationsEnabled as notificationsEnabled, " +
             "p.selectedHalls as selectedHalls, p.liveSelectedHalls as liveSelectedHalls, " +
-            "p.lastLoginAt as lastLoginAt, p.city as city, " + // <--- ДОБАВЛЕНО
+            "p.lastLoginAt as lastLoginAt, p.city as city, " +
+            "p.earningsStartDate as earningsStartDate, " +
             "COALESCE(p.subscription.active, false) as hasActiveSubscription " +
             "FROM Player p WHERE p.id = :id")
     Optional<PlayerDataProjection> findProjectionById(@Param("id") UUID id);

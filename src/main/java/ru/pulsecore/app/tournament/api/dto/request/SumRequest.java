@@ -17,9 +17,5 @@ public record SumRequest(
         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
         LocalDate end
 ) {
-    @AssertTrue(message = "Укажите start или end")
-    @Schema(hidden = true)
-    public boolean isDateRangeValid() {
-        return start != null || end != null;
-    }
+
 }
