@@ -107,21 +107,19 @@ export async function loadDashboardWidgets() {
 
     try {
         const data = await API.getDashboard(state.playerId);
-        state.primaryLeague = data.primaryLeague || 'A';
+        state.primaryLeague = data.primaryLeague || state.primaryLeague || 'A';
 
         if (data.playerName) {
             state.playerName = data.playerName;
         }
 
-        // Сохраняем данные о последнем результате для вкладки "Сумма"
-        state.lastResult = data.lastResult;
+        state.lastResult = data;
 
         document.getElementById('pushToggleContainer')?.classList.remove('hidden');
         if (typeof checkPushStatus === 'function') checkPushStatus();
 
         loadReportBadge();
 
-        // Карточка с главной убрана
         if (container) container.innerHTML = '';
         dashboardLoaded = true;
     } catch (e) {

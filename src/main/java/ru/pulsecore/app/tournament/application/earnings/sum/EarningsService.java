@@ -2,9 +2,11 @@ package ru.pulsecore.app.tournament.application.earnings.sum;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import ru.pulsecore.app.player.api.dto.response.LastResultDto;
 import ru.pulsecore.app.player.api.dto.response.SumResponse;
 import ru.pulsecore.app.shared.api.player.PlayerTournamentClient;
 import ru.pulsecore.app.shared.config.CacheNames;
@@ -28,7 +30,17 @@ public class EarningsService {
     private final TournamentResultRepository tournamentResultRepository;
     private final TournamentResultFactory resultMapper;
 
-    @CacheEvict(value = CacheNames.DASHBOARD, allEntries = true)
+    @Cacheable(value = CacheNames.LAST_RESULT, key = "#playerId")
+    public LastResultDto getLastResult(UUID playerId) {
+        return tournamentResultRepository.getLastResult(playerId)
+                .map(lastResultProjection ->
+                        LastResultDto.builder()
+                                .date(lastResultProjection.getDate())
+                                .amount(lastResultProjection.getAmount())
+                                .resultId(lastResultProjection.getResultId()).build()).orElse(null);
+    }
+
+    @CacheEvict(value = CacheNames.LAST_RESULT, allEntries = true)
     public void updateResult(Long id, Double amount, Double bonus) {
         TournamentResultEntity result = tournamentResultRepository.findById(id)
                 .orElseThrow(() -> new TournamentResultNotFoundException(id));

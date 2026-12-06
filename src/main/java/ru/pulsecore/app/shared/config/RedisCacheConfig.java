@@ -13,6 +13,7 @@ import org.springframework.data.redis.cache.RedisCacheConfiguration;
 import org.springframework.data.redis.serializer.GenericJackson2JsonRedisSerializer;
 import org.springframework.data.redis.serializer.RedisSerializationContext;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
+
 import java.time.Duration;
 
 @Configuration
@@ -44,6 +45,10 @@ public class RedisCacheConfig {
                         defaultConfig().entryTtl(Duration.ofMinutes(10)))
                 .withCacheConfiguration(CacheNames.PRICES,
                         defaultConfig().entryTtl(Duration.ofDays(30)))
+                .withCacheConfiguration(CacheNames.Leaderboard.TOP_ALL,
+                        defaultConfig().entryTtl(Duration.ofMinutes(60)))
+                .withCacheConfiguration(CacheNames.Leaderboard.TOP_LEAGUE,
+                        defaultConfig().entryTtl(Duration.ofMinutes(60)))
                 .cacheDefaults(
                         defaultConfig().entryTtl(Duration.ofMinutes(5)));
     }
