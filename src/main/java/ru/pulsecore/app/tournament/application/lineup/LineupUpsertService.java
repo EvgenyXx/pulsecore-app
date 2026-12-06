@@ -7,7 +7,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.pulsecore.app.shared.dto.response.TournamentDto;
-import ru.pulsecore.app.tournament.application.mapping.TournamentToLineupMapper;
+import ru.pulsecore.app.tournament.application.mapping.factory.LineupFactory;
 import ru.pulsecore.app.tournament.application.roster.TournamentDataProvider;
 import ru.pulsecore.app.tournament.infrastructure.cache.LineupHashCache;
 import ru.pulsecore.app.tournament.domain.entity.Lineup;
@@ -29,7 +29,7 @@ public class LineupUpsertService {
 
     private final LineupSaver lineupSaver;
     private final TournamentDataProvider tournamentDataProvider;
-    private final TournamentToLineupMapper mapper;
+    private final LineupFactory mapper;
     private final LineupStreamEnricher enrichStreamUrls;
     private final LineupHashCache lineupHashCache;
     private final ObjectMapper objectMapper;

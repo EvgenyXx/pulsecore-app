@@ -9,7 +9,7 @@ import ru.pulsecore.app.player.api.dto.response.SumResponse;
 import ru.pulsecore.app.shared.api.player.PlayerTournamentClient;
 import ru.pulsecore.app.shared.config.CacheNames;
 import ru.pulsecore.app.shared.dto.response.PlayerData;
-import ru.pulsecore.app.tournament.application.mapping.TournamentResultMapper;
+import ru.pulsecore.app.tournament.application.mapping.factory.TournamentResultFactory;
 import ru.pulsecore.app.tournament.domain.entity.TournamentResultEntity;
 import ru.pulsecore.app.tournament.infrastructure.exception.InvalidDateRangeException;
 import ru.pulsecore.app.tournament.infrastructure.exception.TournamentResultNotFoundException;
@@ -26,7 +26,7 @@ public class EarningsService {
     private final PlayerTournamentClient playerClient;
     private final TournamentResultQueryService tournamentResultQueryService;
     private final TournamentResultRepository tournamentResultRepository;
-    private final TournamentResultMapper resultMapper;
+    private final TournamentResultFactory resultMapper;
 
     @CacheEvict(value = CacheNames.DASHBOARD, allEntries = true)
     public void updateResult(Long id, Double amount, Double bonus) {

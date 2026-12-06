@@ -1,4 +1,4 @@
-package ru.pulsecore.app.tournament.application.mapping;
+package ru.pulsecore.app.tournament.application.mapping.factory;
 
 import org.springframework.stereotype.Component;
 import ru.pulsecore.app.player.api.dto.response.AnalyticsResponse;
@@ -9,7 +9,18 @@ import ru.pulsecore.app.tournament.infrastructure.repository.projection.MonthlyI
 import java.util.List;
 
 @Component
-public class AnalyticsMapper {
+public class AnalyticsFactory {
+
+    public AnalyticsResponse toAnalyticsResponse(List<AnalyticsResponse.LeagueStat> leagueStats, double overallAverage,
+                                                 double playerAverage, String closestLeagueName, double closestDifference) {
+        return AnalyticsResponse.builder()
+                .leagueStats(leagueStats)
+                .overallAverage(overallAverage)
+                .playerAverage(playerAverage)
+                .closestLeague(closestLeagueName)
+                .closestDifference(closestDifference)
+                .build();
+    }
 
     public List<AnalyticsResponse.LeagueStat> toLeagueStats(List<LeagueStatProjection> projections) {
         return projections.stream()
