@@ -9,7 +9,6 @@ import org.springframework.transaction.annotation.Transactional;
 import ru.pulsecore.app.shared.dto.response.ResultDto;
 import ru.pulsecore.app.tournament.domain.model.ParsedResult;
 import ru.pulsecore.app.tournament.infrastructure.repository.projection.PeriodStatsProjection;
-import ru.pulsecore.app.tournament.infrastructure.cache.CacheEvictionService;
 import ru.pulsecore.app.tournament.domain.entity.TournamentResultEntity;
 import ru.pulsecore.app.tournament.infrastructure.repository.TournamentResultRepository;
 import ru.pulsecore.app.tournament.infrastructure.util.PlayerIdentity;
@@ -26,7 +25,6 @@ import java.util.UUID;
 public class TournamentResultPersistence {
 
     private final TournamentResultRepository tournamentResultRepository;
-    private final CacheEvictionService cacheEvictionService;
 
 
     public Page<TournamentResultEntity> getResultsByPeriod(
@@ -46,7 +44,7 @@ public class TournamentResultPersistence {
 
         if (place == null) {
             log.debug(
-                    "Место не найдено: player={}, tournamentId={}",
+                    "Место не найдено: player={}, url={}",
                     playerName,
                     parsed.tournamentId()
             );
@@ -62,8 +60,6 @@ public class TournamentResultPersistence {
 
     @Transactional
     public void saveResults(List<TournamentResultEntity> entities) {
-
-
         List<TournamentResultEntity> toSave = new ArrayList<>();
         for (TournamentResultEntity entity : entities) {
             if (!tournamentResultRepository.existsByPlayerIdAndTournament_ExternalId(
@@ -72,8 +68,6 @@ public class TournamentResultPersistence {
             }
         }
         tournamentResultRepository.saveAll(toSave);
-        cacheEvictionService.evictHallOfFame();
-        cacheEvictionService.evictAnalytics();
         log.debug("Результаты: сохранено={}", toSave.size());
 
     }

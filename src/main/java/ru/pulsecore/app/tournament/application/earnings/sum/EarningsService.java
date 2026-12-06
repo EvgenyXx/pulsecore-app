@@ -1,15 +1,12 @@
 package ru.pulsecore.app.tournament.application.earnings.sum;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import ru.pulsecore.app.player.api.dto.response.LastResultDto;
 import ru.pulsecore.app.player.api.dto.response.SumResponse;
 import ru.pulsecore.app.shared.api.player.PlayerTournamentClient;
-import ru.pulsecore.app.shared.config.CacheNames;
 import ru.pulsecore.app.shared.dto.response.PlayerData;
 import ru.pulsecore.app.tournament.application.mapping.factory.TournamentResultFactory;
 import ru.pulsecore.app.tournament.domain.entity.TournamentResultEntity;
@@ -17,9 +14,9 @@ import ru.pulsecore.app.tournament.infrastructure.exception.InvalidDateRangeExce
 import ru.pulsecore.app.tournament.infrastructure.exception.TournamentResultNotFoundException;
 import ru.pulsecore.app.tournament.infrastructure.repository.TournamentResultRepository;
 import ru.pulsecore.app.tournament.infrastructure.repository.projection.PeriodStatsProjection;
-
 import java.time.LocalDate;
 import java.util.UUID;
+
 
 @Service
 @RequiredArgsConstructor
@@ -30,7 +27,7 @@ public class EarningsService {
     private final TournamentResultRepository tournamentResultRepository;
     private final TournamentResultFactory resultMapper;
 
-    @Cacheable(value = CacheNames.LAST_RESULT, key = "#playerId")
+
     public LastResultDto getLastResult(UUID playerId) {
         return tournamentResultRepository.getLastResult(playerId)
                 .map(lastResultProjection ->
@@ -40,7 +37,7 @@ public class EarningsService {
                                 .resultId(lastResultProjection.getResultId()).build()).orElse(null);
     }
 
-    @CacheEvict(value = CacheNames.LAST_RESULT, allEntries = true)
+
     public void updateResult(Long id, Double amount, Double bonus) {
         TournamentResultEntity result = tournamentResultRepository.findById(id)
                 .orElseThrow(() -> new TournamentResultNotFoundException(id));

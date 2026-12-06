@@ -41,8 +41,7 @@ public class RedisCacheConfig {
     @Bean
     public RedisCacheManagerBuilderCustomizer redisCacheManagerBuilderCustomizer() {
         return builder -> builder
-                .withCacheConfiguration(CacheNames.SUBSCRIPTION,
-                        defaultConfig().entryTtl(Duration.ofMinutes(10)))
+
                 .withCacheConfiguration(CacheNames.PRICES,
                         defaultConfig().entryTtl(Duration.ofDays(30)))
                 .withCacheConfiguration(CacheNames.Leaderboard.TOP_ALL,

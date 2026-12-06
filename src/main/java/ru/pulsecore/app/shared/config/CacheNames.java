@@ -4,26 +4,28 @@ import lombok.experimental.UtilityClass;
 
 @UtilityClass
 public class CacheNames {
-    // Имена кешей (старые)
-    public static final String PRICES = "prices";
-    public static final String LAST_RESULT = "last_result";
-    public static final String SUBSCRIPTION = "subscription";
-    public static final String ANALYTICS = "analytics";
-    public static final String MONTHLY_INCOME = "monthly_income";
-    public static final String DAILY_INCOME = "daily_income";
-    public static final String BEST_TIME = "best_time";
 
-    // Старые ключи (если где-то используются)
-    public static final String KEY_PLAYER_ID = "#id";
-    public static final String KEY_PERIOD = "#period";
-    public static final String KEY_PERIOD_LEAGUE = "#period + ':' + #league";
+    public final String PRICES = "prices";
 
     @UtilityClass
     public static class Leaderboard {
-        public static final String TOP_ALL = "top-all";
-        public static final String TOP_LEAGUE = "top-league";
+        public final String TOP_ALL = "top-all";
+        public final String TOP_LEAGUE = "top-league";
 
-        public static final String KEY_PERIOD_CITY = "#period + ':' + #city";
-        public static final String KEY_PERIOD_LEAGUE_CITY = "#period + ':' + #league + ':' + #city";
+        public final String KEY_PERIOD_CITY = "#period + ':' + #city";
+        public final String KEY_PERIOD_LEAGUE_CITY = "#period + ':' + #league + ':' + #city";
+    }
+
+    @UtilityClass
+    public static class Analytics {
+        public final String ANALYTICS = "analytics";
+        public final String MONTHLY_INCOME = "monthly_income";
+        public final String DAILY_INCOME = "daily_income";
+        public final String BEST_TIME = "best_time";
+    }
+
+    @UtilityClass
+    public static class Keys {
+        public final String PLAYER_ID = "#playerId";
     }
 }
