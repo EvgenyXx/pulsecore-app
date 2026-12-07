@@ -77,7 +77,7 @@ async function showAction(action) {
                         <p class="text-[12px] text-zinc-400 mt-0.5">Последний результат · ${state.lastResult.date}</p>
                     </div>
                     <button onclick="event.stopPropagation(); openEditTournamentModal(${state.lastResult.resultId || 0}, '${state.lastResult.date || ''}', ${state.lastResult.amount})" class="w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center transition-colors text-zinc-500 hover:text-white" aria-label="Изменить">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1-1-4 9.5-9.5z"/></svg>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4-1 1-4 9.5-9.5z"/></svg>
                     </button>
                 </div>
             `;
@@ -115,6 +115,44 @@ async function showAction(action) {
         `;
     }
 }
+
+function formatSumPeriodDate(value) {
+    if (!value) return '—';
+
+    const parts = value.split('-');
+    if (parts.length !== 3) return value;
+
+    return `${parts[2]}.${parts[1]}.${parts[0]}`;
+}
+
+function updateSumPeriodLabel() {
+    const start = document.getElementById('dateStart')?.value;
+    const end = document.getElementById('dateEnd')?.value;
+    const label = document.getElementById('sumPeriodValue');
+
+    if (!label) return;
+
+    if (!start && !end) {
+        label.textContent = 'Выберите период';
+        return;
+    }
+
+    label.textContent = `${formatSumPeriodDate(start)} — ${formatSumPeriodDate(end)}`;
+}
+
+window.toggleSumPeriod = function () {
+    const content = document.getElementById('sumPeriodContent');
+    const toggle = document.getElementById('sumPeriodToggle');
+    const arrow = document.getElementById('sumPeriodArrow');
+
+    if (!content || !toggle || !arrow) return;
+
+    const isExpanded = toggle.getAttribute('aria-expanded') === 'true';
+
+    toggle.setAttribute('aria-expanded', String(!isExpanded));
+    content.hidden = isExpanded;
+    arrow.classList.toggle('expanded', !isExpanded);
+};
 
 window.showSumCalculator = function () {
     document.querySelector('.sum-menu')?.classList.add('hidden');
@@ -167,37 +205,80 @@ window.showSumCalculator = function () {
             </div>
         </div>
 
-        <div class="apple-card mb-4">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
-                <div>
-                    <label class="text-xs text-zinc-400 mb-1 block">Дата с</label>
-                    <input id="dateStart" type="text" class="flatpickr-input" placeholder="Выберите дату">
-                </div>
-                <div>
-                    <label class="text-xs text-zinc-400 mb-1 block">Дата по</label>
-                    <input id="dateEnd" type="text" class="flatpickr-input" placeholder="Выберите дату">
-                </div>
-            </div>
+        <div class="apple-card sum-period-card">
+            <button
+                id="sumPeriodToggle"
+                type="button"
+                class="sum-period-toggle"
+                onclick="toggleSumPeriod()"
+                aria-expanded="false"
+                aria-controls="sumPeriodContent"
+            >
+                <span class="sum-period-heading">
+                    <span class="sum-period-title">Период расчёта</span>
+                    <span id="sumPeriodValue" class="sum-period-value">Загрузка периода...</span>
+                </span>
 
-            <div class="flex flex-col sm:flex-row gap-2">
-                <button onclick="executeSum()" class="apple-save-btn flex-1" type="button">
-                    Рассчитать
-                </button>
+                <svg id="sumPeriodArrow" class="sum-period-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"/>
+                </svg>
+            </button>
 
-                <button onclick="saveEarningsStartDate()" class="apple-save-btn flex-1" type="button">
-                    Сохранить дату начала отчёта
-                </button>
+            <div id="sumPeriodContent" class="sum-period-content" hidden>
+                <div class="sum-period-fields">
+                    <div class="sum-period-field">
+                        <label for="dateStart">Дата с</label>
+                        <input id="dateStart" type="text" class="flatpickr-input" placeholder="Выберите дату">
+                    </div>
+
+                    <div class="sum-period-field">
+                        <label for="dateEnd">Дата по</label>
+                        <input id="dateEnd" type="text" class="flatpickr-input" placeholder="Выберите дату">
+                    </div>
+                </div>
+
+                <div class="sum-period-actions">
+                    <button onclick="executeSum()" class="apple-save-btn" type="button">
+                        Рассчитать
+                    </button>
+
+                    <button onclick="saveEarningsStartDate()" class="apple-save-btn" type="button">
+                        Сохранить дату начала отчёта
+                    </button>
+                </div>
             </div>
         </div>
     `;
 
     flatpickr('#dateStart', {
-        locale: 'ru', dateFormat: 'Y-m-d', maxDate: 'today'
+        locale: 'ru',
+        dateFormat: 'Y-m-d',
+        maxDate: 'today',
+        onChange: updateSumPeriodLabel
     });
 
     flatpickr('#dateEnd', {
-        locale: 'ru', dateFormat: 'Y-m-d', maxDate: 'today'
+        locale: 'ru',
+        dateFormat: 'Y-m-d',
+        maxDate: 'today',
+        onChange: updateSumPeriodLabel
     });
+
+    document.getElementById('dateStart').addEventListener('change', updateSumPeriodLabel);
+    document.getElementById('dateEnd').addEventListener('change', updateSumPeriodLabel);
+
+    const result = document.getElementById('actionResult');
+
+    if (result) {
+        const observer = new MutationObserver(() => {
+            updateSumPeriodLabel();
+        });
+
+        observer.observe(result, {
+            childList: true,
+            subtree: true
+        });
+    }
 
     // Первый GET без дат: backend должен вернуть сохранённый период.
     executeSum();

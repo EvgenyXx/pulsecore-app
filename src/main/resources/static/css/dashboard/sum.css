@@ -1,3 +1,4 @@
+
 /* ===== Сумма за период — псевдо-стекло ===== */
 .sum-stat {
     text-align: center;
@@ -466,4 +467,222 @@
     background: linear-gradient(180deg, rgba(168,85,247,0.22) 0%, rgba(168,85,247,0.08) 100%);
     border-color: rgba(192,132,252,0.35);
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 0 10px rgba(168,85,247,0.30);
+}
+
+/* ===== Сворачиваемый период расчёта ===== */
+
+.sum-period-card {
+    padding: 0 !important;
+    overflow: hidden;
+}
+
+/* Компактная закрытая шапка */
+.sum-period-toggle,
+#sumPeriodToggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+    min-height: 50px;
+    padding: 7px 12px;
+    border: 0;
+    background: transparent;
+    color: #ffffff;
+    text-align: left;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.sum-period-toggle:focus-visible,
+#sumPeriodToggle:focus-visible {
+    outline: 2px solid var(--accent, #6366f1);
+    outline-offset: -3px;
+    border-radius: 12px;
+}
+
+.sum-period-heading {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    min-width: 0;
+}
+
+.sum-period-title {
+    font-size: 13px;
+    line-height: 17px;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+.sum-period-value {
+    max-width: 100%;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+    color: #a1a1aa;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sum-period-arrow,
+#sumPeriodArrow {
+    flex-shrink: 0;
+    color: #a1a1aa;
+    transition: transform 0.22s ease, color 0.22s ease;
+}
+
+.sum-period-arrow.expanded,
+#sumPeriodArrow.expanded {
+    transform: rotate(180deg);
+    color: #ffffff;
+}
+
+/* Раскрытая часть */
+.sum-period-content {
+    padding: 0 14px 14px;
+    border-top: 1px solid rgba(255,255,255,0.07);
+}
+
+.sum-period-content[hidden] {
+    display: none !important;
+}
+
+/* Две колонки: дата с — слева, дата по — справа */
+.sum-period-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 20px;
+    width: 100%;
+    min-width: 0;
+    padding: 14px 0 16px;
+    box-sizing: border-box;
+}
+
+.sum-period-field {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.sum-period-field label {
+    display: block;
+    margin: 0;
+    color: #a1a1aa;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+}
+
+/* Поля дат */
+.sum-period-card .sum-period-fields .sum-period-field input,
+.sum-period-card .sum-period-fields .sum-period-field .flatpickr-input {
+    display: block;
+    width: 88% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    height: 38px;
+    margin: 0;
+    padding: 0 8px;
+    box-sizing: border-box !important;
+    border-radius: 9px;
+    font-size: 12px;
+}
+
+/* Кнопки */
+.sum-period-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    width: 100%;
+    min-width: 0;
+}
+
+.sum-period-actions button,
+.sum-period-actions .apple-save-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 10px 12px;
+    box-sizing: border-box;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.35;
+    white-space: normal;
+}
+
+/* Мобильная PWA */
+@media (max-width: 480px) {
+    .sum-period-toggle,
+    #sumPeriodToggle {
+        min-height: 48px;
+        padding: 6px 11px;
+    }
+
+    .sum-period-content {
+        padding: 0 11px 12px;
+    }
+
+    .sum-period-fields {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        column-gap: 18px;
+        padding-top: 12px;
+        padding-bottom: 14px;
+    }
+
+    .sum-period-field {
+        gap: 5px;
+    }
+
+    .sum-period-field label {
+        font-size: 11px;
+    }
+
+    .sum-period-card .sum-period-fields .sum-period-field input,
+    .sum-period-card .sum-period-fields .sum-period-field .flatpickr-input {
+        width: 82% !important;
+        height: 35px;
+        padding: 0 6px;
+        font-size: 11px;
+    }
+
+    .sum-period-actions {
+        gap: 8px;
+    }
+
+    .sum-period-actions button,
+    .sum-period-actions .apple-save-btn {
+        min-height: 42px;
+        font-size: 12px;
+    }
+}
+
+/* Очень узкие телефоны */
+@media (max-width: 360px) {
+    .sum-period-content {
+        padding-right: 9px;
+        padding-left: 9px;
+    }
+
+    .sum-period-fields {
+        column-gap: 14px;
+    }
+
+    .sum-period-card .sum-period-fields .sum-period-field input,
+    .sum-period-card .sum-period-fields .sum-period-field .flatpickr-input {
+        width: 78% !important;
+        height: 33px;
+        padding: 0 5px;
+        font-size: 10px;
+    }
 }
