@@ -76,8 +76,7 @@ public class TournamentResultSaver {
         tournamentResultNotifier.publishLastResultEvent(resultEntities);
 
         log.info("Турнир завершился. Дата:{}, Время:{}, URL:{}",
-                tournament.getDate(), tournament.getTime(),
-                page.document() != null ? page.document().baseUri() : "null");
+                tournament.getDate(), tournament.getTime(), page.document().baseUri());
         return true;
     }
 }
