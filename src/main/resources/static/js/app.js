@@ -11,6 +11,7 @@ import {
     executeSum, saveEarningsStartDate, openEditTournamentModal, closeEditTournamentModal, saveTournamentEdit, changePage
 } from './modules/sum.js';
 import {checkSubscription, subBlockHtml} from './modules/subscription-block.js';
+import {toggleSumHelp} from './modules/sum-help-sheet.js';
 
 window.goHome = goHome;
 window.showAction = showAction;
@@ -28,6 +29,7 @@ window.toggleHallsCheckboxes = toggleHallsCheckboxes;
 window.saveSelectedHalls = saveSelectedHalls;
 window.logout = logout;
 window.toggleTheme = toggleTheme;
+window.toggleSumHelp = toggleSumHelp;
 
 window.loadDashboardWidgets = loadDashboardWidgets;
 window.loadTopWeek = loadTopWeek;
@@ -169,40 +171,16 @@ window.showSumCalculator = function () {
         <div class="flex items-center gap-2 mb-3">
             <h3 class="text-lg font-semibold text-white">Подсчёт суммы</h3>
 
-            <div class="relative">
-                <button
-                    type="button"
-                    onclick="toggleSumHelp(event)"
-                    class="w-6 h-6 rounded-full border border-zinc-500 text-zinc-400 hover:text-white hover:border-white text-xs font-bold transition-colors"
-                    aria-label="Как пользоваться подсчётом суммы"
-                    title="Как пользоваться"
-                >
-                    ?
-                </button>
-
-                <div
-                    id="sumHelp"
-                    class="hidden absolute left-[-12px] sm:left-0 top-8 z-50 w-72 max-w-[calc(100vw-32px)] p-3 rounded-xl bg-zinc-800 border border-zinc-700 shadow-xl text-xs text-zinc-300"
-                >
-                    <p class="font-semibold text-white text-sm mb-2">Как пользоваться</p>
-
-                    <p class="mb-2">
-                        Установите начальную дату отчёта. При каждом открытии подсчёта суммы вы будете сразу видеть все свои результаты за период с этой даты по сегодняшний день.
-                    </p>
-
-                    <p class="mb-2">
-                        Вы можете вручную указать даты начала и окончания, чтобы посмотреть заработок за любой период. Нажмите «Рассчитать», чтобы увидеть результаты за выбранный период.
-                    </p>
-
-                    <p class="mb-2">
-                        Если хотите изменить начальную дату для будущих открытий, выберите новую дату и нажмите «Сохранить дату начала отчёта».
-                    </p>
-
-                    <p>
-                        После сохранения при следующем открытии отчёта результаты будут отображаться с новой начальной даты по сегодняшний день.
-                    </p>
-                </div>
-            </div>
+            <button
+                type="button"
+                onclick="toggleSumHelp(event)"
+                class="sum-help-trigger"
+                aria-label="Как пользоваться подсчётом суммы"
+                title="Как пользоваться"
+                aria-haspopup="dialog"
+            >
+                ?
+            </button>
         </div>
 
         <div class="apple-card sum-period-card">
@@ -280,26 +258,8 @@ window.showSumCalculator = function () {
         });
     }
 
-    // Первый GET без дат: backend должен вернуть сохранённый период.
     executeSum();
 };
-
-window.toggleSumHelp = function (event) {
-    event.stopPropagation();
-
-    const help = document.getElementById('sumHelp');
-    if (!help) return;
-
-    help.classList.toggle('hidden');
-};
-
-document.addEventListener('click', function (event) {
-    const help = document.getElementById('sumHelp');
-
-    if (help && !help.classList.contains('hidden') && !help.contains(event.target) && !event.target.closest('[aria-label="Как пользоваться подсчётом суммы"]')) {
-        help.classList.add('hidden');
-    }
-});
 
 window.showReportForm = function () {
     document.querySelector('.sum-menu')?.classList.add('hidden');
