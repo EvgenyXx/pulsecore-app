@@ -79,7 +79,7 @@ public class AuthService {
                 player.getCreatedAt(),
                 player.isAdmin(),
                 theme,
-                player.getCity().name()
+                player.getCity()
         );
     }
 

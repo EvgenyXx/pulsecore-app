@@ -9,13 +9,15 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import ru.pulsecore.app.admin.api.AdminApi;
 import ru.pulsecore.app.admin.api.dto.UpdateTournamentRequest;
-import ru.pulsecore.app.player.domain.enums.City;
 import ru.pulsecore.app.shared.api.tournament.TournamentAdminClient;
+import ru.pulsecore.app.shared.dto.response.AdminTournamentCityResponse;
 import ru.pulsecore.app.shared.dto.response.AdminTournamentResponse;
 import ru.pulsecore.app.shared.dto.response.MessageResponse;
-
 import java.time.LocalDate;
 import java.util.List;
+
+
+
 
 @Tag(name = "Admin Tournaments", description = "Управление турнирами")
 @AdminController
@@ -28,7 +30,7 @@ public class AdminTournamentManagementController {
     @Operation(summary = "Массовая синхронизация турниров игроков города")
     @PostMapping(AdminApi.CITY_TOURNAMENTS_RESYNC)
     public ResponseEntity<MessageResponse> resyncCity(
-            @RequestParam City city,
+            @RequestParam String city,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
 
@@ -39,7 +41,7 @@ public class AdminTournamentManagementController {
 
     @Operation(summary = "Получить турниры по дате")
     @GetMapping(AdminApi.TOURNAMENTS_BY_DATE)
-    public ResponseEntity<List<AdminTournamentResponse>> getByDate(
+    public ResponseEntity<List<AdminTournamentCityResponse>> getByDate(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
         LocalDate targetDate = date != null ? date : LocalDate.now();
         return ResponseEntity.ok(tournamentClient.getTournamentsByDate(targetDate));

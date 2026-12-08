@@ -29,7 +29,7 @@ public class TournamentSyncExecutor {
         return ACTIVE.get();
     }
 
-    @Async(AsyncConfig.TASK_EXECUTOR)//todo добавить удаление кеша
+    @Async(AsyncConfig.TASK_EXECUTOR)
     public void runAsync(UUID playerId, String playerName, YearMonth currentMonth, YearMonth endMonth) {
         ACTIVE.incrementAndGet();
         try {

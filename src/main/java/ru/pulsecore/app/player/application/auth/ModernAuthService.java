@@ -104,7 +104,7 @@ public class ModernAuthService {
                 player.getCreatedAt(),
                 player.isAdmin(),
                 theme,
-                player.getCity().name());
+                player.getCity());
     }
 
     public void logout(

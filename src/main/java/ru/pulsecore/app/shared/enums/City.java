@@ -1,4 +1,4 @@
-package ru.pulsecore.app.player.domain.enums;
+package ru.pulsecore.app.shared.enums;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;

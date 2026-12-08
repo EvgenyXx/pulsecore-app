@@ -6,7 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import ru.pulsecore.app.player.api.dto.response.TopLeagueResponse;
-import ru.pulsecore.app.player.domain.enums.City;
+import ru.pulsecore.app.shared.enums.City;
 import ru.pulsecore.app.tournament.api.TournamentApi;
 import ru.pulsecore.app.shared.security.CurrentPlayer;
 import ru.pulsecore.app.shared.security.PlayerPrincipal;

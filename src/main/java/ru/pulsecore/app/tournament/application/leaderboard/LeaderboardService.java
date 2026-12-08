@@ -5,7 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import ru.pulsecore.app.player.api.dto.response.DetailPeriod;
 import ru.pulsecore.app.player.api.dto.response.TopLeagueResponse;
-import ru.pulsecore.app.player.domain.enums.City;
+import ru.pulsecore.app.shared.enums.City;
 import ru.pulsecore.app.shared.dto.response.PlayerData;
 import ru.pulsecore.app.tournament.application.mapping.TopLeagueMapper;
 import ru.pulsecore.app.tournament.domain.entity.TopPlayersView;
