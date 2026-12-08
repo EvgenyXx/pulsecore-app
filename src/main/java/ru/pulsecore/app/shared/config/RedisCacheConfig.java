@@ -48,6 +48,8 @@ public class RedisCacheConfig {
                         defaultConfig().entryTtl(Duration.ofMinutes(60)))
                 .withCacheConfiguration(CacheNames.Leaderboard.TOP_LEAGUE,
                         defaultConfig().entryTtl(Duration.ofMinutes(60)))
+                .withCacheConfiguration(CacheNames.Leaderboard.DETAILS,
+                        defaultConfig().entryTtl(Duration.ofMinutes(60)))
                 .cacheDefaults(
                         defaultConfig().entryTtl(Duration.ofMinutes(5)));
     }

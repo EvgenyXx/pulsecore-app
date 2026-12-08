@@ -11,9 +11,11 @@ public class CacheNames {
     public static class Leaderboard {
         public final String TOP_ALL = "top-all";
         public final String TOP_LEAGUE = "top-league";
+        public final String DETAILS = "details"; // <-- НОВЫЙ КЕШ
 
         public final String KEY_PERIOD_CITY = "#period + ':' + #city";
         public final String KEY_PERIOD_LEAGUE_CITY = "#period + ':' + #league + ':' + #city";
+        public final String KEY_PERIOD_CITY_DETAILS = "#period + ':' + #city"; // <-- ДЛЯ ДЕТАЛЕЙ
     }
 
     @UtilityClass

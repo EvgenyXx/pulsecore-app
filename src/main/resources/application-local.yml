@@ -36,6 +36,7 @@ logging:
     ru.pulsecore.app: debug
     org.springframework: WARN
     org.hibernate: WARN
+    org.springframework.cache: TRACE
 
 
 
