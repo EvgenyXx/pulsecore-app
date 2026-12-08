@@ -68,18 +68,39 @@ async function showAction(action) {
         state.currentSumPage = 0;
 
         let lastResultHtml = '';
+
         if (state.lastResult) {
             lastResultHtml = `
                 <div class="apple-card menu-card" style="cursor: default;">
                     <div class="menu-icon">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 8"/></svg>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <polyline points="14 2 14 8 20 8"/>
+                            <line x1="16" y1="13" x2="8" y2="13"/>
+                            <line x1="16" y1="17" x2="8" y2="17"/>
+                            <polyline points="10 9 9 9 8 8"/>
+                        </svg>
                     </div>
+
                     <div class="flex-1 min-w-0">
-                        <h3 class="text-[17px] font-bold text-white tracking-tight truncate">${formatMoney(state.lastResult.amount)}</h3>
-                        <p class="text-[12px] text-zinc-400 mt-0.5">Последний результат · ${state.lastResult.date}</p>
+                        <h3 class="text-[17px] font-bold text-white tracking-tight truncate">
+                            ${formatMoney(state.lastResult.amount)}
+                        </h3>
+                        <p class="text-[12px] text-zinc-400 mt-0.5">
+                            Последний результат · ${state.lastResult.date}
+                        </p>
                     </div>
-                    <button onclick="event.stopPropagation(); openEditTournamentModal(${state.lastResult.resultId || 0}, '${state.lastResult.date || ''}', ${state.lastResult.amount})" class="w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center transition-colors text-zinc-500 hover:text-white" aria-label="Изменить">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4-1 1-4 9.5-9.5z"/></svg>
+
+                    <button
+                        onclick="openEditTournamentModal(${state.lastResult.resultId || 0}, '${state.lastResult.date || ''}', ${state.lastResult.amount})"
+                        class="edit-btn"
+                        aria-label="Изменить последний результат"
+                        title="Изменить"
+                    >
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14h14v-7"/>
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4-1 1-4 9.5-9.5z"/>
+                        </svg>
                     </button>
                 </div>
             `;
@@ -87,34 +108,15 @@ async function showAction(action) {
 
         content.innerHTML = `
             <div class="sum-menu space-y-2">
-                <div class="apple-card menu-card" onclick="showSumCalculator()">
-                    <div class="menu-icon">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-                    </div>
-                    <div class="flex-1">
-                        <h3 class="menu-title">Подсчёт суммы</h3>
-                        <p class="menu-subtitle">Заработок за период</p>
-                    </div>
-                    <svg class="menu-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-                </div>
-
-                <div class="apple-card menu-card" onclick="showReportForm()">
-                    <div class="menu-icon">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-                    </div>
-                    <div class="flex-1">
-                        <h3 class="menu-title">Отчёт на почту</h3>
-                        <p class="menu-subtitle">Запланировать отправку</p>
-                    </div>
-                    <svg class="menu-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-                </div>
-
                 ${lastResultHtml}
             </div>
-            <div id="sumCalculator" class="hidden mt-4"></div>
+
+            <div id="sumCalculator" class="mt-4"></div>
             <p id="sumError" class="text-red-400 text-xs mt-3 hidden"></p>
             <div id="actionResult" class="mt-4"></div>
         `;
+
+        window.showSumCalculator();
     }
 }
 
@@ -157,19 +159,14 @@ window.toggleSumPeriod = function () {
 };
 
 window.showSumCalculator = function () {
-    document.querySelector('.sum-menu')?.classList.add('hidden');
-    document.getElementById('actionResult').innerHTML = '';
-
     const calc = document.getElementById('sumCalculator');
+    if (!calc) return;
+
     calc.classList.remove('hidden');
 
     calc.innerHTML = `
-        <button onclick="backToSumButtons()" class="flex items-center gap-2 text-zinc-400 hover:text-white text-sm mb-4 transition-colors">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg> Назад
-        </button>
-
         <div class="flex items-center gap-2 mb-3">
-            <h3 class="text-lg font-semibold text-white">Подсчёт суммы</h3>
+            <h3 class="text-lg font-semibold text-white">Подсчёт дохода</h3>
 
             <button
                 type="button"
@@ -283,7 +280,7 @@ window.showReportForm = function () {
 
 window.backToSumButtons = function () {
     document.querySelector('.sum-menu')?.classList.remove('hidden');
-    document.getElementById('sumCalculator').classList.add('hidden');
+    document.getElementById('sumCalculator').classList.remove('hidden');
     document.getElementById('actionResult').innerHTML = '';
 };
 

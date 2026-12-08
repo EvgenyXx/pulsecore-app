@@ -15,7 +15,7 @@
     display: flex;
     align-items: center;
     z-index: 50;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.05) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
     overflow: hidden;
 
     margin-bottom: calc(-8px + env(safe-area-inset-bottom, 0px));
@@ -25,7 +25,9 @@
 }
 
 @media (min-width: 768px) {
-    .bottom-tab { display: none !important; }
+    .bottom-tab {
+        display: none !important;
+    }
 }
 
 body.has-bottom-tab {
@@ -43,13 +45,12 @@ body.has-bottom-tab {
     border-radius: 999px;
     pointer-events: none;
     z-index: 0;
-    box-shadow: inset 0 1px 1px rgba(255,255,255,0.2);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2);
 
     /* Плавный полет с отскоком */
-    transition:
-        left 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
-        transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
-        background 0.3s ease;
+    transition: left 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
+    transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background 0.3s ease;
 }
 
 /* В полете пузырь вытягивается */
@@ -100,7 +101,7 @@ body.has-bottom-tab {
 /* Когда кнопка активна, иконка подпрыгивает */
 .bottom-tab-item.active .bottom-tab-icon {
     transform: translateY(-3px) scale(1.15);
-    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
 }
 
 .bottom-tab-label {
@@ -125,26 +126,80 @@ body.has-bottom-tab {
 }
 
 @keyframes tabIconPop {
-    0%   { transform: scale(1) translateY(-3px); }
-    40%  { transform: scale(0.8) translateY(0); }
-    70%  { transform: scale(1.25) translateY(-4px); }
-    100% { transform: scale(1.15) translateY(-3px); }
+    0% {
+        transform: scale(1) translateY(-3px);
+    }
+    40% {
+        transform: scale(0.8) translateY(0);
+    }
+    70% {
+        transform: scale(1.25) translateY(-4px);
+    }
+    100% {
+        transform: scale(1.15) translateY(-3px);
+    }
 }
 
 /* Адаптация под темы */
-[data-theme="dark"] .bottom-tab-item.active { color: #818cf8; }
+[data-theme="dark"] .bottom-tab-item.active {
+    color: #818cf8;
+}
 
-[data-theme="ocean"] .bottom-tab { border-color: rgba(6, 182, 212, 0.3) !important; }
-[data-theme="ocean"] .bottom-tab-indicator { background: rgba(6, 182, 212, 0.15); }
-[data-theme="ocean"] .bottom-tab-indicator.is-moving { background: rgba(6, 182, 212, 0.28); }
-[data-theme="ocean"] .bottom-tab-item.active { color: #22d3ee; }
+[data-theme="ocean"] .bottom-tab {
+    border-color: rgba(6, 182, 212, 0.3) !important;
+}
 
-[data-theme="mars"] .bottom-tab { border-color: rgba(245, 158, 11, 0.3) !important; }
-[data-theme="mars"] .bottom-tab-indicator { background: rgba(245, 158, 11, 0.15); }
-[data-theme="mars"] .bottom-tab-indicator.is-moving { background: rgba(245, 158, 11, 0.28); }
-[data-theme="mars"] .bottom-tab-item.active { color: #fbbf24; }
+[data-theme="ocean"] .bottom-tab-indicator {
+    background: rgba(6, 182, 212, 0.15);
+}
 
-[data-theme="nebula"] .bottom-tab { border-color: rgba(139, 92, 246, 0.3) !important; }
-[data-theme="nebula"] .bottom-tab-indicator { background: rgba(139, 92, 246, 0.15); }
-[data-theme="nebula"] .bottom-tab-indicator.is-moving { background: rgba(139, 92, 246, 0.28); }
-[data-theme="nebula"] .bottom-tab-item.active { color: #A78BFA; }
+[data-theme="ocean"] .bottom-tab-indicator.is-moving {
+    background: rgba(6, 182, 212, 0.28);
+}
+
+[data-theme="ocean"] .bottom-tab-item.active {
+    color: #22d3ee;
+}
+
+[data-theme="mars"] .bottom-tab {
+    border-color: rgba(245, 158, 11, 0.3) !important;
+}
+
+[data-theme="mars"] .bottom-tab-indicator {
+    background: rgba(245, 158, 11, 0.15);
+}
+
+[data-theme="mars"] .bottom-tab-indicator.is-moving {
+    background: rgba(245, 158, 11, 0.28);
+}
+
+[data-theme="mars"] .bottom-tab-item.active {
+    color: #fbbf24;
+}
+
+[data-theme="nebula"] .bottom-tab {
+    border-color: rgba(139, 92, 246, 0.3) !important;
+}
+
+[data-theme="nebula"] .bottom-tab-indicator {
+    background: rgba(139, 92, 246, 0.15);
+}
+
+[data-theme="nebula"] .bottom-tab-indicator.is-moving {
+    background: rgba(139, 92, 246, 0.28);
+}
+
+[data-theme="nebula"] .bottom-tab-item.active {
+    color: #A78BFA;
+}
+
+/* Скрытие нижней навигации при просмотре истории турниров */
+@media (max-width: 767px) {
+    body.sum-list-open .bottom-tab {
+        display: none !important;
+    }
+
+    body.sum-list-open {
+        padding-bottom: 0 !important;
+    }
+}

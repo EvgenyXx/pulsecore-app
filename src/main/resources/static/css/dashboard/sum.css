@@ -1,3 +1,4 @@
+
 /* ===== Сумма за период — псевдо-стекло ===== */
 .sum-stat {
     text-align: center;
@@ -485,7 +486,6 @@
     overflow: hidden;
 }
 
-/* Нейтральная шапка периода */
 .sum-period-toggle,
 #sumPeriodToggle {
     position: relative;
@@ -590,7 +590,6 @@
     border-color: rgba(255,255,255,0.16);
 }
 
-/* Раскрытая часть */
 .sum-period-content {
     padding: 0 14px 14px;
     border-top: 1px solid rgba(255,255,255,0.07);
@@ -600,7 +599,6 @@
     display: none !important;
 }
 
-/* Две колонки: дата с — слева, дата по — справа */
 .sum-period-fields {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -630,7 +628,6 @@
     font-weight: 500;
 }
 
-/* Поля дат */
 .sum-period-card .sum-period-fields .sum-period-field input,
 .sum-period-card .sum-period-fields .sum-period-field .flatpickr-input {
     display: block;
@@ -645,7 +642,6 @@
     font-size: 12px;
 }
 
-/* Кнопки */
 .sum-period-actions {
     display: flex;
     flex-direction: column;
@@ -940,6 +936,222 @@ body.sum-help-open {
 @media (prefers-reduced-motion: reduce) {
     .sum-help-overlay,
     .sum-help-sheet {
+        transition: none;
+    }
+}
+
+/* ===== Окно подробного списка турниров ===== */
+
+.sum-tournament-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9990;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    box-sizing: border-box;
+    background: rgba(0, 0, 0, 0.68);
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+        opacity 0.28s ease,
+        visibility 0.28s ease;
+}
+
+.sum-tournament-overlay.hidden {
+    display: none !important;
+}
+
+.sum-tournament-overlay.is-open {
+    opacity: 1;
+    visibility: visible;
+}
+
+.sum-tournament-modal {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 680px;
+    height: min(86vh, 850px);
+    min-height: 0;
+    overflow: hidden;
+    background: #18181b;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 22px;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
+    transform: translateY(24px) scale(0.985);
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sum-tournament-overlay.is-open .sum-tournament-modal {
+    transform: translateY(0) scale(1);
+}
+
+/* Шапка остаётся неподвижной */
+
+.sum-tournament-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-shrink: 0;
+    padding: 18px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.015);
+}
+
+.sum-tournament-modal-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.sum-tournament-modal-heading h2 {
+    margin: 0;
+    color: #ffffff;
+    font-size: 17px;
+    line-height: 22px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+}
+
+.sum-tournament-modal-heading span {
+    color: #71717a;
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.sum-tournament-modal-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    padding: 0;
+    color: #a1a1aa;
+    background: rgba(255, 255, 255, 0.055);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 50%;
+    cursor: pointer;
+    transition:
+        color 0.2s ease,
+        background 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.sum-tournament-modal-close:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.11);
+    border-color: rgba(255, 255, 255, 0.16);
+}
+
+/* Прокручивается только содержимое окна */
+
+.sum-tournament-modal-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 14px 18px;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(161, 161, 170, 0.35) transparent;
+}
+
+.sum-tournament-modal-body::-webkit-scrollbar {
+    width: 5px;
+}
+
+.sum-tournament-modal-body::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.sum-tournament-modal-body::-webkit-scrollbar-thumb {
+    background: rgba(161, 161, 170, 0.35);
+    border-radius: 10px;
+}
+
+/* Пагинация остаётся внизу окна */
+
+.sum-tournament-modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    flex-shrink: 0;
+    padding: 12px 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.015);
+}
+
+.sum-tournament-modal-footer .pagination-btn {
+    min-width: 88px;
+}
+
+/* ===== Полноэкранный режим на мобильных устройствах ===== */
+
+@media (max-width: 767px) {
+    .sum-tournament-overlay {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100vh;
+        height: 100dvh;
+        align-items: stretch;
+        justify-content: stretch;
+        padding: 0;
+        margin: 0;
+        background: #18181b;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+
+    .sum-tournament-modal {
+        width: 100%;
+        max-width: none;
+        height: 100%;
+        max-height: none;
+        min-height: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        transform: translateY(35px);
+    }
+
+    .sum-tournament-overlay.is-open .sum-tournament-modal {
+        transform: translateY(0);
+    }
+
+    .sum-tournament-modal-header {
+        padding:
+            calc(14px + env(safe-area-inset-top, 0px))
+            16px
+            14px;
+    }
+
+    .sum-tournament-modal-body {
+        padding: 12px 12px 16px;
+    }
+
+    .sum-tournament-modal-footer {
+        padding:
+            12px
+            14px
+            calc(12px + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sum-tournament-overlay,
+    .sum-tournament-modal {
         transition: none;
     }
 }
