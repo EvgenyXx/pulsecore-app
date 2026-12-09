@@ -10,10 +10,11 @@ import ru.pulsecore.app.shared.config.CacheNames;
 import ru.pulsecore.app.tournament.application.mapping.helper.TopPlayerDetailsHelper;
 import ru.pulsecore.app.tournament.domain.entity.TopPlayersView;
 import ru.pulsecore.app.tournament.infrastructure.repository.TopPlayersViewRepository;
-
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
+import java.util.UUID;
+
+
 
 @Slf4j
 @Service
@@ -35,14 +36,7 @@ public class LeaderboardCacheService {
         return repository.findByPeriodAndPrimaryLeagueOrderByTotalDesc(period, league, city);
     }
 
-    @Cacheable(value = CacheNames.Leaderboard.DETAILS, key = CacheNames.Leaderboard.KEY_PERIOD_CITY_DETAILS)
-    public Map<String, DetailPeriod> getDetails(List<TopPlayersView> players, String period, City city) {
-        log.debug("Запрос к БД: детали игроков (period={}, city={}, players={})", period, city, players.size());
-
-        return detailsHelper.prepareDetails(players, period).entrySet().stream()
-                .collect(Collectors.toMap(
-                        e -> e.getKey().toString(),
-                        Map.Entry::getValue
-                ));
+    public Map<UUID, DetailPeriod> getDetails(List<TopPlayersView> players, String period) {
+        return detailsHelper.prepareDetails(players, period);
     }
 }

@@ -10,11 +10,12 @@ import ru.pulsecore.app.shared.dto.response.PlayerData;
 import ru.pulsecore.app.tournament.application.mapping.TopLeagueMapper;
 import ru.pulsecore.app.tournament.domain.entity.TopPlayersView;
 import ru.pulsecore.app.shared.api.player.PlayerTournamentClient;
-
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.stream.Collectors;
+
+
+
 
 @Slf4j
 @Service
@@ -27,14 +28,14 @@ public class LeaderboardService {
 
     public TopLeagueResponse getTopAllLeagues(String period, City city, UUID playerId) {
         List<TopPlayersView> all = cacheService.getTopAll(period, city);
-        Map<UUID, DetailPeriod> details = convertToUuidMap(cacheService.getDetails(all, period, city));
+        Map<UUID, DetailPeriod> details = cacheService.getDetails(all, period);
         return mapper.toLeagueResponse(all, playerId, details);
     }
 
     public TopLeagueResponse getTopByLeague(String period, String league, City city, UUID playerId) {
         PlayerData player = playerClient.getPlayerById(playerId);
         List<TopPlayersView> players = cacheService.getTopByLeague(period, league, city);
-        Map<UUID, DetailPeriod> details = convertToUuidMap(cacheService.getDetails(players, period, city));
+        Map<UUID, DetailPeriod> details = cacheService.getDetails(players, period);
 
         boolean leagueMatch = league.equals(player.primaryLeague());
         boolean cityMatch = (city == null || city == player.city());
@@ -46,11 +47,5 @@ public class LeaderboardService {
         return mapper.toLeagueResponse(players, playerId, details);
     }
 
-    private Map<UUID, DetailPeriod> convertToUuidMap(Map<String, DetailPeriod> details) {
-        return details.entrySet().stream()
-                .collect(Collectors.toMap(
-                        e -> UUID.fromString(e.getKey()),
-                        Map.Entry::getValue
-                ));
-    }
+
 }
