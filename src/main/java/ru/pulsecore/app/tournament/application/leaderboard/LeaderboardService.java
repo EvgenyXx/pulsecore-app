@@ -1,3 +1,4 @@
+
 package ru.pulsecore.app.tournament.application.leaderboard;
 
 import lombok.RequiredArgsConstructor;
@@ -16,7 +17,6 @@ import java.util.UUID;
 
 
 
-
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -27,18 +27,26 @@ public class LeaderboardService {
     private final TopLeagueMapper mapper;
 
     public TopLeagueResponse getTopAllLeagues(String period, City city, UUID playerId) {
+        PlayerData player = playerClient.getPlayerById(playerId);
+
+        log.info("Игрок '{}' открыл общий рейтинг: period={}, city={}", player.name(), period, city);
+
         List<TopPlayersView> all = cacheService.getTopAll(period, city);
         Map<UUID, DetailPeriod> details = cacheService.getDetails(all, period);
+
         return mapper.toLeagueResponse(all, playerId, details);
     }
 
     public TopLeagueResponse getTopByLeague(String period, String league, City city, UUID playerId) {
         PlayerData player = playerClient.getPlayerById(playerId);
+
+        log.info("Игрок '{}' открыл рейтинг лиги: league={}, period={}, city={}", player.name(), league, period, city);
+
         List<TopPlayersView> players = cacheService.getTopByLeague(period, league, city);
         Map<UUID, DetailPeriod> details = cacheService.getDetails(players, period);
 
         boolean leagueMatch = league.equals(player.primaryLeague());
-        boolean cityMatch = (city == null || city == player.city());
+        boolean cityMatch = city == null || city == player.city();
 
         if (!leagueMatch || !cityMatch) {
             return mapper.toLeagueResponseWithoutPlayer(players, details);
@@ -46,6 +54,4 @@ public class LeaderboardService {
 
         return mapper.toLeagueResponse(players, playerId, details);
     }
-
-
 }

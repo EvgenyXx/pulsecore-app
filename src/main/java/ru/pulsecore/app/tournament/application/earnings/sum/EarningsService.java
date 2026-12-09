@@ -1,6 +1,8 @@
+
 package ru.pulsecore.app.tournament.application.earnings.sum;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -15,23 +17,26 @@ import ru.pulsecore.app.tournament.infrastructure.exception.InvalidDateRangeExce
 import ru.pulsecore.app.tournament.infrastructure.exception.TournamentResultNotFoundException;
 import ru.pulsecore.app.tournament.infrastructure.repository.TournamentResultRepository;
 import ru.pulsecore.app.tournament.infrastructure.repository.projection.PeriodStatsProjection;
-
 import java.time.LocalDate;
 import java.util.UUID;
 
 
+
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class EarningsService {
 
     private final PlayerTournamentClient playerClient;
-    private final TournamentResultQueryService tournamentResultQueryService;
     private final TournamentResultRepository tournamentResultRepository;
     private final TournamentResultFactory resultMapper;
     private final CacheEvictionService cacheEvictionService;
 
-
     public LastResultDto getLastResult(UUID playerId) {
+        PlayerData player = playerClient.getPlayerById(playerId);
+
+        log.info("Игрок '{}' открыл последний результат", player.name());
+
         return tournamentResultRepository.getLastResult(playerId)
                 .map(projection -> LastResultDto.builder()
                         .resultId(projection.getId())
@@ -86,7 +91,8 @@ public class EarningsService {
         if (start == null) {
             return resultMapper.toEmptySumResponse(player);
         }
-
+        log.info("Игрок '{}' открыл статистику заработка: start={}",
+        player.name(), start);
         return calculateSum(player, start, LocalDate.now(), page, size);
     }
 
@@ -95,14 +101,17 @@ public class EarningsService {
             throw new InvalidDateRangeException("Начальная дата не может быть позже конечной");
         }
 
-        PeriodStatsProjection stats = tournamentResultQueryService.getStatsByPeriod(player.id(), start, end);
-
-        Page<TournamentResultEntity> pageResult = tournamentResultQueryService.getResultsByPeriod(
-                player.id(),
-                start,
-                end,
-                PageRequest.of(page, size)
+        PeriodStatsProjection stats = tournamentResultRepository.getStats(
+                player.id(), start, end
         );
+
+        Page<TournamentResultEntity> pageResult =
+                tournamentResultRepository.findByPlayerIdAndDateBetweenOrderByDateAsc(
+                        player.id(),
+                        start,
+                        end,
+                        PageRequest.of(page, size)
+                );
 
         return resultMapper.toSumResponse(player, start, end, stats, pageResult);
     }
