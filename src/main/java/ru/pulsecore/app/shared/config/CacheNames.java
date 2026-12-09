@@ -12,8 +12,11 @@ public class CacheNames {
         public final String TOP_ALL = "top-all";
         public final String TOP_LEAGUE = "top-league";
 
-        public final String KEY_PERIOD_CITY = "#period + ':' + #city";
-        public final String KEY_PERIOD_LEAGUE_CITY = "#period + ':' + #league + ':' + #city";
+        public final String KEY_PERIOD_CITY =
+                "#period + ':' + (#city != null ? #city.name() : 'ALL')";
+
+        public final String KEY_PERIOD_LEAGUE_CITY =
+                "#period + ':' + #league + ':' + (#city != null ? #city.name() : 'ALL')";
     }
 
     @UtilityClass

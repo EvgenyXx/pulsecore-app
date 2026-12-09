@@ -1,4 +1,3 @@
-
 /* ===== Сумма за период — псевдо-стекло ===== */
 .sum-stat {
     text-align: center;
@@ -1094,7 +1093,7 @@ body.sum-help-open {
     min-width: 88px;
 }
 
-/* ===== Полноэкранный режим на мобильных устройствах ===== */
+/* ===== Мобильный bottom-sheet ===== */
 
 @media (max-width: 767px) {
     .sum-tournament-overlay {
@@ -1103,42 +1102,56 @@ body.sum-help-open {
         width: 100%;
         height: 100vh;
         height: 100dvh;
-        align-items: stretch;
-        justify-content: stretch;
+        align-items: flex-end;
+        justify-content: center;
         padding: 0;
         margin: 0;
-        background: #18181b;
-        backdrop-filter: none;
-        -webkit-backdrop-filter: none;
+        background: rgba(0, 0, 0, 0.55);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
     }
 
     .sum-tournament-modal {
         width: 100%;
         max-width: none;
-        height: 100%;
-        max-height: none;
+        height: auto;
+        max-height: 88vh;
+        max-height: 88dvh;
         min-height: 0;
         margin: 0;
         padding: 0;
-        border: 0;
-        border-radius: 0;
-        box-shadow: none;
-        transform: translateY(35px);
+        border: 1px solid rgba(255, 255, 255, 0.10);
+        border-bottom: 0;
+        border-radius: 22px 22px 0 0;
+        box-shadow: 0 -18px 50px rgba(0, 0, 0, 0.5);
+        transform: translateY(100%);
+        transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .sum-tournament-overlay.is-open .sum-tournament-modal {
         transform: translateY(0);
     }
 
+    /* Ручка-хваталка сверху шторки */
+    .sum-tournament-modal::before {
+        content: "";
+        display: block;
+        flex-shrink: 0;
+        width: 40px;
+        height: 4px;
+        margin: 10px auto 0;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.28);
+    }
+
     .sum-tournament-modal-header {
-        padding:
-            calc(14px + env(safe-area-inset-top, 0px))
-            16px
-            14px;
+        padding: 12px 16px 14px;
     }
 
     .sum-tournament-modal-body {
         padding: 12px 12px 16px;
+        max-height: 60vh;
+        max-height: 60dvh;
     }
 
     .sum-tournament-modal-footer {
@@ -1146,6 +1159,7 @@ body.sum-help-open {
             12px
             14px
             calc(12px + env(safe-area-inset-bottom, 0px));
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
 }
 
