@@ -10,10 +10,12 @@ import ru.pulsecore.app.shared.api.player.PlayerTournamentClient;
 import ru.pulsecore.app.shared.dto.response.PlayerData;
 import ru.pulsecore.app.tournament.application.mapping.factory.TournamentResultFactory;
 import ru.pulsecore.app.tournament.domain.entity.TournamentResultEntity;
+import ru.pulsecore.app.tournament.infrastructure.cache.CacheEvictionService;
 import ru.pulsecore.app.tournament.infrastructure.exception.InvalidDateRangeException;
 import ru.pulsecore.app.tournament.infrastructure.exception.TournamentResultNotFoundException;
 import ru.pulsecore.app.tournament.infrastructure.repository.TournamentResultRepository;
 import ru.pulsecore.app.tournament.infrastructure.repository.projection.PeriodStatsProjection;
+
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -26,17 +28,20 @@ public class EarningsService {
     private final TournamentResultQueryService tournamentResultQueryService;
     private final TournamentResultRepository tournamentResultRepository;
     private final TournamentResultFactory resultMapper;
+    private final CacheEvictionService cacheEvictionService;
 
 
     public LastResultDto getLastResult(UUID playerId) {
         return tournamentResultRepository.getLastResult(playerId)
-                .map(lastResultProjection ->
-                        LastResultDto.builder()
-                                .date(lastResultProjection.getDate())
-                                .amount(lastResultProjection.getAmount())
-                                .resultId(lastResultProjection.getResultId()).build()).orElse(null);
+                .map(projection -> LastResultDto.builder()
+                        .resultId(projection.getId())
+                        .date(projection.getDate())
+                        .amount(projection.getAmount())
+                        .league(projection.getLeague())
+                        .place(projection.getPlace())
+                        .build())
+                .orElse(null);
     }
-
 
     public void updateResult(Long id, Double amount, Double bonus) {
         TournamentResultEntity result = tournamentResultRepository.findById(id)
@@ -50,6 +55,8 @@ public class EarningsService {
         }
 
         tournamentResultRepository.save(result);
+        cacheEvictionService.evictHallOfFame();
+        cacheEvictionService.evictAnalytics();
     }
 
     public SumResponse getSum(UUID playerId, LocalDate start, LocalDate end, int page, int size) {

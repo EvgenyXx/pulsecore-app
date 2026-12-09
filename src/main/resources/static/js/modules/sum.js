@@ -2,6 +2,7 @@
 import {API} from '../core/api.js';
 import {state} from '../core/state.js';
 import {formatMoney} from '../core/utils.js';
+import {loadDashboardWidgets} from '../dashboard/dashboard.js';
 
 let tournamentListExpanded = false;
 let pageScrollY = 0;
@@ -59,27 +60,31 @@ export function closeEditTournamentModal() {
 
 export async function saveTournamentEdit() {
     const amount = parseFloat(document.getElementById('editTournamentAmount').value);
-    if (!state.editingTournamentResultId || isNaN(amount)) return;
+
+    if (!state.editingTournamentResultId || !Number.isFinite(amount)) return;
 
     try {
         await API.updateResult(state.editingTournamentResultId, amount, 0);
+
         closeEditTournamentModal();
 
-        await new Promise(r => setTimeout(r, 300));
+        await loadDashboardWidgets();
 
-        try {
-            const mod = await import('../dashboard/dashboard.js');
-            await mod.loadDashboardWidgets();
-        } catch (err) {
-            console.error('Не удалось обновить главную:', err);
-        }
+        document.dispatchEvent(new Event('pulsecore:last-result-updated'));
 
         const actionPage = document.getElementById('actionPage');
+
         if (actionPage && !actionPage.classList.contains('hidden')) {
             await executeSum();
         }
     } catch (e) {
         console.error('Ошибка сохранения:', e);
+        const error = document.getElementById('editTournamentError');
+
+        if (error) {
+            error.textContent = 'Не удалось сохранить изменения';
+            error.classList.remove('hidden');
+        }
     }
 }
 

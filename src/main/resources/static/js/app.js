@@ -35,6 +35,93 @@ window.loadDashboardWidgets = loadDashboardWidgets;
 window.loadTopWeek = loadTopWeek;
 window.loadSelectedHalls = loadSelectedHalls;
 
+function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    })[char]);
+}
+
+function renderLastResult(result) {
+    if (!result) return '';
+
+    const amount = formatMoney(result.amount);
+    const date = escapeHtml(result.date || 'Дата не указана');
+
+    const place = result.place != null
+        ? `<span class="last-result-badge last-result-place">${escapeHtml(result.place)} место</span>`
+        : '';
+
+    const league = result.league
+        ? `<span class="last-result-badge last-result-league">Лига ${escapeHtml(result.league)}</span>`
+        : '';
+
+    const editButton = result.resultId != null
+        ? `
+            <button
+                type="button"
+                class="last-result-edit text-xs text-zinc-400 hover:text-white transition-colors"
+                data-result-id="${escapeHtml(result.resultId)}"
+                data-date="${escapeHtml(result.date || '')}"
+                data-amount="${escapeHtml(result.amount)}"
+            >
+                Редактировать
+            </button>
+        `
+        : '';
+
+    return `
+        <div class="apple-card last-result-card">
+            <div class="flex items-center justify-between w-full gap-3">
+                <div class="last-result-caption">Последний результат</div>
+                ${editButton}
+            </div>
+
+            <div class="last-result-amount">${amount}</div>
+
+            <div class="last-result-meta">
+                <div class="last-result-badges">
+                    ${place}
+                    ${league}
+                </div>
+
+                <span class="last-result-date">
+                    <svg width="13" height="13" viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor" stroke-width="1.8"
+                         stroke-linecap="round" stroke-linejoin="round"
+                         aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="17" rx="2"/>
+                        <path d="M16 2v4M8 2v4M3 10h18"/>
+                    </svg>
+                    ${date}
+                </span>
+            </div>
+        </div>
+    `;
+}
+
+function updateLastResultCard() {
+    const container = document.querySelector('.sum-menu');
+    if (!container) return;
+
+    container.innerHTML = renderLastResult(state.lastResult);
+
+    container.querySelector('.last-result-edit')?.addEventListener('click', event => {
+        const button = event.currentTarget;
+
+        openEditTournamentModal(
+            button.dataset.resultId,
+            button.dataset.date,
+            Number(button.dataset.amount)
+        );
+    });
+}
+
+document.addEventListener('pulsecore:last-result-updated', updateLastResultCard);
+
 async function showAction(action) {
     const homePage = document.getElementById('homePage');
     const actionPage = document.getElementById('actionPage');
@@ -67,54 +154,17 @@ async function showAction(action) {
 
         state.currentSumPage = 0;
 
-        let lastResultHtml = '';
-
-        if (state.lastResult) {
-            lastResultHtml = `
-                <div class="apple-card menu-card" style="cursor: default;">
-                    <div class="menu-icon">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                            <polyline points="14 2 14 8 20 8"/>
-                            <line x1="16" y1="13" x2="8" y2="13"/>
-                            <line x1="16" y1="17" x2="8" y2="17"/>
-                            <polyline points="10 9 9 9 8 8"/>
-                        </svg>
-                    </div>
-
-                    <div class="flex-1 min-w-0">
-                        <h3 class="text-[17px] font-bold text-white tracking-tight truncate">
-                            ${formatMoney(state.lastResult.amount)}
-                        </h3>
-                        <p class="text-[12px] text-zinc-400 mt-0.5">
-                            Последний результат · ${state.lastResult.date}
-                        </p>
-                    </div>
-
-                    <button
-                        onclick="openEditTournamentModal(${state.lastResult.resultId || 0}, '${state.lastResult.date || ''}', ${state.lastResult.amount})"
-                        class="edit-btn"
-                        aria-label="Изменить последний результат"
-                        title="Изменить"
-                    >
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M11 4H4a2 2 0 0 0-2 2v14h14v-7"/>
-                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4-1 1-4 9.5-9.5z"/>
-                        </svg>
-                    </button>
-                </div>
-            `;
-        }
-
         content.innerHTML = `
             <div class="sum-menu space-y-2">
-                ${lastResultHtml}
+                ${renderLastResult(state.lastResult)}
             </div>
 
             <div id="sumCalculator" class="mt-4"></div>
             <p id="sumError" class="text-red-400 text-xs mt-3 hidden"></p>
             <div id="actionResult" class="mt-4"></div>
         `;
+
+        updateLastResultCard();
 
         window.showSumCalculator();
     }
@@ -166,7 +216,7 @@ window.showSumCalculator = function () {
 
     calc.innerHTML = `
         <div class="flex items-center gap-2 mb-3">
-            <h3 class="text-lg font-semibold text-white">Подсчёт дохода</h3>
+            <h3 class="text-lg font-semibold text-white"></h3>
 
             <button
                 type="button"
