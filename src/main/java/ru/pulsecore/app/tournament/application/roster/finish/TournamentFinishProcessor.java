@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import ru.pulsecore.app.tournament.application.roster.finish.stats.FinishStats;
 import ru.pulsecore.app.tournament.infrastructure.repository.TournamentRepository;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -17,21 +18,17 @@ public class TournamentFinishProcessor {
 
     private final TournamentAsyncFinishProcessor asyncProcessor;
     private final TournamentRepository tournamentRepository;
+    private final FinishStats finishStats;
 
 
     @Transactional
     public void processFinish() {
         List<String>links = tournamentRepository.findStartedNotFinishedLinks();
-
-        asyncProcessor.clearStats();
-        log.debug("Наблюдаются {} турниров", links.size());
-
+        finishStats.clear();
         List<CompletableFuture<Void>> futures = links.stream()
                 .map(asyncProcessor::processAsync)
                 .toList();
-
         CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
-
-        asyncProcessor.logSummary();
+        finishStats.logSummary();
     }
 }

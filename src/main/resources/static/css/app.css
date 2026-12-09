@@ -1312,3 +1312,202 @@ body {
     margin-bottom: 4px !important;
 }
 
+/* ===== Last Result Card — Compact ===== */
+
+.last-result-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+    padding: 12px 15px;
+    cursor: default;
+    overflow: hidden;
+    border-radius: 12px;
+}
+
+.last-result-card:hover {
+    transform: none;
+}
+
+.last-result-caption {
+    color: #a1a1aa;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.055em;
+    text-transform: uppercase;
+    line-height: 1.2;
+}
+
+.last-result-amount {
+    color: #fff;
+    font-size: clamp(1.55rem, 5vw, 1.85rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.045em;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+}
+
+.last-result-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    width: 100%;
+    gap: 7px 12px;
+    margin-top: 2px;
+}
+
+.last-result-badges {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.last-result-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3px 7px;
+    border-radius: 5px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    line-height: 1.25;
+    white-space: nowrap;
+}
+
+.last-result-place {
+    color: var(--accent-light);
+    background: rgba(99, 102, 241, 0.12);
+    border: 1px solid rgba(99, 102, 241, 0.2);
+}
+
+.last-result-league {
+    color: #c4b5fd;
+    background: rgba(99, 102, 241, 0.08);
+    border: 1px solid rgba(99, 102, 241, 0.15);
+}
+
+.last-result-date {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #71717a;
+    font-size: 0.68rem;
+    white-space: nowrap;
+}
+
+.last-result-date svg {
+    flex-shrink: 0;
+    color: var(--accent-light);
+    opacity: 0.8;
+}
+
+/* Ocean */
+
+[data-theme="ocean"] .last-result-caption {
+    color: #94a3b8;
+}
+
+[data-theme="ocean"] .last-result-place {
+    color: #8af0ff;
+    background: rgba(6, 182, 212, 0.10);
+    border-color: rgba(6, 182, 212, 0.2);
+}
+
+[data-theme="ocean"] .last-result-league {
+    color: #a5f3fc;
+    background: rgba(6, 182, 212, 0.07);
+    border-color: rgba(6, 182, 212, 0.15);
+}
+
+[data-theme="ocean"] .last-result-date svg {
+    color: #8af0ff;
+}
+
+/* Mars */
+
+[data-theme="mars"] .last-result-caption {
+    color: #a09480;
+}
+
+[data-theme="mars"] .last-result-place {
+    color: #fbbf24;
+    background: rgba(245, 158, 11, 0.10);
+    border-color: rgba(245, 158, 11, 0.2);
+}
+
+[data-theme="mars"] .last-result-league {
+    color: #fcd34d;
+    background: rgba(217, 119, 6, 0.10);
+    border-color: rgba(217, 119, 6, 0.18);
+}
+
+[data-theme="mars"] .last-result-date svg {
+    color: #fbbf24;
+}
+
+/* Nebula */
+
+[data-theme="nebula"] .last-result-card {
+    background: linear-gradient(
+        180deg,
+        rgba(139, 92, 246, 0.075) 0%,
+        rgba(99, 102, 241, 0.025) 100%
+    );
+    border-color: rgba(167, 139, 250, 0.2);
+    box-shadow:
+        inset 0 1px 0 rgba(167, 139, 250, 0.14),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.2),
+        0 4px 16px rgba(0, 0, 0, 0.16);
+}
+
+[data-theme="nebula"] .last-result-card:hover {
+    border-color: rgba(167, 139, 250, 0.2);
+    box-shadow:
+        inset 0 1px 0 rgba(167, 139, 250, 0.14),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.2),
+        0 4px 16px rgba(0, 0, 0, 0.16);
+}
+
+[data-theme="nebula"] .last-result-caption {
+    color: #a99bc4;
+}
+
+[data-theme="nebula"] .last-result-amount {
+    color: #f5f0ff;
+    text-shadow: 0 0 18px rgba(167, 139, 250, 0.18);
+}
+
+[data-theme="nebula"] .last-result-place {
+    color: #ddd6fe;
+    background: rgba(139, 92, 246, 0.14);
+    border-color: rgba(167, 139, 250, 0.22);
+}
+
+[data-theme="nebula"] .last-result-league {
+    color: #c4b5fd;
+    background: rgba(99, 102, 241, 0.12);
+    border-color: rgba(129, 140, 248, 0.2);
+}
+
+[data-theme="nebula"] .last-result-date svg {
+    color: #a78bfa;
+}
+
+@media (max-width: 480px) {
+    .last-result-card {
+        padding: 11px 13px;
+        gap: 6px;
+    }
+
+    .last-result-amount {
+        font-size: 1.65rem;
+    }
+
+    .last-result-meta {
+        gap: 7px;
+    }
+}
+

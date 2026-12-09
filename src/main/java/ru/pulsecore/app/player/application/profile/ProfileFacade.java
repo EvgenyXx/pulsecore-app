@@ -68,7 +68,7 @@ public class ProfileFacade {
     public void updateEarningsStartDate(UUID uuid, @NotNull LocalDate localDate) {
         Player player = playerSearchService.getById(uuid);
         player.setEarningsStartDate(localDate);
-        log.info("Дата успешно сохраненна {}",localDate);
+        log.info("Обновление даты для: {} дата: {}",player.getName(),localDate);
 
     }
 }

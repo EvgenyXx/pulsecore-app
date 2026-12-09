@@ -5,7 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.pulsecore.app.player.domain.Player;
-import ru.pulsecore.app.player.domain.enums.City;
+import ru.pulsecore.app.shared.enums.City;
 import ru.pulsecore.app.player.infrastructure.repository.PlayerRepository;
 import ru.pulsecore.app.tournament.domain.entity.PlayerNotification;
 import ru.pulsecore.app.tournament.domain.entity.TournamentEntity;
@@ -32,13 +32,13 @@ public class PlayerCityService {
 
         List<TournamentEntity> tournaments = tournamentRepository.findTournamentsBetweenDates(startDate, endDate);
 
-        Map<UUID, City> playerCityMap = new HashMap<>();
+        Map<UUID, String> playerCityMap = new HashMap<>();
 
         for (TournamentEntity tournament : tournaments) {
              if (tournament.getHallNumber() == null) {
                 continue;
             }
-            City city = City.fromHallNumber(tournament.getHallNumber());
+            String city = City.fromHallNumber(tournament.getHallNumber()).name();
 
             for (PlayerNotification notification : tournament.getNotifications()) {
                 playerCityMap.put(notification.getPlayerId(), city);

@@ -4,7 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import ru.pulsecore.app.player.api.dto.response.AnalyticsResponse;
-import ru.pulsecore.app.tournament.application.mapping.AnalyticsMapper;
+import ru.pulsecore.app.tournament.application.mapping.factory.AnalyticsFactory;
 import ru.pulsecore.app.tournament.infrastructure.repository.projection.LeagueStatProjection;
 import ru.pulsecore.app.tournament.infrastructure.repository.TournamentResultRepository;
 
@@ -20,7 +20,8 @@ public class LeagueAnalyticsService {
     private static final int LAST_GAMES_LIMIT = 30;
 
     private final TournamentResultRepository tournamentResultRepository;
-    private final AnalyticsMapper mapper;
+    private final AnalyticsFactory mapper;
+    private final AnalyticsFactory analyticsFactory;
 
     public AnalyticsResponse getAnalytics(UUID playerId, int days) {
         LocalDate since = LocalDate.now().minusDays(days);
@@ -33,13 +34,8 @@ public class LeagueAnalyticsService {
         double overallAverage = calculateOverallAverage(leagueStats);
         ClosestLeague closest = findClosestLeague(leagueStatDtos, playerAverage);
 
-        return AnalyticsResponse.builder()
-                .leagueStats(leagueStatDtos)
-                .overallAverage(overallAverage)
-                .playerAverage(playerAverage)
-                .closestLeague(closest.name())
-                .closestDifference(closest.difference())
-                .build();
+        return analyticsFactory.toAnalyticsResponse(leagueStatDtos,overallAverage,playerAverage,closest.name,
+                closest.difference());
     }
 
     private double calculateOverallAverage(List<LeagueStatProjection> stats) {

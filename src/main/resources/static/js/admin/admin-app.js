@@ -1,3 +1,4 @@
+
 // js/admin/admin-app.js
 
 import { AdminAPI } from './admin-api.js';
@@ -60,126 +61,227 @@ function getTodayString() {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-function showSection(s) {
-    document.querySelectorAll('.nav-item').forEach(e => e.classList.remove('active'));
-
-    if (s === 'players' || s === 'calculate' || s === 'broadcast' || s === 'last-login') {
-        document.getElementById('nav-players')?.classList.add('active');
-    } else if (s === 'subscriptions' || s === 'sub-manage' || s === 'prices') {
-        document.getElementById('nav-subscriptions')?.classList.add('active');
-    } else if (s === 'tournaments') {
-        document.getElementById('nav-tournaments')?.classList.add('active');
-    } else if (s === 'scheduler') {
-        document.getElementById('nav-tournaments')?.classList.add('active');
-    } else if (s === 'stats') {
-        document.getElementById('nav-stats')?.classList.add('active');
-    }
-
+function showSection(section) {
     const sections = ['players', 'subscriptions', 'tournaments', 'scheduler', 'stats'];
-    sections.forEach(sec => {
-        document.getElementById('section-' + sec)?.classList.toggle('hidden', sec !== s);
+
+    sections.forEach(name => {
+        document.getElementById(`section-${name}`)
+            ?.classList.toggle('hidden', name !== section);
     });
 
-    if (s === 'tournaments') {
+    document.querySelectorAll('.nav-item').forEach(item => {
+        item.classList.remove('active');
+    });
+
+    const navId = {
+        players: 'nav-players',
+        calculate: 'nav-players',
+        broadcast: 'nav-players',
+        'last-login': 'nav-players',
+        subscriptions: 'nav-subscriptions',
+        'sub-manage': 'nav-subscriptions',
+        prices: 'nav-subscriptions',
+        tournaments: 'nav-tournaments',
+        scheduler: 'nav-tournaments',
+        stats: 'nav-stats'
+    }[section];
+
+    if (navId) {
+        document.getElementById(navId)?.classList.add('active');
+    }
+
+    if (section === 'tournaments') {
         const dateInput = document.getElementById('tournamentDateInput');
         const today = getTodayString();
-        if (dateInput && !dateInput.value) dateInput.value = today;
+
+        if (dateInput && !dateInput.value) {
+            dateInput.value = today;
+        }
+
         loadTournaments(dateInput?.value || today);
     }
 
-    if (s === 'scheduler') loadSchedulerStatus();
-    if (s === 'stats') loadPageStats();
+    if (section === 'scheduler') {
+        loadSchedulerStatus();
+    }
+
+    if (section === 'stats') {
+        loadPageStats();
+    }
 }
 
 function showAdminSection(tabId) {
-    document.querySelectorAll('[id^="section-"]').forEach(s => s.classList.add('hidden'));
-    const target = document.getElementById(`section-${tabId}`);
-    if (target) target.classList.remove('hidden');
+    const sections = ['players', 'subscriptions', 'tournaments', 'scheduler', 'stats'];
+
+    sections.forEach(name => {
+        document.getElementById(`section-${name}`)
+            ?.classList.toggle('hidden', name !== tabId);
+    });
+
+    document.querySelectorAll('.nav-item').forEach(item => {
+        item.classList.remove('active');
+    });
+
+    const navId = {
+        players: 'nav-players',
+        subscriptions: 'nav-subscriptions',
+        tournaments: 'nav-tournaments',
+        scheduler: 'nav-tournaments',
+        stats: 'nav-stats'
+    }[tabId];
+
+    if (navId) {
+        document.getElementById(navId)?.classList.add('active');
+    }
+
+    if (tabId === 'players') {
+        openAccordion('acc-players');
+    }
 
     if (tabId === 'tournaments') {
         const subT = document.getElementById('sub-tournaments');
         const subS = document.getElementById('sub-scheduler');
+
         if (subT) subT.style.display = 'none';
         if (subS) subS.style.display = 'block';
 
         const seg = document.getElementById('seg-tournaments');
+
         if (seg) {
-            seg.querySelectorAll('.segmented-btn').forEach(b => b.classList.remove('active'));
-            const first = seg.querySelector('[data-sub="scheduler"]');
-            if (first) first.classList.add('active');
+            seg.querySelectorAll('.segmented-btn').forEach(button => {
+                button.classList.remove('active');
+            });
+
+            seg.querySelector('[data-sub="scheduler"]')
+                ?.classList.add('active');
         }
 
-        if (window.loadSchedulerStatus) window.loadSchedulerStatus();
+        loadSchedulerStatus();
     }
 
     if (tabId === 'subscriptions') {
-        if (window.loadCurrentPrices) window.loadCurrentPrices();
+        loadCurrentPrices();
     }
 
-    if (tabId === 'stats' && window.loadPageStats) window.loadPageStats();
+    if (tabId === 'stats') {
+        loadPageStats();
+    }
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function toggleAdminSheet() {}
+
 function closeAdminSheet() {}
 
 function toggleSubmenu(id) {
     const sub = document.getElementById(id);
     if (!sub) return;
 
-    document.querySelectorAll('.sheet-accordion-body').forEach(b => {
-        if (b.id !== id && b.id.startsWith('submenu-mobile')) {
-            b.style.display = 'none';
-            const otherArrow = document.getElementById('arrow-' + b.id);
-            if (otherArrow) otherArrow.style.transform = 'rotate(0deg)';
+    document.querySelectorAll('.sheet-accordion-body').forEach(body => {
+        if (body.id !== id && body.id.startsWith('submenu-mobile')) {
+            body.style.display = 'none';
+
+            const otherArrow = document.getElementById(`arrow-${body.id}`);
+            if (otherArrow) {
+                otherArrow.style.transform = 'rotate(0deg)';
+            }
         }
     });
 
     const isHidden = sub.style.display === 'none' || sub.style.display === '';
     sub.style.display = isHidden ? 'flex' : 'none';
 
-    const arrow = document.getElementById('arrow-' + id);
-    if (arrow) arrow.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+    const arrow = document.getElementById(`arrow-${id}`);
+
+    if (arrow) {
+        arrow.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
 }
 
 function selectAction(section, accordionId, btn) {
     showSection(section);
-    if (accordionId) openAccordion(accordionId);
-    document.querySelectorAll('.submenu-btn').forEach(b => b.classList.remove('active'));
-    if (btn) btn.classList.add('active');
+
+    if (accordionId) {
+        openAccordion(accordionId);
+    }
+
+    document.querySelectorAll('.submenu-btn').forEach(button => {
+        button.classList.remove('active');
+    });
+
+    if (btn) {
+        btn.classList.add('active');
+    }
+
     closeAdminSheet();
 }
 
 function openAccordion(id) {
-    document.querySelectorAll('.sheet-accordion').forEach(acc => {
-        if (!acc.closest('.period-sheet')) {
-            acc.style.display = 'none';
+    document.querySelectorAll('.sheet-accordion').forEach(accordion => {
+        if (!accordion.closest('.period-sheet')) {
+            accordion.style.display = 'none';
         }
     });
-    const wrapper = document.getElementById(id)?.closest('.sheet-accordion');
-    if (wrapper) wrapper.style.display = '';
-    const body = document.getElementById(id);
-    if (body) body.style.display = 'block';
-    const arrow = document.getElementById('arrow-' + id);
-    if (arrow) arrow.style.transform = 'rotate(180deg)';
 
-    if (id === 'acc-last-login') loadLastLogin(0);
-    if (id === 'acc-subs-overview') loadSubscriptionsOverview();
+    const wrapper = document.getElementById(id)?.closest('.sheet-accordion');
+
+    if (wrapper) {
+        wrapper.style.display = '';
+    }
+
+    const body = document.getElementById(id);
+
+    if (body) {
+        body.style.display = 'block';
+    }
+
+    const arrow = document.getElementById(`arrow-${id}`);
+
+    if (arrow) {
+        arrow.style.transform = 'rotate(180deg)';
+    }
+
+    if (id === 'acc-last-login') {
+        loadLastLogin(0);
+    }
+
+    if (id === 'acc-subs-overview') {
+        loadSubscriptionsOverview();
+    }
 }
 
 function toggleAccordion(id) {
     const body = document.getElementById(id);
-    const arrow = document.getElementById('arrow-' + id);
-    if (!body) return;
-    document.querySelectorAll('.sheet-accordion-body').forEach(b => {
-        if (b.id !== id) b.style.display = 'none';
-    });
-    body.style.display = (body.style.display === 'none' || body.style.display === '') ? 'block' : 'none';
-    if (arrow) arrow.style.transform = body.style.display === 'block' ? 'rotate(180deg)' : 'rotate(0deg)';
+    const arrow = document.getElementById(`arrow-${id}`);
 
-    if (id === 'acc-last-login' && body.style.display === 'block') loadLastLogin(0);
-    if (id === 'acc-subs-overview' && body.style.display === 'block') loadSubscriptionsOverview();
+    if (!body) return;
+
+    document.querySelectorAll('.sheet-accordion-body').forEach(item => {
+        if (item.id !== id) {
+            item.style.display = 'none';
+        }
+    });
+
+    body.style.display =
+        body.style.display === 'none' || body.style.display === ''
+            ? 'block'
+            : 'none';
+
+    if (arrow) {
+        arrow.style.transform =
+            body.style.display === 'block'
+                ? 'rotate(180deg)'
+                : 'rotate(0deg)';
+    }
+
+    if (id === 'acc-last-login' && body.style.display === 'block') {
+        loadLastLogin(0);
+    }
+
+    if (id === 'acc-subs-overview' && body.style.display === 'block') {
+        loadSubscriptionsOverview();
+    }
 }
 
 async function logout() {
@@ -190,14 +292,17 @@ async function logout() {
 async function init() {
     try {
         const user = await AdminAPI.getMe();
+
         if (!user || !user.admin) {
             window.location.href = '/dashboard';
             return;
         }
     } catch (e) {
         window.location.href = '/';
+        return;
     }
-    showSection('players');
+
+    showAdminSection('players');
 }
 
 document.addEventListener('DOMContentLoaded', init);

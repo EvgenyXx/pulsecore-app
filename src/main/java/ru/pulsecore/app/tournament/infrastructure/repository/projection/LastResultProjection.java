@@ -2,9 +2,14 @@ package ru.pulsecore.app.tournament.infrastructure.repository.projection;
 
 public interface LastResultProjection {
 
+
+    Long getId();
+
     String getDate();
 
     double getAmount();
 
-    Long getResultId();
+    Integer getPlace();
+
+    String getLeague();
 }

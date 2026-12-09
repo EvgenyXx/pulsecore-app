@@ -7,6 +7,8 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import ru.pulsecore.app.shared.config.AsyncConfig;
+import ru.pulsecore.app.tournament.application.roster.finish.stats.FinishResult;
+import ru.pulsecore.app.tournament.application.roster.finish.stats.FinishStats;
 import ru.pulsecore.app.tournament.domain.TournamentPage;
 import ru.pulsecore.app.tournament.domain.enums.TournamentStatus;
 import ru.pulsecore.app.tournament.infrastructure.cache.TournamentStatusCache;
@@ -15,9 +17,8 @@ import ru.pulsecore.app.tournament.infrastructure.exception.TournamentNotFoundEx
 import ru.pulsecore.app.tournament.infrastructure.parser.DocumentLoader;
 import ru.pulsecore.app.tournament.infrastructure.parser.JsonTournamentParser;
 import ru.pulsecore.app.tournament.infrastructure.parser.JsonTournamentStatusParser;
-import java.util.Map;
+
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ConcurrentHashMap;
 
 
 @Service
@@ -30,21 +31,21 @@ public class TournamentAsyncFinishProcessor {
     private final JsonTournamentStatusParser jsonTournamentStatusParser;
     private final TournamentStatusCache tournamentStatusCache;
     private final Bucket finishRateLimiter;
-
-    private final Map<String, Integer> stats = new ConcurrentHashMap<>();
+    private final FinishStats finishStats;
 
     public TournamentAsyncFinishProcessor(DocumentLoader documentLoader,
                                           TournamentFinishService finishService,
                                           JsonTournamentParser jsonTournamentParser,
                                           JsonTournamentStatusParser jsonTournamentStatusParser,
                                           TournamentStatusCache tournamentStatusCache,
-                                          @Qualifier(RateLimiterConfig.FINISH_RATE_LIMITER) Bucket finishRateLimiter) {
+                                          @Qualifier(RateLimiterConfig.FINISH_RATE_LIMITER) Bucket finishRateLimiter, FinishStats finishStats) {
         this.documentLoader = documentLoader;
         this.finishService = finishService;
         this.jsonTournamentParser = jsonTournamentParser;
         this.jsonTournamentStatusParser = jsonTournamentStatusParser;
         this.tournamentStatusCache = tournamentStatusCache;
         this.finishRateLimiter = finishRateLimiter;
+        this.finishStats = finishStats;
     }
 
     @Async(AsyncConfig.TOURNAMENT_EXECUTOR)
@@ -57,7 +58,7 @@ public class TournamentAsyncFinishProcessor {
     private void process(String link) {
 
         if (tournamentStatusCache.isInProgress(link)) {
-            stats.merge("В КЭШЕ", 1, Integer::sum);
+            finishStats.increment(FinishResult.IN_CACHE);
             return;
         }
 
@@ -70,12 +71,12 @@ public class TournamentAsyncFinishProcessor {
 
         if (status == TournamentStatus.IN_PROGRESS) {
             tournamentStatusCache.setInProgress(link);
-            stats.merge("IN_PROGRESS", 1, Integer::sum);
+            finishStats.increment(FinishResult.IN_PROGRESS);
             return;
         }
 
         tournamentStatusCache.remove(link);
-        stats.merge("ЗАВЕРШЁН", 1, Integer::sum);
+        finishStats.increment(FinishResult.FINISHED);
 
         try {
             finishService.handleFinished(link, page);
@@ -84,27 +85,5 @@ public class TournamentAsyncFinishProcessor {
         }
     }
 
-    public void logSummary() {
-        int inCache = stats.getOrDefault("В КЭШЕ", 0);
-        int inProgress = stats.getOrDefault("IN_PROGRESS", 0);
-        int finished = stats.getOrDefault("ЗАВЕРШЁН", 0);
 
-        int going = inCache + inProgress;
-
-        String icon;
-        if (going > 0) {
-            icon = "⏳";
-        } else if (finished > 0) {
-            icon = "✅";
-        } else {
-            icon = "❔";
-        }
-
-        log.info("{} FINISH: итог — в кэше={}, in_progress={}, завершено={}",
-                icon, inCache, inProgress, finished);
-    }
-
-    public void clearStats() {
-        stats.clear();
-    }
 }
