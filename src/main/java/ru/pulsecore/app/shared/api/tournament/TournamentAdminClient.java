@@ -1,14 +1,15 @@
 package ru.pulsecore.app.shared.api.tournament;
 
 import ru.pulsecore.app.admin.api.dto.UpdateTournamentRequest;
-import ru.pulsecore.app.player.domain.enums.City;
 import ru.pulsecore.app.shared.dto.response.AdminCalculateResponse;
+import ru.pulsecore.app.shared.dto.response.AdminTournamentCityResponse;
 import ru.pulsecore.app.shared.dto.response.AdminTournamentResponse;
 import ru.pulsecore.app.shared.dto.response.MessageResponse;
-
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
+
+
 
 public interface TournamentAdminClient {
 
@@ -21,7 +22,7 @@ public interface TournamentAdminClient {
      * @param to   конечная дата
      * @return сообщение о запуске синхронизации
      */
-    MessageResponse resyncCity(City city, LocalDate from, LocalDate to);
+    MessageResponse resyncCity(String city, LocalDate from, LocalDate to);
 
     /**
      * Пересчитывает заработок игрока за указанный период.
@@ -52,7 +53,7 @@ public interface TournamentAdminClient {
      */
     MessageResponse resyncPeriod(UUID playerId, LocalDate from, LocalDate to);
 
-    List<AdminTournamentResponse> getTournamentsByDate(LocalDate date);
+    List<AdminTournamentCityResponse> getTournamentsByDate(LocalDate date);
 
 
     AdminTournamentResponse updateTournament(Long id, UpdateTournamentRequest request);

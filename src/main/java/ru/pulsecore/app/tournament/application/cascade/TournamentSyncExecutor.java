@@ -5,6 +5,7 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import ru.pulsecore.app.shared.config.AsyncConfig;
 import ru.pulsecore.app.shared.util.SleepUtils;
+import ru.pulsecore.app.tournament.infrastructure.cache.CacheEvictionService;
 import ru.pulsecore.app.tournament.infrastructure.cache.SyncStateRepository;
 import ru.pulsecore.app.tournament.infrastructure.cache.dto.SyncState;
 
@@ -22,6 +23,7 @@ public class TournamentSyncExecutor {
 
     private final TournamentAutoAddService tournamentAutoAddService;
     private final SyncStateRepository stateRepository;
+    private final CacheEvictionService cacheEvictionService;
 
     public static int getActive() {
         return ACTIVE.get();
@@ -34,6 +36,8 @@ public class TournamentSyncExecutor {
             syncMonthsBetween(playerId, playerName, currentMonth, endMonth);
         } finally {
             stateRepository.delete(playerId);
+            cacheEvictionService.evictAnalytics();
+            cacheEvictionService.evictHallOfFame();
             ACTIVE.decrementAndGet();
         }
     }

@@ -7,7 +7,7 @@ import ru.pulsecore.app.player.api.dto.response.DailyIncomeResponse;
 import ru.pulsecore.app.player.api.dto.response.MonthlyIncomeResponse;
 
 import ru.pulsecore.app.shared.api.player.PlayerTournamentClient;
-import ru.pulsecore.app.tournament.application.mapping.AnalyticsMapper;
+import ru.pulsecore.app.tournament.application.mapping.factory.AnalyticsFactory;
 import ru.pulsecore.app.tournament.infrastructure.repository.projection.DailyIncomeProjection;
 import ru.pulsecore.app.tournament.infrastructure.repository.projection.MonthlyIncomeProjection;
 import ru.pulsecore.app.tournament.infrastructure.repository.TournamentResultRepository;
@@ -27,7 +27,7 @@ public class TournamentIncomeService {
     private static final LocalDate EPOCH = LocalDate.of(2000, 1, 1);
 
     private final TournamentResultRepository repository;
-    private final AnalyticsMapper mapper;
+    private final AnalyticsFactory mapper;
     private final PlayerTournamentClient playerClient;
 
     public MonthlyIncomeResponse getMonthlyIncome(UUID playerId, int year) {

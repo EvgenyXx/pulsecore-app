@@ -1,6 +1,6 @@
 package ru.pulsecore.app.admin.api.dto;
 
-import ru.pulsecore.app.player.domain.enums.City;
+import ru.pulsecore.app.shared.enums.City;
 
 public record UpdatePlayerRequest(
         String name,

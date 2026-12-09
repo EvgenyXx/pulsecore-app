@@ -6,14 +6,16 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import ru.pulsecore.app.player.api.dto.response.LastResultDto;
 import ru.pulsecore.app.player.api.dto.response.SumResponse;
 import ru.pulsecore.app.shared.security.CurrentPlayer;
 import ru.pulsecore.app.shared.security.PlayerPrincipal;
 import ru.pulsecore.app.tournament.api.TournamentApi;
 import ru.pulsecore.app.tournament.api.dto.request.SumRequest;
 import ru.pulsecore.app.tournament.application.earnings.sum.EarningsService;
-import java.util.Map;
 
+import java.util.Map;
+import java.util.UUID;
 
 
 @Tag(name = "Tournament", description = "Сумма за период и редактирование результатов")
@@ -23,6 +25,13 @@ import java.util.Map;
 public class EarningsController {
 
     private final EarningsService sumService;
+
+
+    @Operation(summary = "Последний результат игрока")
+    @GetMapping(TournamentApi.DASHBOARD)
+    public ResponseEntity<LastResultDto> getLastResult(@PathVariable UUID id) {
+        return ResponseEntity.ok(sumService.getLastResult(id));
+    }
 
     @Operation(summary = "Получить сумму за период")
     @GetMapping(TournamentApi.SUM)

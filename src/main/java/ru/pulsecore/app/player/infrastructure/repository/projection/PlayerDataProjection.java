@@ -1,6 +1,6 @@
 package ru.pulsecore.app.player.infrastructure.repository.projection;
 
-import ru.pulsecore.app.player.domain.enums.City;
+import ru.pulsecore.app.shared.enums.City;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;

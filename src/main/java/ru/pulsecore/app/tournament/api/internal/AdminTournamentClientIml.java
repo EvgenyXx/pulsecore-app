@@ -1,12 +1,11 @@
 package ru.pulsecore.app.tournament.api.internal;
 
-
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import ru.pulsecore.app.admin.api.dto.UpdateTournamentRequest;
-import ru.pulsecore.app.player.domain.enums.City;
 import ru.pulsecore.app.shared.api.tournament.TournamentAdminClient;
 import ru.pulsecore.app.shared.dto.response.AdminCalculateResponse;
+import ru.pulsecore.app.shared.dto.response.AdminTournamentCityResponse;
 import ru.pulsecore.app.shared.dto.response.AdminTournamentResponse;
 import ru.pulsecore.app.shared.dto.response.MessageResponse;
 import ru.pulsecore.app.tournament.application.admin.AdminCalculateService;
@@ -14,11 +13,13 @@ import ru.pulsecore.app.tournament.application.admin.AdminTournamentManagementSe
 import ru.pulsecore.app.tournament.application.admin.AdminTournamentQueryService;
 import ru.pulsecore.app.tournament.application.admin.AdminTournamentUpdateService;
 import ru.pulsecore.app.tournament.application.cascade.CityTournamentSyncService;
-
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.UUID;
+
+
+
 
 @Service
 @RequiredArgsConstructor
@@ -31,14 +32,14 @@ public class AdminTournamentClientIml implements TournamentAdminClient {
     private final CityTournamentSyncService cityTournamentSyncService;
 
     @Override
-    public MessageResponse resyncCity(City city, LocalDate from, LocalDate to) {
+    public MessageResponse resyncCity(String city, LocalDate from, LocalDate to) {
         cityTournamentSyncService.syncCity(
                 city,
                 YearMonth.from(from),
                 YearMonth.from(to)
         );
 
-        return new MessageResponse("Синхронизация мест для города: " + city.getDisplayName());
+        return new MessageResponse("Синхронизация мест для города: " + city);
     }
 
     @Override
@@ -60,7 +61,7 @@ public class AdminTournamentClientIml implements TournamentAdminClient {
 
 
     @Override
-    public List<AdminTournamentResponse> getTournamentsByDate(LocalDate date) {
+    public List<AdminTournamentCityResponse> getTournamentsByDate(LocalDate date) {
         return adminTournamentQueryService.getTournamentsByDate(date);
     }
 

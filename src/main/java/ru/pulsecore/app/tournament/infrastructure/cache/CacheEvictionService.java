@@ -15,17 +15,17 @@ public class CacheEvictionService {
     private final CacheManager cacheManager;
 
     public void evictAnalytics() {
-        clear(CacheNames.ANALYTICS);
-        clear(CacheNames.MONTHLY_INCOME);
-        clear(CacheNames.DAILY_INCOME);
-        clear(CacheNames.BEST_TIME);
-        log.debug("Кеш аналитики очищен");
+        clear(CacheNames.Analytics.ANALYTICS);
+        clear(CacheNames.Analytics.MONTHLY_INCOME);
+        clear(CacheNames.Analytics.DAILY_INCOME);
+        clear(CacheNames.Analytics.BEST_TIME);
+        log.info("Кеш аналитики очищен");
     }
 
     public void evictHallOfFame() {
-        clear(CacheNames.TOP_ALL);
-        clear(CacheNames.TOP_LEAGUE);
-        log.debug("Кеш зала славы очищен");
+        clear(CacheNames.Leaderboard.TOP_ALL);
+        clear(CacheNames.Leaderboard.TOP_LEAGUE);
+        log.info("Кеш зала славы очищен");
     }
 
     private void clear(String name) {

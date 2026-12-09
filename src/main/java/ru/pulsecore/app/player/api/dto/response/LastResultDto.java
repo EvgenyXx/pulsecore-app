@@ -5,14 +5,15 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.io.Serializable;
-
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class LastResultDto implements Serializable {
+public class LastResultDto {
+
+    private Long resultId;
     private String date;
     private Double amount;
-    private Long resultId;
+    private Integer place;
+    private String league;
 }

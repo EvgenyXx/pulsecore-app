@@ -4,7 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import ru.pulsecore.app.shared.dto.response.ResultDto;
-import ru.pulsecore.app.tournament.application.mapping.TournamentResultMapper;
+import ru.pulsecore.app.tournament.application.mapping.factory.TournamentResultFactory;
 import ru.pulsecore.app.tournament.infrastructure.util.PlayerIdentity;
 import ru.pulsecore.app.tournament.domain.entity.TournamentEntity;
 import ru.pulsecore.app.tournament.domain.entity.TournamentResultEntity;
@@ -16,7 +16,7 @@ import java.util.*;
 @Slf4j
 public class TournamentResultResolver {
 
-    private final TournamentResultMapper tournamentResultMapper;
+    private final TournamentResultFactory tournamentResultMapper;
 
     public Optional<TournamentResultEntity> processResults(List<ResultDto> results,
                                                            UUID playerId, String playerName,

@@ -157,10 +157,15 @@ public interface TournamentResultRepository extends JpaRepository<TournamentResu
     PeriodStatsProjection getStats(@Param("playerId") UUID playerId, @Param("start") LocalDate start, @Param("end") LocalDate end);
 
     @Query(value = """
-            SELECT tr.date AS date, tr.amount AS amount, tr.id AS resultId
+            SELECT
+                tr.id AS id,
+                tr.date AS date,
+                tr.amount AS amount,
+                tr.place AS place,
+                tr.league AS league
             FROM tournament_results tr
             WHERE tr.player_id = :playerId
-            ORDER BY tr.date DESC
+            ORDER BY tr.date DESC, tr.id DESC
             LIMIT 1
             """, nativeQuery = true)
     Optional<LastResultProjection> getLastResult(@Param("playerId") UUID playerId);

@@ -1,6 +1,7 @@
 package ru.pulsecore.app.tournament.infrastructure.repository;
 
 
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -47,7 +48,9 @@ public interface TournamentRepository extends JpaRepository<TournamentEntity, Lo
     List<TournamentEntity> findNotStartedTournaments(@Param("date") LocalDate date);
 
 
+    @EntityGraph(attributePaths = "notifications")
     Optional<TournamentEntity> findByLink(String link);
+
 
     @Query("""
                 SELECT DISTINCT t.id AS id,

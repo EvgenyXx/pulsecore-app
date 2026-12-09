@@ -2,8 +2,49 @@
 import {API} from '../core/api.js';
 import {state} from '../core/state.js';
 import {formatMoney} from '../core/utils.js';
+import {loadDashboardWidgets} from '../dashboard/dashboard.js';
 
 let tournamentListExpanded = false;
+let pageScrollY = 0;
+let pageScrollLocked = false;
+let originalBodyStyles = {};
+let closeTimer = null;
+
+function lockPageScroll() {
+    if (pageScrollLocked) return;
+
+    pageScrollY = window.scrollY;
+
+    originalBodyStyles = {
+        position: document.body.style.position,
+        top: document.body.style.top,
+        width: document.body.style.width,
+        overflow: document.body.style.overflow
+    };
+
+    document.body.style.position = 'fixed';
+    document.body.style.top = `-${pageScrollY}px`;
+    document.body.style.width = '100%';
+    document.body.style.overflow = 'hidden';
+
+    document.body.classList.add('sum-list-open');
+
+    pageScrollLocked = true;
+}
+
+function unlockPageScroll() {
+    if (!pageScrollLocked) return;
+
+    document.body.style.position = originalBodyStyles.position;
+    document.body.style.top = originalBodyStyles.top;
+    document.body.style.width = originalBodyStyles.width;
+    document.body.style.overflow = originalBodyStyles.overflow;
+
+    document.body.classList.remove('sum-list-open');
+
+    window.scrollTo(0, pageScrollY);
+    pageScrollLocked = false;
+}
 
 export function openEditTournamentModal(id, date, amount) {
     state.editingTournamentResultId = id;
@@ -19,27 +60,31 @@ export function closeEditTournamentModal() {
 
 export async function saveTournamentEdit() {
     const amount = parseFloat(document.getElementById('editTournamentAmount').value);
-    if (!state.editingTournamentResultId || isNaN(amount)) return;
+
+    if (!state.editingTournamentResultId || !Number.isFinite(amount)) return;
 
     try {
         await API.updateResult(state.editingTournamentResultId, amount, 0);
+
         closeEditTournamentModal();
 
-        await new Promise(r => setTimeout(r, 300));
+        await loadDashboardWidgets();
 
-        try {
-            const mod = await import('../dashboard/dashboard.js');
-            await mod.loadDashboardWidgets();
-        } catch (err) {
-            console.error('Не удалось обновить главную:', err);
-        }
+        document.dispatchEvent(new Event('pulsecore:last-result-updated'));
 
         const actionPage = document.getElementById('actionPage');
+
         if (actionPage && !actionPage.classList.contains('hidden')) {
-            executeSum();
+            await executeSum();
         }
     } catch (e) {
         console.error('Ошибка сохранения:', e);
+        const error = document.getElementById('editTournamentError');
+
+        if (error) {
+            error.textContent = 'Не удалось сохранить изменения';
+            error.classList.remove('hidden');
+        }
     }
 }
 
@@ -167,18 +212,52 @@ function getStageLabel(stage) {
 }
 
 window.toggleSumTournamentList = function () {
-    tournamentListExpanded = !tournamentListExpanded;
+    const overlay = document.getElementById('sumTournamentOverlay');
+    if (!overlay) return;
 
-    const list = document.getElementById('sumTournamentList');
-    const button = document.getElementById('sumTournamentListToggle');
+    if (tournamentListExpanded) {
+        window.closeSumTournamentList();
+        return;
+    }
 
-    if (!list || !button) return;
+    if (closeTimer) {
+        clearTimeout(closeTimer);
+        closeTimer = null;
+    }
 
-    list.classList.toggle('hidden', !tournamentListExpanded);
-    button.textContent = tournamentListExpanded
-        ? 'Скрыть подробный список'
-        : 'Показать подробный список';
+    tournamentListExpanded = true;
+    lockPageScroll();
+
+    overlay.classList.remove('hidden');
+
+    requestAnimationFrame(() => {
+        overlay.classList.add('is-open');
+    });
 };
+
+window.closeSumTournamentList = function () {
+    const overlay = document.getElementById('sumTournamentOverlay');
+
+    tournamentListExpanded = false;
+    unlockPageScroll();
+
+    if (!overlay) return;
+
+    overlay.classList.remove('is-open');
+
+    if (closeTimer) clearTimeout(closeTimer);
+
+    closeTimer = setTimeout(() => {
+        overlay.classList.add('hidden');
+        closeTimer = null;
+    }, 300);
+};
+
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && tournamentListExpanded) {
+        window.closeSumTournamentList();
+    }
+});
 
 export async function executeSum() {
     const startInput = document.getElementById('dateStart');
@@ -251,6 +330,7 @@ export async function executeSum() {
                     <p class="text-gray-400 mt-2">Нет турниров за выбранный период</p>
                 </div>
             `;
+
             res.innerHTML = html;
             return;
         }
@@ -262,11 +342,44 @@ export async function executeSum() {
                 onclick="toggleSumTournamentList()"
                 class="apple-save-btn w-full mb-3"
             >
-                ${tournamentListExpanded ? 'Скрыть подробный список' : 'Показать подробный список'}
+                Показать подробный список
             </button>
 
-            <div id="sumTournamentList" class="${tournamentListExpanded ? '' : 'hidden'}">
-                <div class="space-y-1.5">
+            <div
+                id="sumTournamentOverlay"
+                class="sum-tournament-overlay ${tournamentListExpanded ? 'is-open' : 'hidden'}"
+                onclick="if (event.target === this) closeSumTournamentList()"
+            >
+                <section
+                    class="sum-tournament-modal"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="sumTournamentModalTitle"
+                    onclick="event.stopPropagation()"
+                >
+                    <header class="sum-tournament-modal-header">
+                        <div class="sum-tournament-modal-heading">
+                            <h2 id="sumTournamentModalTitle">Все турниры</h2>
+                            <span>Подробная история результатов</span>
+                        </div>
+
+                        <button
+                            type="button"
+                            class="sum-tournament-modal-close"
+                            aria-label="Закрыть список"
+                            onclick="closeSumTournamentList()"
+                        >
+                            <svg width="20" height="20" viewBox="0 0 24 24"
+                                 fill="none" stroke="currentColor"
+                                 stroke-width="2" stroke-linecap="round">
+                                <path d="M18 6 6 18"/>
+                                <path d="m6 6 12 12"/>
+                            </svg>
+                        </button>
+                    </header>
+
+                    <div class="sum-tournament-modal-body">
+                        <div class="space-y-1.5">
         `;
 
         tournaments.forEach((t, i) => {
@@ -284,7 +397,7 @@ export async function executeSum() {
                         <div class="flex items-center gap-3">
                             <span class="tournament-amount">${formatMoney(t.amount)}</span>
                             <button onclick="event.stopPropagation(); openEditTournamentModal(${t.resultId || 0},'${t.date || ''}',${t.amount})" class="edit-btn">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 4 1-4 9.5-9.5z"/></svg>
                             </button>
                         </div>
                     </div>
@@ -292,19 +405,47 @@ export async function executeSum() {
                 </div>`;
         });
 
-        html += '</div>';
+        html += `
+                        </div>
+                    </div>
+        `;
 
         if (data.totalPages > 1) {
-            html += `<div class="flex items-center justify-center gap-4 mt-4">
-                <button onclick="changePage(${state.currentSumPage - 1})" ${state.currentSumPage === 0 ? 'disabled' : ''} class="pagination-btn">Назад</button>
-                <span class="pagination-info">${state.currentSumPage + 1} / ${data.totalPages}</span>
-                <button onclick="changePage(${state.currentSumPage + 1})" ${state.currentSumPage >= data.totalPages - 1 ? 'disabled' : ''} class="pagination-btn">Вперёд</button>
-            </div>`;
+            html += `
+                    <footer class="sum-tournament-modal-footer">
+                        <button
+                            onclick="changePage(${state.currentSumPage - 1})"
+                            ${state.currentSumPage === 0 ? 'disabled' : ''}
+                            class="pagination-btn"
+                        >
+                            Назад
+                        </button>
+
+                        <span class="pagination-info">
+                            ${state.currentSumPage + 1} / ${data.totalPages}
+                        </span>
+
+                        <button
+                            onclick="changePage(${state.currentSumPage + 1})"
+                            ${state.currentSumPage >= data.totalPages - 1 ? 'disabled' : ''}
+                            class="pagination-btn"
+                        >
+                            Вперёд
+                        </button>
+                    </footer>
+            `;
         }
 
-        html += '</div>';
+        html += `
+                </section>
+            </div>
+        `;
 
         res.innerHTML = html;
+
+        if (tournamentListExpanded) {
+            lockPageScroll();
+        }
     } catch (e) {
         console.error('Ошибка загрузки суммы:', e);
         res.innerHTML = '<p class="text-red-400 text-center py-6">Ошибка соединения</p>';
