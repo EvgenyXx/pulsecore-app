@@ -53,17 +53,16 @@ public interface TournamentRepository extends JpaRepository<TournamentEntity, Lo
 
 
     @Query("""
-                SELECT DISTINCT t.id AS id,
+                SELECT t.id AS id,
                        t.externalId AS externalId,
                        t.link AS link,
                        t.date AS date,
                        t.time AS time,
-                       pn.hall AS hall
+                       t.hallNumber AS hall
                 FROM TournamentEntity t
-                JOIN PlayerNotification pn ON pn.tournament = t
                 WHERE t.link = :link
             """)
-    List<TournamentProjection> findDtoByLink(@Param("link") String link);
+    Optional<TournamentProjection> findDtoByLink(@Param("link") String link);
 
 
     @Modifying
@@ -73,6 +72,10 @@ public interface TournamentRepository extends JpaRepository<TournamentEntity, Lo
     @Modifying
     @Query("UPDATE TournamentEntity t SET t.date = :newDate WHERE t.id = :id")
     void updateDateById(@Param("id") Long id, @Param("newDate") LocalDate newDate);
+
+    @Modifying
+    @Query("UPDATE TournamentEntity t SET t.hallNumber = :newHall WHERE t.id = :id")
+    void updateHallById(@Param("id") Long id, @Param("newHall") Integer newHall);
 
 
     @Modifying
