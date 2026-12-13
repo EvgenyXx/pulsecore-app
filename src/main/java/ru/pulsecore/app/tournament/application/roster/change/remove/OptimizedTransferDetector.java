@@ -31,9 +31,6 @@ public class OptimizedTransferDetector implements TransferDetector {
 
         log.info("🚀 [OPTIMIZED] Поиск переноса для игрока={}", removedPlayer.name());
 
-        log.debug("Оптимизированный поиск для игрока={}, из турнира={}",
-                removedPlayer.name(), oldTournament.getLink());
-
         TournamentDto newTournament = findNewTournament(removedPlayer, oldTournament, allTournaments);
 
         if (newTournament == null) {

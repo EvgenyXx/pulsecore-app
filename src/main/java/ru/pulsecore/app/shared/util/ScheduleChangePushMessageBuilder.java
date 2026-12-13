@@ -3,10 +3,10 @@ package ru.pulsecore.app.shared.util;
 import lombok.experimental.UtilityClass;
 import ru.pulsecore.app.tournament.application.roster.change.TransferInfo;
 import ru.pulsecore.app.tournament.infrastructure.util.DateTimeUtils;
-
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+
+
 
 @UtilityClass
 public class ScheduleChangePushMessageBuilder {
@@ -17,8 +17,7 @@ public class ScheduleChangePushMessageBuilder {
     public static final String LEAGUE_LABEL = "Лига: ";
     public static final String ARROW = " → ";
     public static final String DELIMITER = "\n";
-    public static final String TODAY = "Сегодня";
-    public static final String TOMORROW = "Завтра";
+
 
     public static String buildBody(TransferInfo info) {
         List<String> changes = new ArrayList<>();
@@ -49,24 +48,12 @@ public class ScheduleChangePushMessageBuilder {
 
     private static String buildHeader(TransferInfo info) {
         String rawDate = info.from().getDate().getDate();
-        String date = formatHumanDate(rawDate);
+        String date = DateTimeUtils.formatHumanDate(rawDate);
         String time = DateTimeUtils.formatTime(rawDate);
         String league = info.to().getLeague() != null ? "Лига " + info.to().getLeague() : "";
 
         return date + " в " + time + " (" + league + "):";
     }
 
-    private static String formatHumanDate(String rawDate) {
-        String dateOnly = rawDate.split(" ")[0];
-        LocalDate tournamentDate = LocalDate.parse(dateOnly);
-        LocalDate today = LocalDate.now();
 
-        if (tournamentDate.isEqual(today)) {
-            return TODAY;
-        }
-        if (tournamentDate.isEqual(today.plusDays(1))) {
-            return TOMORROW;
-        }
-        return DateTimeUtils.formatDate(rawDate);
-    }
 }

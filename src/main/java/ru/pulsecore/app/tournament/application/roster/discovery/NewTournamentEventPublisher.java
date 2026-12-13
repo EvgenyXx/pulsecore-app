@@ -59,7 +59,7 @@ public class NewTournamentEventPublisher {
         return result;
     }
 
-    // ==================== MAIL ====================
+
 
     private Map<UUID, MailContent> buildMailContent(Map<PlayerData, List<TournamentDto>> map) {
         Map<UUID, MailContent> result = new HashMap<>();
@@ -69,7 +69,6 @@ public class NewTournamentEventPublisher {
             List<TournamentDto> tournaments = entry.getValue();
             if (tournaments == null || tournaments.isEmpty()) continue;
 
-            // 1 письмо на игрока — берём первый турнир
             TournamentDto tournament = tournaments.get(0);
 
             MailContext ctx = buildNewTournamentContext(player, tournament);
