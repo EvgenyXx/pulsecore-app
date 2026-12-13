@@ -9,18 +9,17 @@ import ru.pulsecore.app.shared.dto.response.TournamentDto;
 import ru.pulsecore.app.shared.event.PushContent;
 import ru.pulsecore.app.tournament.application.roster.change.TransferInfo;
 import ru.pulsecore.app.shared.util.ScheduleChangePushMessageBuilder;
-
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+
 
 @Slf4j
 @Component
 @RequiredArgsConstructor
 public class ScheduleChangePushNotifier {
 
-    private static final String TITLE = "Изменение в турнире";
 
     private final PushDispatcher pushDispatcher;
 
@@ -29,7 +28,7 @@ public class ScheduleChangePushNotifier {
         Map<UUID, PushContent> content = new HashMap<>();
         for (PlayerData player : oldPlayers) {
             content.put(player.id(), new PushContent(
-                    TITLE,
+                    ScheduleChangePushMessageBuilder.TITLE,
                     ScheduleChangePushMessageBuilder.buildBody(info),
                     newTournament.getLink()
             ));

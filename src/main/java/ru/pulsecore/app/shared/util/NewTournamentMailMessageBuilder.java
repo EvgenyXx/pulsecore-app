@@ -9,6 +9,7 @@ import java.util.List;
 @UtilityClass
 public class NewTournamentMailMessageBuilder {
 
+    public static final String TITLE = "Новый турнир";
     public static final String DELIMITER = "\n";
     public static final String SECTION_DELIMITER = "\n\n";
     public static final String VALUE_DELIMITER = " · ";

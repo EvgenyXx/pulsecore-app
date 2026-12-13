@@ -11,6 +11,9 @@ import java.util.List;
 @UtilityClass
 public class PlayerTransferredPushMessageBuilder {
 
+
+    public static final String TITLE = "Изменение в турнире⚠️";
+
     public static final String DELIMITER = "\n";
     public static final String ARROW_DOWN = "↓";
 

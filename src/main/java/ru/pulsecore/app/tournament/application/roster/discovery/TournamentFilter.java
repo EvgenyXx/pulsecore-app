@@ -17,16 +17,10 @@ public class TournamentFilter {
     private final PlayerNotificationRepository notificationRepo;
 
     public List<TournamentDto> findNew(UUID playerId, List<TournamentDto> tournaments) {
-        List<TournamentDto> newOnes = tournaments.stream()
+
+        return tournaments.stream()
                 .filter(t -> !notificationRepo
                         .existsByPlayerIdAndTournament_ExternalId(playerId, t.getId()))
                 .toList();
-
-        if (!newOnes.isEmpty()) {
-            log.debug("Фильтр: id={}, всего={}, новых={}",
-                    playerId, tournaments.size(), newOnes.size());
-        }
-
-        return newOnes;
     }
 }

@@ -6,6 +6,7 @@ import ru.pulsecore.app.tournament.infrastructure.util.DateTimeUtils;
 
 public final class PlayerRemovalPushMessageBuilder {
 
+    public static final String TITLE = "Произошла замена⚠️";
     private static final String DELIMITER = "\n";
     private static final String LEAGUE_LABEL = "Лига ";
 

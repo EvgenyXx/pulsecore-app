@@ -7,13 +7,13 @@ import ru.pulsecore.app.notification.application.mail.context.TournamentSchedule
 import ru.pulsecore.app.shared.dispetcher.MailDispatcher;
 import ru.pulsecore.app.shared.dto.response.PlayerData;
 import ru.pulsecore.app.shared.event.MailContent;
-import ru.pulsecore.app.shared.util.PlayerNameUtils;
+import ru.pulsecore.app.shared.util.ScheduleChangePushMessageBuilder;
 import ru.pulsecore.app.tournament.application.roster.change.TransferInfo;
+
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
-
 
 
 @Component
@@ -27,9 +27,9 @@ public class ScheduleChangeMailNotifier {
                 .collect(Collectors.toMap(PlayerData::id,
                         p -> new MailContent(
                                 MailType.TOURNAMENT_SCHEDULE_CHANGED,
-                                new TournamentScheduleChangedContext(
-                                        p.email(),
-                                        PlayerNameUtils.extractFirstName(p.name()), info))));
+                                new TournamentScheduleChangedContext(p.email(),
+                                        ScheduleChangePushMessageBuilder.TITLE,
+                                        ScheduleChangePushMessageBuilder.buildBody(info)))));
         mailDispatcher.send(content);
     }
 }

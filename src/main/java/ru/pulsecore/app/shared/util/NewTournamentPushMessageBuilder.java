@@ -9,13 +9,15 @@ import java.util.List;
 @UtilityClass
 public class NewTournamentPushMessageBuilder {
 
+    public static final String TITLE = "Новый турнир";
+
     public static final String DELIMITER = "\n";
     public static final String SECTION_DELIMITER = "\n\n";
     public static final String VALUE_DELIMITER = " · ";
     public static final String PLAYER_DELIMITER = "       ";
-
     public static final String LEAGUE_LABEL = "Лига ";
     public static final String HALL_LABEL = "Зал ";
+
 
     public static String buildBody(TournamentDto tournament) {
         StringBuilder body = new StringBuilder();

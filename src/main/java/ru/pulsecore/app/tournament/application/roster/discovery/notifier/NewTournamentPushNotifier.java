@@ -1,4 +1,3 @@
-
 package ru.pulsecore.app.tournament.application.roster.discovery.notifier;
 
 import lombok.RequiredArgsConstructor;
@@ -21,35 +20,17 @@ public class NewTournamentPushNotifier {
 
     private final PushDispatcher pushDispatcher;
 
-    public void notify(Map<PlayerData, List<TournamentDto>> map) {
-        pushDispatcher.send(buildPushContent(map));
-    }
-
-    private Map<UUID, PushContent> buildPushContent(
-            Map<PlayerData, List<TournamentDto>> map) {
-
-        Map<UUID, PushContent> result = new HashMap<>();
-
-        for (Map.Entry<PlayerData, List<TournamentDto>> entry : map.entrySet()) {
+    public void notify(Map<PlayerData, List<TournamentDto>> tournamentsByPlayer) {
+        Map<UUID, PushContent> content = new HashMap<>();
+        for (Map.Entry<PlayerData, List<TournamentDto>> entry : tournamentsByPlayer.entrySet()) {
             PlayerData player = entry.getKey();
             List<TournamentDto> tournaments = entry.getValue();
-
             if (tournaments == null || tournaments.isEmpty()) continue;
-
-            boolean single = tournaments.size() == 1;
-            String body = NewTournamentPushMessageBuilder.buildBody(tournaments);
-
-            String url = single
-                    ? tournaments.get(0).getLink()
-                    : "/dashboard#/tournaments";
-
-            result.put(player.id(), new PushContent(
-                    single ? "Новый турнир" : "Новые турниры",
-                    body,
-                    url
-            ));
+            content.put(player.id(), new PushContent(NewTournamentPushMessageBuilder.TITLE,
+                                                        NewTournamentPushMessageBuilder.buildBody(tournaments),
+                                                        tournaments.get(0).getLink()));
         }
 
-        return result;
+        pushDispatcher.send(content);
     }
 }

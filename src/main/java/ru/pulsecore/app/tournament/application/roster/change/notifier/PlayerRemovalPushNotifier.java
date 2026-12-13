@@ -15,13 +15,13 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class PlayerRemovalPushNotifier {
 
-    public static final String TITLE = "Произошла замена⚠️";
+
 
     private final PushDispatcher pushDispatcher;
 
     public void notifyPlayer(PlayerData player, TournamentDto tournament) {
         PushContent content = new PushContent(
-                TITLE,
+                PlayerRemovalPushMessageBuilder.TITLE,
                 PlayerRemovalPushMessageBuilder.buildBody(tournament),
                 tournament.getLink()
         );

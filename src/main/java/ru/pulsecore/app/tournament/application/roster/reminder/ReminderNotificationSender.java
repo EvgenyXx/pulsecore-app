@@ -6,7 +6,8 @@ import org.springframework.stereotype.Component;
 import ru.pulsecore.app.shared.dispetcher.PushDispatcher;
 import ru.pulsecore.app.shared.dto.response.PlayerData;
 import ru.pulsecore.app.shared.event.PushContent;
-import ru.pulsecore.app.shared.util.PushMessageBuilder;
+import ru.pulsecore.app.shared.util.TournamentEveningReminderMessageBuilder;
+import ru.pulsecore.app.shared.util.TournamentHourReminderMessageBuilder;
 import ru.pulsecore.app.tournament.domain.entity.PlayerNotification;
 import ru.pulsecore.app.tournament.domain.entity.TournamentEntity;
 import ru.pulsecore.app.tournament.infrastructure.repository.PlayerNotificationRepository;
@@ -43,8 +44,8 @@ public class ReminderNotificationSender {
             TournamentEntity t = pn.getTournament();
 
             pushContent.put(player.id(), new PushContent(
-                    "Турнир через час",
-                    PushMessageBuilder.buildHourReminderBody(t.getTime()),
+                    TournamentHourReminderMessageBuilder.TITLE,
+                    TournamentHourReminderMessageBuilder.buildBody(t),
                     t.getLink()
             ));
 
@@ -73,8 +74,8 @@ public class ReminderNotificationSender {
             TournamentEntity t = pn.getTournament();
 
             pushContent.put(player.id(), new PushContent(
-                    "Завтра турнир",
-                    PushMessageBuilder.buildEveningReminderBody(t.getTime()),
+                    TournamentEveningReminderMessageBuilder.TITLE,
+                    TournamentEveningReminderMessageBuilder.buildBody(t),
                     t.getLink()
             ));
 

@@ -14,7 +14,6 @@ import ru.pulsecore.app.shared.util.NewTournamentMailMessageBuilder;
 @RequiredArgsConstructor
 public class NewTournamentMailStrategy implements MailStrategy {
 
-    private static final String SUBJECT = "Новый турнир";
 
     private final UniversalMailSender mailSender;
 
@@ -26,14 +25,11 @@ public class NewTournamentMailStrategy implements MailStrategy {
     @Override
     public void send(MailContext ctx) {
         NewTournamentContext context = (NewTournamentContext) ctx;
-
-        String text = NewTournamentMailMessageBuilder.buildBody(context.tournament());
-
         mailSender.send(
                 MailFormat.TEXT,
                 context.to(),
-                SUBJECT,
-                text,
+                NewTournamentMailMessageBuilder.TITLE,
+                NewTournamentMailMessageBuilder.buildBody(context.tournament()),
                 null,
                 null
         );

@@ -3,13 +3,14 @@ package ru.pulsecore.app.shared.util;
 import lombok.experimental.UtilityClass;
 import ru.pulsecore.app.tournament.application.roster.change.TransferInfo;
 import ru.pulsecore.app.tournament.infrastructure.util.DateTimeUtils;
+
 import java.util.ArrayList;
 import java.util.List;
 
-
-
 @UtilityClass
 public class ScheduleChangePushMessageBuilder {
+
+    public static final String TITLE = "Изменение в турнире⚠️";
 
     public static final String TIME_LABEL = "Время: ";
     public static final String DATE_LABEL = "Дата: ";
@@ -17,7 +18,7 @@ public class ScheduleChangePushMessageBuilder {
     public static final String LEAGUE_LABEL = "Лига: ";
     public static final String ARROW = " → ";
     public static final String DELIMITER = "\n";
-
+    public static final String VALUE_DELIMITER = " · ";
 
     public static String buildBody(TransferInfo info) {
         List<String> changes = new ArrayList<>();
@@ -42,18 +43,19 @@ public class ScheduleChangePushMessageBuilder {
             changes.add(LEAGUE_LABEL + info.from().getLeague() + ARROW + info.to().getLeague());
         }
 
-        String header = buildHeader(info);
-        return header + DELIMITER + String.join(DELIMITER, changes);
+        return buildHeader(info)
+                + DELIMITER
+                + "Изменилось:"
+                + DELIMITER
+                + String.join(DELIMITER, changes);
     }
 
     private static String buildHeader(TransferInfo info) {
         String rawDate = info.from().getDate().getDate();
-        String date = DateTimeUtils.formatHumanDate(rawDate);
-        String time = DateTimeUtils.formatTime(rawDate);
-        String league = info.to().getLeague() != null ? "Лига " + info.to().getLeague() : "";
 
-        return date + " в " + time + " (" + league + "):";
+        return DateTimeUtils.formatHumanDate(rawDate)
+                + VALUE_DELIMITER + DateTimeUtils.formatTime(rawDate)
+                + VALUE_DELIMITER + "Лига " + info.from().getLeague()
+                + VALUE_DELIMITER + "Зал " + info.from().getHall();
     }
-
-
 }
