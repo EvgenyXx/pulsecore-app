@@ -137,7 +137,7 @@ async function showAction(action) {
 
     if (action === 'halls') {
         title.innerHTML = `
-            <h2 class="action-title-3d" data-text="Расписание турниров">Расписание турниров</h2>
+<!--            <h2 class="action-title-3d" data-text="Расписание турниров">Расписание турниров</h2>-->
         `;
         content.innerHTML = '';
         loadHallsContent();

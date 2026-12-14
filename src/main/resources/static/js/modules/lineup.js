@@ -7,6 +7,14 @@ let isLastPage = false;
 let isLoading = false;
 let scrollContainer = null;
 
+const MONTHS_RU = [
+    'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+    'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
+];
+const WEEKDAYS_RU = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+
+let calendarExpanded = localStorage.getItem('lineupsCalendarExpanded') === 'true';
+
 export function loadHallsUIState() {
     const collapsed = localStorage.getItem('hallsCheckboxesCollapsed') === 'true';
     const allSelected = localStorage.getItem('hallsAllSelected') === 'true';
@@ -38,30 +46,161 @@ export async function saveSelectedHalls() {
     } catch (e) {}
 }
 
-export function switchHallsDate(date) {
-    state.hallsDate = date;
-    const slider = document.querySelector('.date-slider');
-    const dates = getDates();
-    const activeIndex = dates.indexOf(date);
-    if (slider) slider.className = `date-slider pos-${activeIndex}`;
+function toIsoDate(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+}
 
-    document.querySelectorAll('.date-tab').forEach(btn => {
-        btn.classList.remove('active');
-        if (btn.getAttribute('data-date') === date) btn.classList.add('active');
+function getInitialCalendarDate() {
+    if (state.hallsDate) {
+        const parts = state.hallsDate.split('-');
+        if (parts.length === 3) {
+            return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        }
+    }
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return today;
+}
+
+function getWeekDates(activeDate) {
+    const dayOfWeek = activeDate.getDay();
+    const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+    const monday = new Date(activeDate);
+    monday.setDate(activeDate.getDate() + diffToMonday);
+    monday.setHours(0, 0, 0, 0);
+
+    const days = [];
+    for (let i = 0; i < 7; i++) {
+        const d = new Date(monday);
+        d.setDate(monday.getDate() + i);
+        days.push(d);
+    }
+    return days;
+}
+
+function renderCalendarStrip(activeIso) {
+    const activeDate = activeIso ? new Date(activeIso + 'T00:00:00') : getInitialCalendarDate();
+    const year = activeDate.getFullYear();
+    const month = activeDate.getMonth();
+    const todayIso = toIsoDate(new Date());
+
+    const topHtml = `
+        <div class="cal-top">
+            <button type="button" class="cal-nav" onclick="shiftCalendarMonth(-1)" aria-label="Предыдущий месяц">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <button type="button" class="cal-month cal-month-btn" onclick="toggleCalendarExpand()" aria-label="Развернуть календарь">
+                <span>${MONTHS_RU[month]} ${year}</span>
+                <svg class="cal-chevron ${calendarExpanded ? 'expanded' : ''}" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <button type="button" class="cal-nav" onclick="shiftCalendarMonth(1)" aria-label="Следующий месяц">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+            <button type="button" class="halls-filter-btn" onclick="openHallsSheet()" aria-label="Выбрать залы">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+            </button>
+        </div>
+    `;
+
+    const weekDates = getWeekDates(activeDate);
+
+    let weekHtml = `<div class="cal-week-row">`;
+    WEEKDAYS_RU.forEach((w, idx) => {
+        const date = weekDates[idx];
+        const iso = toIsoDate(date);
+        const isActive = iso === activeIso;
+        const isToday = iso === todayIso;
+        const weekendClass = (idx === 0 || idx === 6) ? ' weekend' : '';
+        let cls = `cal-day${weekendClass}`;
+        if (isActive) cls += ' active';
+        if (isToday) cls += ' today';
+        weekHtml += `<button type="button" class="${cls}" onclick="switchHallsDate('${iso}')"><span class="cal-wd">${w}</span><span class="cal-num">${date.getDate()}</span></button>`;
     });
+    weekHtml += `</div>`;
 
+    if (!calendarExpanded) {
+        return topHtml + weekHtml;
+    }
+
+    const firstDay = new Date(year, month, 1);
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const startWeekday = firstDay.getDay();
+    const prevMonthLastDate = new Date(year, month, 0).getDate();
+
+    const cells = [];
+    for (let i = startWeekday - 1; i >= 0; i--) {
+        cells.push({ date: new Date(year, month - 1, prevMonthLastDate - i), otherMonth: true });
+    }
+    for (let day = 1; day <= daysInMonth; day++) {
+        cells.push({ date: new Date(year, month, day), otherMonth: false });
+    }
+    const totalCells = Math.ceil(cells.length / 7) * 7;
+    let nextDay = 1;
+    while (cells.length < totalCells) {
+        cells.push({ date: new Date(year, month + 1, nextDay++), otherMonth: true });
+    }
+
+    let gridHtml = `<div class="cal-weekdays">`;
+    WEEKDAYS_RU.forEach((w, idx) => {
+        const weekendClass = (idx === 0 || idx === 6) ? ' weekend' : '';
+        gridHtml += `<span class="cal-weekday${weekendClass}">${w}</span>`;
+    });
+    gridHtml += `</div><div class="cal-grid">`;
+
+    cells.forEach(cell => {
+        const iso = toIsoDate(cell.date);
+        const isActive = iso === activeIso;
+        const isToday = iso === todayIso;
+        const dayNum = cell.date.getDate();
+        let cls = 'cal-day';
+        if (cell.otherMonth) cls += ' other';
+        if (isActive) cls += ' active';
+        if (isToday) cls += ' today';
+        gridHtml += `<button type="button" class="${cls}" onclick="switchHallsDate('${iso}')"><span>${dayNum}</span></button>`;
+    });
+    gridHtml += `</div>`;
+
+    return topHtml + gridHtml;
+}
+
+export function toggleCalendarExpand() {
+    calendarExpanded = !calendarExpanded;
+    localStorage.setItem('lineupsCalendarExpanded', calendarExpanded);
+    const container = document.getElementById('lineupsCalendar');
+    if (container) {
+        container.classList.toggle('collapsed', !calendarExpanded);
+        container.innerHTML = renderCalendarStrip(state.hallsDate);
+    }
+}
+
+export function shiftCalendarMonth(delta) {
+    const base = getInitialCalendarDate();
+    const newDate = new Date(base.getFullYear(), base.getMonth() + delta, 1);
+    const day = base.getDate();
+    const maxDay = new Date(newDate.getFullYear(), newDate.getMonth() + 1, 0).getDate();
+    const clampedDay = Math.min(day, maxDay);
+    const target = new Date(newDate.getFullYear(), newDate.getMonth(), clampedDay);
+
+    state.calendarMonth = toIsoDate(target);
+    state.hallsDate = toIsoDate(target);
+
+    const container = document.getElementById('lineupsCalendar');
+    if (container) container.innerHTML = renderCalendarStrip(state.hallsDate);
     refreshLineupsOnly();
 }
 
-function getDates() {
-    const today = new Date();
-    const dates = [];
-    for (let i = 0; i < 3; i++) {
-        const d = new Date(today);
-        d.setDate(d.getDate() + i);
-        dates.push(d.toISOString().split('T')[0]);
-    }
-    return dates;
+export function switchHallsDate(date) {
+    if (!date) return;
+    state.hallsDate = date;
+    state.calendarMonth = date;
+
+    const container = document.getElementById('lineupsCalendar');
+    if (container) container.innerHTML = renderCalendarStrip(date);
+
+    refreshLineupsOnly();
 }
 
 function renderTypeBadge(type) {
@@ -138,7 +277,6 @@ export async function refreshLineupsOnly() {
     list.innerHTML = '<div id="lineupsLoader" style="text-align:center; padding: 20px; color:#71717a; font-size:12px;">Загрузка...</div>';
 
     if (scrollContainer) scrollContainer.scrollTop = 0;
-
     await loadPage();
 }
 
@@ -164,9 +302,7 @@ async function loadPage() {
 
             requestAnimationFrame(() => {
                 requestAnimationFrame(() => {
-                    while (wrapper.firstChild) {
-                        list.appendChild(wrapper.firstChild);
-                    }
+                    while (wrapper.firstChild) list.appendChild(wrapper.firstChild);
                 });
             });
         }
@@ -197,15 +333,14 @@ function bindScroll() {
     });
 }
 
-// ============ ШТОРКА ЗАЛОВ (ВЫНОСИМ В BODY) ============
 window.openHallsSheet = function() {
     const overlay = document.getElementById('hallsSheetOverlay');
     if (overlay) {
-        document.body.appendChild(overlay); // Физически переносим в конец body, чтобы перекрыть всё
+        document.body.appendChild(overlay);
         overlay.classList.add('open');
     }
     const bottomTab = document.getElementById('bottomTab');
-    if (bottomTab) bottomTab.style.display = 'none'; // Скрываем навигацию
+    if (bottomTab) bottomTab.style.display = 'none';
 };
 
 window.closeHallsSheet = function() {
@@ -231,45 +366,26 @@ export async function loadHallsContent() {
 
     await loadSelectedHalls();
 
+    if (!state.hallsDate) {
+        state.hallsDate = toIsoDate(new Date());
+    }
+
     let allHalls = [];
     try {
         const data = await API.getAllLineups(state.hallsDate);
         allHalls = data.sort();
     } catch (e) {}
 
-    const dates = getDates();
-    const activeDateIndex = dates.indexOf(state.hallsDate) >= 0 ? dates.indexOf(state.hallsDate) : 0;
-
     let html = '<div class="halls-main-container">';
 
-    // Шапка: Даты + Кнопка фильтра
-    html += '<div class="halls-header">';
-    html += `<div class="date-switcher-container">
-        <div class="date-switcher">
-            <div class="date-slider pos-${activeDateIndex}"></div>`;
-    dates.forEach((d, idx) => {
-        const label = idx === 0 ? 'Сегодня' : idx === 1 ? 'Завтра' : 'Послезавтра';
-        html += `<button onclick="switchHallsDate('${d}')" data-date="${d}" class="date-tab ${d === state.hallsDate ? 'active' : ''}">
-            <span class="date-tab-label">${label}</span>
-            <span class="date-tab-date">${formatDateShort(d)}</span>
-        </button>`;
-    });
-    html += `</div></div>`;
-
-    // Кнопка фильтра (воронка)
-    html += `<button class="halls-filter-btn" onclick="openHallsSheet()">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
-    </button>`;
-
-    html += '</div>';
+    html += `<div class="lineups-calendar ${calendarExpanded ? '' : 'collapsed'}" id="lineupsCalendar">${renderCalendarStrip(state.hallsDate)}</div>`;
 
     html += `<div class="halls-scroll-area" id="hallsScrollArea">
         <div id="lineupsList"></div>
     </div>`;
 
-    html += '</div>';
+    html += `</div>`;
 
-    // Шторка с залами (пока в actionContent, но JS перенесет её в body при открытии)
     html += `<div class="halls-sheet-overlay" id="hallsSheetOverlay" onclick="if(event.target===this)closeHallsSheet()">
         <div class="halls-sheet" onclick="event.stopPropagation()">
             <div class="halls-sheet-handle"></div>
@@ -299,4 +415,7 @@ export async function loadHallsContent() {
         document.getElementById('lineupsList').innerHTML = '<div class="text-center py-8 text-gray-500"><span class="text-2xl">📭</span><p class="text-xs">Выберите залы</p></div>';
     }
 }
-// v2
+
+window.switchHallsDate = switchHallsDate;
+window.shiftCalendarMonth = shiftCalendarMonth;
+window.toggleCalendarExpand = toggleCalendarExpand;
