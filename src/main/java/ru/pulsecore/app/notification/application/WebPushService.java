@@ -40,15 +40,9 @@ public class WebPushService {
 
     public void sendToPlayers(Map<UUID, PushContent> contentByPlayer) {
         List<PushSubscription> subscriptions = subscriptionRepository.findByPlayerIdIn(contentByPlayer.keySet());
-
         if (subscriptions.isEmpty()) {
-            log.debug("Нет push-подписок для playerIds={}", contentByPlayer.keySet());
             return;
         }
-
-        log.info("📤 Отправка push: пришло игроков {}, найдено подписок {}",
-                contentByPlayer.size(), subscriptions.size());
-
         subscriptions.forEach(sub -> {
                     PushContent pushContent = contentByPlayer.get(sub.getPlayerId());
                     if (pushContent == null) return;

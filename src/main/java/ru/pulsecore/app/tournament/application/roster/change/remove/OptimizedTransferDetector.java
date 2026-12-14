@@ -24,30 +24,19 @@ public class OptimizedTransferDetector implements TransferDetector {
     private final PlayerNotificationRepository notificationRepository;
 
     @Override
-    public TransferResult findTransfer(
-            PlayerData removedPlayer,
-            TournamentDto oldTournament,
-            Map<String, List<TournamentDto>> allTournaments) {
-
-        log.info("🚀 [OPTIMIZED] Поиск переноса для игрока={}", removedPlayer.name());
-
+    public TransferResult findTransfer(PlayerData removedPlayer, TournamentDto oldTournament,
+                                       Map<String, List<TournamentDto>> allTournaments) {
         TournamentDto newTournament = findNewTournament(removedPlayer, oldTournament, allTournaments);
-
         if (newTournament == null) {
             return TransferResult.removed();
         }
-
         return TransferResult.transferred(TransferInfo.of(oldTournament, newTournament));
     }
 
-    private TournamentDto findNewTournament(
-            PlayerData removedPlayer,
-            TournamentDto oldTournament,
-            Map<String, List<TournamentDto>> allTournaments) {
-
+    private TournamentDto findNewTournament(PlayerData removedPlayer, TournamentDto oldTournament,
+                                            Map<String, List<TournamentDto>> allTournaments) {
         Set<String> alreadyLinkedLinks = notificationRepository
                 .findTournamentLinksByPlayerId(removedPlayer.id());
-
         return allTournaments.values().stream()
                 .flatMap(List::stream)
                 .filter(t ->
@@ -56,16 +45,11 @@ public class OptimizedTransferDetector implements TransferDetector {
                 .orElse(null);
     }
 
-    private boolean isNewTournamentForPlayer(
-            TournamentDto tournament,
-            TournamentDto oldTournament,
-            Set<String> alreadyLinkedLinks,
-            PlayerData removedPlayer) {
-
+    private boolean isNewTournamentForPlayer(TournamentDto tournament, TournamentDto oldTournament,
+                                             Set<String> alreadyLinkedLinks, PlayerData removedPlayer) {
         if (tournament.getId().equals(oldTournament.getId())) return false;
         if (alreadyLinkedLinks.contains(tournament.getLink())) return false;
         if (tournament.getPlayers() == null) return false;
-
         return tournament.getPlayers().stream()
                 .anyMatch(name -> PlayerIdentity.isSamePlayer(name, removedPlayer.name()));
     }

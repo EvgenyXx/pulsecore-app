@@ -23,6 +23,9 @@ import java.util.*;
 public class ReminderNotificationSender {
 
     private static final ZoneId MSK = ZoneId.of("Europe/Moscow");
+    private static final String TYPE_HOUR = "часовые";
+    private static final String TYPE_EVENING = "вечерние";
+
 
     private final PushDispatcher pushDispatcher;
     private final PlayerNotificationRepository notificationRepository;
@@ -53,7 +56,7 @@ public class ReminderNotificationSender {
             updated.add(pn);
         }
 
-        flush(pushContent, updated);
+        flush(pushContent, updated, TYPE_HOUR);
     }
 
     public void sendEveningReminders(
@@ -83,7 +86,7 @@ public class ReminderNotificationSender {
             updated.add(pn);
         }
 
-        flush(pushContent, updated);
+        flush(pushContent, updated, TYPE_EVENING);
     }
 
     private boolean shouldSendHour(PlayerNotification pn, Map<UUID, PlayerData> playerMap, LocalTime nowMsk) {
@@ -105,8 +108,13 @@ public class ReminderNotificationSender {
         return t != null && t.getTime() != null && !t.getTime().isEmpty();
     }
 
-    private void flush(Map<UUID, PushContent> pushContent, List<PlayerNotification> updated) {
-        if (!pushContent.isEmpty()) pushDispatcher.send(pushContent);
-        if (!updated.isEmpty()) notificationRepository.saveAll(updated);
+    private void flush(Map<UUID, PushContent> pushContent, List<PlayerNotification> updated, String type) {
+        if (!pushContent.isEmpty()) {
+            log.info("Напоминания [{}]: отправлено {} пушей", type, pushContent.size());
+            pushDispatcher.send(pushContent);
+        }
+        if (!updated.isEmpty()) {
+            notificationRepository.saveAll(updated);
+        }
     }
 }
