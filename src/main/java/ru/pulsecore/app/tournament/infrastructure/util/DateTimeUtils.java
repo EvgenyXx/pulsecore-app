@@ -16,16 +16,34 @@ import java.time.format.DateTimeFormatterBuilder;
 @UtilityClass
 public class DateTimeUtils {
 
+    private static final String TODAY = "Сегодня";
+    private static final String TOMORROW = "Завтра";
+
+    public static String formatHumanDate(String rawDate) {
+        LocalDate tournamentDate = parseDate(rawDate);
+        LocalDate today = LocalDate.now();
+
+        if (tournamentDate.isEqual(today)) {
+            return TODAY;
+        }
+
+        if (tournamentDate.isEqual(today.plusDays(1))) {
+            return TOMORROW;
+        }
+
+        return formatDate(rawDate);
+    }
+
     private static final DateTimeFormatter INPUT_FORMAT =
-        new DateTimeFormatterBuilder()
-                .appendPattern("yyyy-MM-dd")
-                .optionalStart()
-                .appendPattern(" HH:mm:ss")
-                .optionalStart() // <-- Добавляем еще один optional
-                .appendPattern(".SSSSSS")
-                .optionalEnd()   // <-- Закрываем
-                .optionalEnd()
-                .toFormatter();
+            new DateTimeFormatterBuilder()
+                    .appendPattern("yyyy-MM-dd")
+                    .optionalStart()
+                    .appendPattern(" HH:mm:ss")
+                    .optionalStart() // <-- Добавляем еще один optional
+                    .appendPattern(".SSSSSS")
+                    .optionalEnd()   // <-- Закрываем
+                    .optionalEnd()
+                    .toFormatter();
 
     private static final DateTimeFormatter DATE_FORMAT =
             DateTimeFormatter.ofPattern("dd.MM.yyyy");
@@ -39,7 +57,7 @@ public class DateTimeUtils {
      * @param start начало периода
      * @param end   конец периода
      * @return период в формате {@code dd.MM.yyyy - dd.MM.yyyy}
-     *         или пустая строка, если одна из дат отсутствует
+     * или пустая строка, если одна из дат отсутствует
      */
     public static String formatPeriod(LocalDate start, LocalDate end) {
         if (start == null || end == null) return "";

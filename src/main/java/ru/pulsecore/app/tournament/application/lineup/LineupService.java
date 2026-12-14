@@ -1,7 +1,6 @@
 package ru.pulsecore.app.tournament.application.lineup;
 
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -19,7 +18,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
-@Slf4j
+
 @Component
 @RequiredArgsConstructor
 public class LineupService {
@@ -36,19 +35,13 @@ public class LineupService {
 
     public Page<LineupDto> getMyPaged(UUID playerId, LocalDate date, int page, int size) {
         asyncLineupLoader.loadDayAsync(date);
-
         PlayerData playerData = playerClient.getPlayerById(playerId);
-
-        log.info("Пользователь {} запросил расписание на {}", playerData.name(), date);
         if (playerData.selectedHalls() == null || playerData.selectedHalls().isBlank()) {
             return Page.empty(PageRequest.of(page, size));
         }
-
         List<String> halls = RegexUtils.CSV_SPLITTER.splitAsStream(playerData.selectedHalls()).toList();
         Pageable pageable = PageRequest.of(page, size);
-
         Page<Lineup> lineups = lineupRepository.findByDateAndHallIn(date, halls, pageable);
-
         return lineups.map(entity -> lineupMapper.toDto(entity, playerData.name()));
     }
 

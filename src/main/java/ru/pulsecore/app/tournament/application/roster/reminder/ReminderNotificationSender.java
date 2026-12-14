@@ -6,7 +6,8 @@ import org.springframework.stereotype.Component;
 import ru.pulsecore.app.shared.dispetcher.PushDispatcher;
 import ru.pulsecore.app.shared.dto.response.PlayerData;
 import ru.pulsecore.app.shared.event.PushContent;
-import ru.pulsecore.app.shared.util.PushMessageBuilder;
+import ru.pulsecore.app.shared.util.TournamentEveningReminderMessageBuilder;
+import ru.pulsecore.app.shared.util.TournamentHourReminderMessageBuilder;
 import ru.pulsecore.app.tournament.domain.entity.PlayerNotification;
 import ru.pulsecore.app.tournament.domain.entity.TournamentEntity;
 import ru.pulsecore.app.tournament.infrastructure.repository.PlayerNotificationRepository;
@@ -22,6 +23,9 @@ import java.util.*;
 public class ReminderNotificationSender {
 
     private static final ZoneId MSK = ZoneId.of("Europe/Moscow");
+    private static final String TYPE_HOUR = "часовые";
+    private static final String TYPE_EVENING = "вечерние";
+
 
     private final PushDispatcher pushDispatcher;
     private final PlayerNotificationRepository notificationRepository;
@@ -43,8 +47,8 @@ public class ReminderNotificationSender {
             TournamentEntity t = pn.getTournament();
 
             pushContent.put(player.id(), new PushContent(
-                    "Турнир через час",
-                    PushMessageBuilder.buildHourReminderBody(t.getTime()),
+                    TournamentHourReminderMessageBuilder.TITLE,
+                    TournamentHourReminderMessageBuilder.buildBody(t),
                     t.getLink()
             ));
 
@@ -52,7 +56,7 @@ public class ReminderNotificationSender {
             updated.add(pn);
         }
 
-        flush(pushContent, updated);
+        flush(pushContent, updated, TYPE_HOUR);
     }
 
     public void sendEveningReminders(
@@ -73,8 +77,8 @@ public class ReminderNotificationSender {
             TournamentEntity t = pn.getTournament();
 
             pushContent.put(player.id(), new PushContent(
-                    "Завтра турнир",
-                    PushMessageBuilder.buildEveningReminderBody(t.getTime()),
+                    TournamentEveningReminderMessageBuilder.TITLE,
+                    TournamentEveningReminderMessageBuilder.buildBody(t),
                     t.getLink()
             ));
 
@@ -82,7 +86,7 @@ public class ReminderNotificationSender {
             updated.add(pn);
         }
 
-        flush(pushContent, updated);
+        flush(pushContent, updated, TYPE_EVENING);
     }
 
     private boolean shouldSendHour(PlayerNotification pn, Map<UUID, PlayerData> playerMap, LocalTime nowMsk) {
@@ -104,8 +108,13 @@ public class ReminderNotificationSender {
         return t != null && t.getTime() != null && !t.getTime().isEmpty();
     }
 
-    private void flush(Map<UUID, PushContent> pushContent, List<PlayerNotification> updated) {
-        if (!pushContent.isEmpty()) pushDispatcher.send(pushContent);
-        if (!updated.isEmpty()) notificationRepository.saveAll(updated);
+    private void flush(Map<UUID, PushContent> pushContent, List<PlayerNotification> updated, String type) {
+        if (!pushContent.isEmpty()) {
+            log.info("Напоминания [{}]: отправлено {} пушей", type, pushContent.size());
+            pushDispatcher.send(pushContent);
+        }
+        if (!updated.isEmpty()) {
+            notificationRepository.saveAll(updated);
+        }
     }
 }
