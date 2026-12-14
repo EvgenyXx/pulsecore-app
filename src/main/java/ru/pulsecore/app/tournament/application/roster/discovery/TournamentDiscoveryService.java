@@ -26,13 +26,16 @@ public class TournamentDiscoveryService {
     public void checkNewTournaments() {
         List<PlayerData> activePlayers = playerClient.getAll();
         if (activePlayers.isEmpty()) {
-            log.debug("Новые турниры: нет активных игроков");
             return;
         }
 
-        log.debug("Новые турниры: проверка для {} игроков", activePlayers.size());
-
         Map<PlayerData, List<TournamentDto>> newTournaments = findNewTournaments(activePlayers);
+        if (newTournaments.isEmpty()) {
+            return;
+        }
+
+        log.info("Новые турниры: игроков {}, турниров {}", newTournaments.size(),
+                newTournaments.values().stream().mapToInt(List::size).sum());
 
         saver.saveAll(newTournaments);
         publisher.publish(newTournaments);

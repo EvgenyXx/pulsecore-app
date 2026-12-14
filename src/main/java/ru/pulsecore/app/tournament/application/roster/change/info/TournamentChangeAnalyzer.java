@@ -25,13 +25,10 @@ public class TournamentChangeAnalyzer {
     private final TournamentScheduleChangeService scheduleChangeService;
 
     public void analyze(TournamentDto newTournament, Map<String, List<TournamentDto>> allTournaments) {
-        log.debug("Анализ: турнир={}, link={}", newTournament.getId(), newTournament.getLink());
-
         Optional<TournamentEntity> oldTournamentOpt = tournamentRepository
                 .findByLink(newTournament.getLink());
 
         if (oldTournamentOpt.isEmpty()) {
-            log.debug("Турнир {} ещё не сохранён в БД — пропускаем проверку", newTournament.getLink());
             return;
         }
 
@@ -40,8 +37,6 @@ public class TournamentChangeAnalyzer {
         Set<UUID> oldPlayerIds = notificationRepository
                 .findPlayerIdsByTournamentId(oldTournament.getId());
 
-        log.debug("Анализ: старый турнир id={}, игроков={}",
-                oldTournament.getId(), oldPlayerIds.size());
 
         List<PlayerData> oldPlayers = playerClient.getPlayerDataByIds(oldPlayerIds);
 
@@ -49,7 +44,6 @@ public class TournamentChangeAnalyzer {
                 oldPlayers, newTournament, oldTournament.getId(), allTournaments);
 
         if (!playersChanged) {
-            log.debug("Анализ: состав не изменился, проверяем расписание");
             scheduleChangeService.processScheduleChange(oldPlayers, oldTournament.getLink(), newTournament);
         }
 

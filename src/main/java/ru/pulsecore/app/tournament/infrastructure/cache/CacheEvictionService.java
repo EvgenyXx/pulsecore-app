@@ -19,13 +19,13 @@ public class CacheEvictionService {
         clear(CacheNames.Analytics.MONTHLY_INCOME);
         clear(CacheNames.Analytics.DAILY_INCOME);
         clear(CacheNames.Analytics.BEST_TIME);
-        log.info("Кеш аналитики очищен");
+        log.debug("Кеш аналитики очищен");
     }
 
     public void evictHallOfFame() {
         clear(CacheNames.Leaderboard.TOP_ALL);
         clear(CacheNames.Leaderboard.TOP_LEAGUE);
-        log.info("Кеш зала славы очищен");
+        log.debug("Кеш зала славы очищен");
     }
 
     private void clear(String name) {

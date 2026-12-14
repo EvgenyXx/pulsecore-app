@@ -8,6 +8,7 @@ import ru.pulsecore.app.shared.dto.response.PlayerData;
 import ru.pulsecore.app.shared.dto.response.TournamentDto;
 import ru.pulsecore.app.tournament.application.roster.change.RemovedPlayerProcessor;
 import ru.pulsecore.app.tournament.application.roster.change.TournamentRosterAuditService;
+
 import java.util.*;
 
 /**
@@ -32,25 +33,16 @@ public class PlayerReplacementService {
     private final RemovedPlayerProcessor processRemovedPlayer;
 
     @Transactional
-    public boolean processReplacement(
-            List<PlayerData> oldPlayers,
-            TournamentDto newTournament,
-            Long oldTournamentId,
-            Map<String, List<TournamentDto>> allTournaments) {
+    public boolean processReplacement(List<PlayerData> oldPlayers, TournamentDto newTournament,
+                                      Long oldTournamentId, Map<String, List<TournamentDto>> allTournaments) {
 
         List<String> removedNames = playerRemovalDetector.findRemovedNames(oldPlayers, newTournament);
         if (removedNames.isEmpty()) return false;
-
-        log.debug("Замена: найдены удалённые игроки={}, турнир={}",
-                removedNames, newTournament.getLink());
-
+        log.info("Замена: турнир={} | ушел={} | пришел={}", newTournament.getLink(),
+                removedNames, newTournament.getPlayers());
         List<PlayerData> removedPlayers = playerRemovalDetector.findPlayerForReplace(removedNames, oldPlayers);
-
-        removedPlayers.forEach(removedPlayer -> {
-            log.debug("Замена: обработка игрока={}", removedPlayer.name());
-            processRemovedPlayer.process(removedPlayer, newTournament, oldTournamentId, allTournaments);
-        });
-
+        removedPlayers.forEach(removedPlayer ->
+                processRemovedPlayer.process(removedPlayer, newTournament, oldTournamentId, allTournaments));
         rosterAuditService.logReplacement(oldPlayers, newTournament, removedNames);
         return true;
     }

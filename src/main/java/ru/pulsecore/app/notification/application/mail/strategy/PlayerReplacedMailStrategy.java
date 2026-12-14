@@ -15,6 +15,8 @@ import ru.pulsecore.app.notification.application.mail.template.MailTemplate;
 @RequiredArgsConstructor
 public class PlayerReplacedMailStrategy implements MailStrategy {
 
+    public static final String TITLE = "Произошла замена⚠️";
+
     private final UniversalMailSender mailSender;
     private final MailTemplateService templates;
 
@@ -26,19 +28,20 @@ public class PlayerReplacedMailStrategy implements MailStrategy {
     @Override
     public void send(MailContext ctx) {
         PlayerReplacedContext c = (PlayerReplacedContext) ctx;
+
         String text = templates.format(
                 MailTemplate.PLAYER_REPLACED,
-                c.firstName(),
-                c.tournamentTitle(),
+                c.league(),
                 c.date(),
                 c.time(),
                 c.hall(),
-                c.league()
+                c.link()
         );
+
         mailSender.send(
                 MailFormat.TEXT,
                 c.to(),
-                "Состав турнира изменился",
+                TITLE,
                 text,
                 null,
                 null);

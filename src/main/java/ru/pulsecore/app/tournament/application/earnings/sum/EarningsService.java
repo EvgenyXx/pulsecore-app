@@ -2,7 +2,6 @@
 package ru.pulsecore.app.tournament.application.earnings.sum;
 
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -22,7 +21,6 @@ import java.util.UUID;
 
 
 
-@Slf4j
 @Service
 @RequiredArgsConstructor
 public class EarningsService {
@@ -33,10 +31,6 @@ public class EarningsService {
     private final CacheEvictionService cacheEvictionService;
 
     public LastResultDto getLastResult(UUID playerId) {
-        PlayerData player = playerClient.getPlayerById(playerId);
-
-        log.info("Игрок '{}' открыл последний результат", player.name());
-
         return tournamentResultRepository.getLastResult(playerId)
                 .map(projection -> LastResultDto.builder()
                         .resultId(projection.getId())
@@ -91,8 +85,7 @@ public class EarningsService {
         if (start == null) {
             return resultMapper.toEmptySumResponse(player);
         }
-        log.info("Игрок '{}' открыл статистику заработка: start={}",
-        player.name(), start);
+
         return calculateSum(player, start, LocalDate.now(), page, size);
     }
 

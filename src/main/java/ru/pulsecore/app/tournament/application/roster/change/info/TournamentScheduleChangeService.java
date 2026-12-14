@@ -4,36 +4,27 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import ru.pulsecore.app.notification.application.mail.MailType;
-import ru.pulsecore.app.notification.application.mail.context.TournamentScheduleChangedContext;
-import ru.pulsecore.app.shared.dispetcher.MailDispatcher;
-import ru.pulsecore.app.shared.dto.response.DateDto;
 import ru.pulsecore.app.shared.dto.response.PlayerData;
 import ru.pulsecore.app.shared.dto.response.TournamentDto;
-import ru.pulsecore.app.shared.event.MailContent;
 import ru.pulsecore.app.tournament.application.roster.change.TransferInfo;
-import ru.pulsecore.app.tournament.infrastructure.repository.PlayerNotificationRepository;
+import ru.pulsecore.app.tournament.application.roster.change.factory.TournamentDiffFactory;
+import ru.pulsecore.app.tournament.application.roster.change.notifier.ScheduleChangeNotifier;
+import ru.pulsecore.app.tournament.application.roster.change.updater.TournamentScheduleUpdater;
 import ru.pulsecore.app.tournament.infrastructure.repository.TournamentRepository;
 import ru.pulsecore.app.tournament.infrastructure.repository.projection.TournamentProjection;
-import ru.pulsecore.app.tournament.infrastructure.util.DateTimeUtils;
-import ru.pulsecore.app.tournament.infrastructure.util.NumberUtils;
-import ru.pulsecore.app.shared.util.PlayerNameUtils;
-
-import java.time.LocalDate;
 import java.util.List;
-import java.util.Map;
-import java.util.UUID;
-import java.util.stream.Collectors;
+
+
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class TournamentScheduleChangeService {
 
-
     private final TournamentRepository tournamentRepository;
-    private final PlayerNotificationRepository playerNotificationRepository;
-    private final MailDispatcher mailDispatcher;
+    private final TournamentDiffFactory diffFactory;
+    private final TournamentScheduleUpdater updater;
+    private final ScheduleChangeNotifier notifier;
 
     @Transactional
     public void processScheduleChange(
@@ -41,73 +32,14 @@ public class TournamentScheduleChangeService {
             String link,
             TournamentDto newTournament) {
 
-        log.debug("Расписание: проверка изменений для link={}", link);
-
         TournamentProjection p = tournamentRepository.findDtoByLink(link).stream().findFirst().orElseThrow();
-        TournamentDto old = buildOldTournament(p, newTournament);
-
-        TransferInfo info = TransferInfo.of(old, newTournament);
-
+        TransferInfo info = diffFactory.createDiff(p, newTournament);
         if (!info.timeChanged() && !info.dateChanged() && !info.hallChanged()) {
-            log.debug("Расписание: изменений нет для link={}", link);
             return;
         }
-
         log.debug("Расписание: обнаружены изменения time={}, date={}, hall={}",
                 info.timeChanged(), info.dateChanged(), info.hallChanged());
-
-        updateSchedule(p.getId(), info, newTournament);
-        notifyPlayers(oldPlayers, info, newTournament);
+        updater.update(p.getId(), info, newTournament);
+        notifier.notifyPlayers(oldPlayers, info, newTournament);
     }
-
-    private TournamentDto buildOldTournament(TournamentProjection p, TournamentDto newTournament) {
-        TournamentDto old = new TournamentDto();
-        old.setId(p.getExternalId());
-        old.setLink(p.getLink());
-        old.setPlayers(newTournament.getPlayers());
-
-        DateDto dateDto = new DateDto();
-        dateDto.setDate(p.getDate() + " " + p.getTime() + ":00.000000");
-        old.setDate(dateDto);
-
-        old.setHall(p.getHall() != null ? "№" + p.getHall() : null);
-        old.setLeague(newTournament.getLeague());
-        return old;
-    }
-
-    private void updateSchedule(Long tournamentId, TransferInfo info, TournamentDto newTournament) {
-        if (info.timeChanged()) {
-            String newTime = DateTimeUtils.parseTime(newTournament.getDate().getDate());
-            tournamentRepository.updateTimeById(tournamentId, newTime);
-            log.debug("Расписание: обновлено время={} для tournamentId={}", newTime, tournamentId);
-        }
-
-        if (info.dateChanged()) {
-            LocalDate newDate = DateTimeUtils.parseDate(newTournament.getDate().getDate());
-            tournamentRepository.updateDateById(tournamentId, newDate);
-            log.debug("Расписание: обновлена дата={} для tournamentId={}", newDate, tournamentId);
-        }
-
-        if (info.hallChanged()) {
-            Integer newHall = NumberUtils.extractInt(newTournament.getHall());
-            playerNotificationRepository.updateHallByTournamentId(tournamentId, newHall);
-            log.debug("Расписание: обновлён зал={} для tournamentId={}", newHall, tournamentId);
-        }
-    }
-
-    private void notifyPlayers(List<PlayerData> oldPlayers, TransferInfo info, TournamentDto newTournament) {
-        log.info("📅 Изменение расписания в турнире {} ({}): уведомлено игроков: {}",
-                newTournament.getTitle(), newTournament.getId(), oldPlayers.size());
-
-        Map<UUID, MailContent> content = oldPlayers.stream()
-                .collect(Collectors.toMap(PlayerData::id,
-                        p -> new MailContent(
-                                MailType.TOURNAMENT_SCHEDULE_CHANGED,
-                                new TournamentScheduleChangedContext(
-                                        p.email(),
-                                        PlayerNameUtils.extractFirstName(p.name()), info))));
-        mailDispatcher.send(content);
-    }
-
-
 }

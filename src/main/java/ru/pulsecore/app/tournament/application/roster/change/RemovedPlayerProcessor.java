@@ -5,7 +5,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import ru.pulsecore.app.shared.dto.response.PlayerData;
 import ru.pulsecore.app.shared.dto.response.TournamentDto;
-import ru.pulsecore.app.tournament.application.roster.change.remove.PlayerChangeNotificationPublisher;
+import ru.pulsecore.app.tournament.application.roster.change.notifier.PlayerReplacedNotifier;
+import ru.pulsecore.app.tournament.application.roster.change.notifier.PlayerTransferredNotifier;
 import ru.pulsecore.app.tournament.application.roster.change.remove.PlayerNotificationCreator;
 import ru.pulsecore.app.tournament.application.roster.change.remove.PlayerTransferDetector;
 import ru.pulsecore.app.tournament.application.roster.change.remove.TransferDetector;
@@ -30,10 +31,11 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class RemovedPlayerProcessor {
 
-    private final PlayerChangeNotificationPublisher notificationPublisher;
+    private final PlayerReplacedNotifier playerReplacedNotifier;
     private final PlayerNotificationRepository notificationRepository;
     private final TransferDetector transferDetector;
     private final PlayerNotificationCreator playerNotificationCreator;
+    private final PlayerTransferredNotifier playerTransferredNotifier;
 
     public void process(PlayerData removedPlayer, TournamentDto newTournament,
                         Long oldTournamentId,
@@ -44,14 +46,10 @@ public class RemovedPlayerProcessor {
 
         switch (transferInfo.status()) {
             case TRANSFERRED -> {
-                log.debug("Замена: перенос игрока={}", removedPlayer.name());
-                notificationPublisher.sendTransferNotification(removedPlayer, transferInfo.info());
+                playerTransferredNotifier.notify(removedPlayer, transferInfo.info());
                 playerNotificationCreator.createNotificationForTransfer(removedPlayer, transferInfo.info().to());
             }
-            case REMOVED -> {
-                log.debug("Замена: снятие игрока={}", removedPlayer.name());
-                notificationPublisher.sendReplacementNotification(removedPlayer, newTournament);
-            }
+            case REMOVED -> playerReplacedNotifier.notify(removedPlayer, newTournament);
         }
         notificationRepository.deleteByPlayerIdAndTournamentId(removedPlayer.id(), oldTournamentId);
     }
