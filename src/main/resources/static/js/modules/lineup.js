@@ -1,35 +1,31 @@
-import { API } from '../core/api.js';
-import { state } from '../core/state.js';
-import { formatDateShort, capitalizeName } from '../core/utils.js';
+import {API} from '../core/api.js';
+import {state} from '../core/state.js';
+import {formatDateShort, capitalizeName} from '../core/utils.js';
 
 let currentPage = 0;
 let isLastPage = false;
 let isLoading = false;
 let scrollContainer = null;
 
-const MONTHS_RU = [
-    'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
-    'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
-];
-
+const MONTHS_RU = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
 const WEEKDAYS_RU = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
 
 const CITY_HALLS = [
-    { id: 'rostov', name: 'Ростов', scene: 'rostov', halls: ['№10', '№11'] },
-    { id: 'orenburg', name: 'Оренбург', scene: 'orenburg', halls: ['№20', '№21'] },
-    { id: 'piter', name: 'Питер', scene: 'piter', halls: ['№3', '№4', '№8', '№9'] },
-    { id: 'ussuriysk', name: 'Уссурийск', scene: 'ussuriysk', halls: ['№5'] },
-    { id: 'saransk', name: 'Саранск', scene: 'saransk', halls: ['№1','№2','№6','№7'] }
+    {id: 'rostov', name: 'Ростов', scene: 'rostov', halls: ['№10', '№11']},
+    {id: 'orenburg', name: 'Оренбург', scene: 'orenburg', halls: ['№20', '№21']},
+    {id: 'piter', name: 'Питер', scene: 'piter', halls: ['№3', '№4', '№8', '№9']},
+    {id: 'ussuriysk', name: 'Уссурийск', scene: 'ussuriysk', halls: ['№5']},
+    {id: 'saransk', name: 'Саранск', scene: 'saransk', halls: ['№1', '№2', '№6', '№7']}
 ];
 
 const ALL_HALLS = CITY_HALLS.flatMap(city => city.halls);
-
 let calendarExpanded = localStorage.getItem('lineupsCalendarExpanded') === 'true';
 
 export function loadHallsUIState() {
     const collapsed = localStorage.getItem('hallsCheckboxesCollapsed') === 'true';
     const allSelected = localStorage.getItem('hallsAllSelected') === 'true';
-    return { collapsed, allSelected };
+
+    return {collapsed, allSelected};
 }
 
 export function saveHallsUIState(collapsed, allSelected) {
@@ -40,6 +36,7 @@ export function saveHallsUIState(collapsed, allSelected) {
 export async function loadSelectedHalls() {
     try {
         const response = await API.getHalls();
+
         if (response) {
             state.selectedHalls = response.halls
                 ? response.halls.split(',').map(hall => hall.trim()).filter(Boolean)
@@ -51,11 +48,10 @@ export async function loadSelectedHalls() {
 }
 
 export async function saveSelectedHalls() {
-    const checkboxes = document.querySelectorAll(
-        '#hallsCheckboxes input[data-hall]:checked'
-    );
+    const checkboxes = document.querySelectorAll('#hallsCheckboxes input[data-hall]:checked');
 
     state.selectedHalls = Array.from(checkboxes, checkbox => checkbox.value);
+
     const hallsString = state.selectedHalls.join(', ');
 
     try {
@@ -71,12 +67,14 @@ function toIsoDate(date) {
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0');
     const day = String(date.getDate()).padStart(2, '0');
+
     return `${year}-${month}-${day}`;
 }
 
 function getInitialCalendarDate() {
     if (state.hallsDate) {
         const parts = state.hallsDate.split('-');
+
         if (parts.length === 3) {
             return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
         }
@@ -84,29 +82,28 @@ function getInitialCalendarDate() {
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
+
     return today;
 }
 
 function getWeekDates(activeDate) {
     const dayOfWeek = activeDate.getDay();
     const diffToMonday = (dayOfWeek + 6) % 7;
-    const monday = new Date(activeDate);
 
+    const monday = new Date(activeDate);
     monday.setDate(activeDate.getDate() - diffToMonday);
     monday.setHours(0, 0, 0, 0);
 
-    return Array.from({ length: 7 }, (_, index) => {
+    return Array.from({length: 7}, (_, index) => {
         const date = new Date(monday);
         date.setDate(monday.getDate() + index);
+
         return date;
     });
 }
 
 function renderCalendarStrip(activeIso) {
-    const activeDate = activeIso
-        ? new Date(`${activeIso}T00:00:00`)
-        : getInitialCalendarDate();
-
+    const activeDate = activeIso ? new Date(`${activeIso}T00:00:00`) : getInitialCalendarDate();
     const year = activeDate.getFullYear();
     const month = activeDate.getMonth();
     const todayIso = toIsoDate(new Date());
@@ -114,17 +111,25 @@ function renderCalendarStrip(activeIso) {
     const topHtml = `
         <div class="cal-top">
             <button type="button" class="cal-nav" onclick="shiftCalendarMonth(-1)" aria-label="Предыдущий месяц">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="15 18 9 12 15 6"/>
+                </svg>
             </button>
             <button type="button" class="cal-month cal-month-btn" onclick="toggleCalendarExpand()" aria-label="Развернуть календарь">
                 <span>${MONTHS_RU[month]} ${year}</span>
-                <svg class="cal-chevron ${calendarExpanded ? 'expanded' : ''}" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                <svg class="cal-chevron ${calendarExpanded ? 'expanded' : ''}" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"/>
+                </svg>
             </button>
             <button type="button" class="cal-nav" onclick="shiftCalendarMonth(1)" aria-label="Следующий месяц">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 18 15 12 9 6"/>
+                </svg>
             </button>
             <button type="button" class="halls-filter-btn" onclick="openHallsSheet()" aria-label="Выбрать города">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+                </svg>
             </button>
         </div>
     `;
@@ -138,6 +143,7 @@ function renderCalendarStrip(activeIso) {
         const isActive = iso === activeIso;
         const isToday = iso === todayIso;
         const weekendClass = index >= 5 ? ' weekend' : '';
+
         let className = `cal-day${weekendClass}`;
 
         if (isActive) className += ' active';
@@ -161,6 +167,7 @@ function renderCalendarStrip(activeIso) {
     const daysInMonth = new Date(year, month + 1, 0).getDate();
     const startWeekday = (firstDay.getDay() + 6) % 7;
     const previousMonthLastDate = new Date(year, month, 0).getDate();
+
     const cells = [];
 
     for (let index = startWeekday - 1; index >= 0; index--) {
@@ -171,7 +178,10 @@ function renderCalendarStrip(activeIso) {
     }
 
     for (let day = 1; day <= daysInMonth; day++) {
-        cells.push({ date: new Date(year, month, day), otherMonth: false });
+        cells.push({
+            date: new Date(year, month, day),
+            otherMonth: false
+        });
     }
 
     const totalCells = Math.ceil(cells.length / 7) * 7;
@@ -196,6 +206,7 @@ function renderCalendarStrip(activeIso) {
         const iso = toIsoDate(cell.date);
         const isActive = iso === activeIso;
         const isToday = iso === todayIso;
+
         let className = 'cal-day';
 
         if (cell.otherMonth) className += ' other';
@@ -210,14 +221,17 @@ function renderCalendarStrip(activeIso) {
     });
 
     gridHtml += '</div>';
+
     return topHtml + gridHtml;
 }
 
 export function toggleCalendarExpand() {
     calendarExpanded = !calendarExpanded;
+
     localStorage.setItem('lineupsCalendarExpanded', calendarExpanded);
 
     const container = document.getElementById('lineupsCalendar');
+
     if (container) {
         container.classList.toggle('collapsed', !calendarExpanded);
         container.innerHTML = renderCalendarStrip(state.hallsDate);
@@ -227,16 +241,19 @@ export function toggleCalendarExpand() {
 export function shiftCalendarMonth(delta) {
     const base = getInitialCalendarDate();
     const targetMonth = new Date(base.getFullYear(), base.getMonth() + delta, 1);
+
     const targetDay = Math.min(
         base.getDate(),
         new Date(targetMonth.getFullYear(), targetMonth.getMonth() + 1, 0).getDate()
     );
+
     const targetDate = new Date(targetMonth.getFullYear(), targetMonth.getMonth(), targetDay);
 
     state.calendarMonth = toIsoDate(targetDate);
     state.hallsDate = toIsoDate(targetDate);
 
     const container = document.getElementById('lineupsCalendar');
+
     if (container) {
         container.innerHTML = renderCalendarStrip(state.hallsDate);
     }
@@ -251,6 +268,7 @@ export function switchHallsDate(date) {
     state.calendarMonth = date;
 
     const container = document.getElementById('lineupsCalendar');
+
     if (container) {
         container.innerHTML = renderCalendarStrip(date);
     }
@@ -281,20 +299,18 @@ function renderSingleCard(lineup) {
 
     const isPlayerInLineup = lineup.player || lineup.inLineup || lineup.isPlayer || false;
     const rowClass = isPlayerInLineup ? 'lineup-card is-player' : 'lineup-card';
-    const beam = isPlayerInLineup
-        ? '<span class="lineup-beam" aria-hidden="true"></span>'
-        : '';
+    const beam = isPlayerInLineup ? '<span class="lineup-beam" aria-hidden="true"></span>' : '';
     const typeBadge = renderTypeBadge(lineup.type);
     const dateValue = lineup.date ? formatDateShort(lineup.date) : '—';
 
     const mlIcon = lineup.link
         ? `<a class="lineup-ml-icon" href="${lineup.link}" target="_blank" rel="noopener" aria-label="Открыть на ML">
-               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                   <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-                   <polyline points="15 3 21 3 21 9"/>
-                   <line x1="10" y1="14" x2="21" y2="3"/>
-               </svg>
-           </a>`
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                    <polyline points="15 3 21 3 21 9"/>
+                    <line x1="10" y1="14" x2="21" y2="3"/>
+                </svg>
+            </a>`
         : '';
 
     return `
@@ -333,6 +349,7 @@ export async function refreshLineupsOnly() {
     resetPagination();
 
     const list = document.getElementById('lineupsList');
+
     if (!list) return;
 
     list.innerHTML = '<div id="lineupsLoader" style="text-align:center;padding:20px;color:#71717a;font-size:12px;">Загрузка...</div>';
@@ -360,6 +377,7 @@ async function loadPage() {
             }
 
             const loader = document.getElementById('lineupsLoader');
+
             if (loader) loader.remove();
 
             const wrapper = document.createElement('div');
@@ -391,6 +409,7 @@ function resetPagination() {
 
 function bindScroll() {
     scrollContainer = document.getElementById('hallsScrollArea');
+
     if (!scrollContainer) return;
 
     scrollContainer.addEventListener('scroll', () => {
@@ -400,40 +419,52 @@ function bindScroll() {
     });
 }
 
-window.openHallsSheet = function() {
+window.openHallsSheet = function () {
     const overlay = document.getElementById('hallsSheetOverlay');
 
     if (overlay) {
-        document.body.appendChild(overlay);
         overlay.classList.add('open');
     }
 
     const bottomTab = document.getElementById('bottomTab');
-    if (bottomTab) bottomTab.style.display = 'none';
+
+    if (bottomTab) {
+        bottomTab.style.display = 'none';
+    }
 };
 
-window.closeHallsSheet = function() {
+window.closeHallsSheet = function () {
     const overlay = document.getElementById('hallsSheetOverlay');
-    if (overlay) overlay.classList.remove('open');
+
+    if (overlay) {
+        overlay.classList.remove('open');
+    }
 
     const bottomTab = document.getElementById('bottomTab');
-    if (bottomTab) bottomTab.style.display = '';
+
+    if (bottomTab) {
+        bottomTab.style.display = '';
+    }
 };
 
-export function toggleHallsCheckboxes() {}
+export function toggleHallsCheckboxes() {
+}
 
 function updateCityCounter(cityId) {
     const city = CITY_HALLS.find(item => item.id === cityId);
+
     if (!city) return;
 
     const selectedCount = city.halls.filter(hall => {
         const checkbox = document.querySelector(
             `#hallsCheckboxes input[data-hall][value="${hall}"]`
         );
+
         return checkbox && checkbox.checked;
     }).length;
 
     const counter = document.querySelector(`[data-city-counter="${cityId}"]`);
+
     if (counter) {
         counter.textContent = `${selectedCount}/${city.halls.length}`;
     }
@@ -441,12 +472,14 @@ function updateCityCounter(cityId) {
 
 function updateCityCheckbox(cityId) {
     const city = CITY_HALLS.find(item => item.id === cityId);
+
     if (!city) return;
 
     const selectedCount = city.halls.filter(hall => {
         const checkbox = document.querySelector(
             `#hallsCheckboxes input[data-hall][value="${hall}"]`
         );
+
         return checkbox && checkbox.checked;
     }).length;
 
@@ -457,6 +490,7 @@ function updateCityCheckbox(cityId) {
     if (cityCheckbox) {
         cityCheckbox.checked = selectedCount === city.halls.length;
         cityCheckbox.indeterminate = selectedCount > 0 && selectedCount < city.halls.length;
+
         cityCheckbox.closest('.hall-city-select')?.classList.toggle(
             'partial',
             selectedCount > 0 && selectedCount < city.halls.length
@@ -466,6 +500,7 @@ function updateCityCheckbox(cityId) {
 
 function updateAllHallsCheckbox() {
     const allCheckbox = document.getElementById('allHallsCheckbox');
+
     if (!allCheckbox) return;
 
     const hallCheckboxes = document.querySelectorAll(
@@ -473,12 +508,14 @@ function updateAllHallsCheckbox() {
     );
 
     allCheckbox.checked = Array.from(hallCheckboxes).every(checkbox => checkbox.checked);
+
     allCheckbox.indeterminate = Array.from(hallCheckboxes).some(checkbox => checkbox.checked)
         && !allCheckbox.checked;
 }
 
 export function handleHallChange(checkbox, cityId) {
     checkbox.parentElement.classList.toggle('selected', checkbox.checked);
+
     updateCityCounter(cityId);
     updateCityCheckbox(cityId);
     updateAllHallsCheckbox();
@@ -486,6 +523,7 @@ export function handleHallChange(checkbox, cityId) {
 
 export function handleCityChange(checkbox, cityId) {
     const city = CITY_HALLS.find(item => item.id === cityId);
+
     if (!city) return;
 
     city.halls.forEach(hall => {
@@ -495,6 +533,7 @@ export function handleCityChange(checkbox, cityId) {
 
         if (hallCheckbox) {
             hallCheckbox.checked = checkbox.checked;
+
             hallCheckbox.closest('.hall-checkbox-card')?.classList.toggle(
                 'selected',
                 checkbox.checked
@@ -509,16 +548,22 @@ export function handleCityChange(checkbox, cityId) {
 
 export function toggleAllHalls() {
     const allCheckbox = document.getElementById('allHallsCheckbox');
+
     if (!allCheckbox) return;
 
     const selectAll = allCheckbox.checked;
+
     const hallCheckboxes = document.querySelectorAll(
         '#hallsCheckboxes input[data-hall]'
     );
 
     hallCheckboxes.forEach(checkbox => {
         checkbox.checked = selectAll;
-        checkbox.closest('.hall-checkbox-card')?.classList.toggle('selected', selectAll);
+
+        checkbox.closest('.hall-checkbox-card')?.classList.toggle(
+            'selected',
+            selectAll
+        );
     });
 
     CITY_HALLS.forEach(city => {
@@ -529,62 +574,6 @@ export function toggleAllHalls() {
     allCheckbox.indeterminate = false;
 }
 
-function cityIllustration(scene) {
-    const scenes = {
-        rostov: `
-            <path d="M6 54 L32 22 L58 54" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
-            <path d="M14 54 L32 32 L50 54" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" opacity=".7"/>
-            <path d="M4 54 H60" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-            <path d="M4 62 H60" stroke="currentColor" stroke-width="1.2" opacity=".5"/>
-            <path d="M8 62 V54 M56 62 V54" stroke="currentColor" stroke-width="1.4" opacity=".7"/>
-            <path d="M0 66 Q30 60 64 66" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".4"/>
-        `,
-        orenburg: `
-            <path d="M32 14 V54" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M32 14 L26 22 L32 20 L38 22 Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
-            <path d="M22 54 V34 H42 V54" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-            <path d="M22 34 L32 26 L42 34" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" opacity=".7"/>
-            <path d="M10 54 V44 H22 M42 44 H54 V54" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".7"/>
-            <path d="M4 54 H60" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-            <path d="M18 54 V48 M46 54 V48" stroke="currentColor" stroke-width="1.2" opacity=".6"/>
-        `,
-        piter: `
-            <path d="M32 8 V54" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
-            <path d="M32 8 L29 14 L32 12 L35 14 Z" fill="none" stroke="currentColor" stroke-width="1.4"/>
-            <path d="M24 54 V30 H40 V54" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-            <path d="M24 30 L32 20 L40 30" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" opacity=".7"/>
-            <path d="M12 54 V40 H24 M40 40 H52 V54" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".7"/>
-            <path d="M8 54 V46 M56 54 V46" stroke="currentColor" stroke-width="1.2" opacity=".6"/>
-            <path d="M4 54 H60" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-        `,
-        ussuriysk: `
-            <path d="M6 56 L20 30 L34 56" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M30 56 L44 30 L58 56" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M18 56 V44 M46 56 V44" stroke="currentColor" stroke-width="1.4" opacity=".7"/>
-            <path d="M4 56 H60" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-            <path d="M22 40 Q32 34 42 40" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".5"/>
-            <circle cx="32" cy="24" r="4" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".6"/>
-        `,
-        saransk: `
-            <path d="M32 10 V54" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M32 10 L28 16 L32 14 L36 16 Z" fill="none" stroke="currentColor" stroke-width="1.4"/>
-            <path d="M22 54 V32 H42 V54" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-            <path d="M22 32 L32 22 L42 32" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" opacity=".7"/>
-            <path d="M12 54 V42 H22 M42 42 H52 V54" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".7"/>
-            <path d="M16 54 V48 M48 54 V48" stroke="currentColor" stroke-width="1.2" opacity=".6"/>
-            <path d="M4 54 H60" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-        `
-    };
-
-    const cityScene = scene || 'rostov';
-
-    return `
-        <svg class="hall-city-illustration" viewBox="0 0 64 70" fill="none" aria-hidden="true">
-            ${scenes[cityScene]}
-        </svg>
-    `;
-}
-
 function renderCityCard(city) {
     const selectedCount = city.halls.filter(hall => state.selectedHalls.includes(hall)).length;
     const isCitySelected = selectedCount === city.halls.length;
@@ -592,7 +581,6 @@ function renderCityCard(city) {
 
     return `
         <section class="hall-city-card hall-city-card-${city.scene}">
-            <div class="hall-city-art">${cityIllustration(city.scene)}</div>
             <div class="hall-city-content">
                 <div class="hall-city-header">
                     <div class="hall-city-title-group">
@@ -604,9 +592,7 @@ function renderCityCard(city) {
                                ${isCitySelected ? 'checked' : ''}
                                onchange="handleCityChange(this, '${city.id}')">
                         <span class="hall-city-select-check" aria-hidden="true">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
-                                 stroke="currentColor" stroke-width="3.2" stroke-linecap="round"
-                                 stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                         </span>
                     </label>
                 </div>
@@ -614,15 +600,14 @@ function renderCityCard(city) {
             <div class="hall-city-halls">
                 ${city.halls.map(hall => {
                     const checked = state.selectedHalls.includes(hall);
+
                     return `
                         <label class="hall-checkbox-card ${checked ? 'selected' : ''}">
                             <input type="checkbox" data-hall value="${hall}" ${checked ? 'checked' : ''}
                                    onchange="handleHallChange(this, '${city.id}')">
                             <span class="hall-checkbox-label">${hall}</span>
                             <span class="hall-checkbox-check" aria-hidden="true">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
-                                     stroke="currentColor" stroke-width="3" stroke-linecap="round"
-                                     stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                             </span>
                         </label>
                     `;
@@ -634,9 +619,11 @@ function renderCityCard(city) {
 
 export async function loadHallsContent() {
     const container = document.getElementById('actionContent');
+
     if (!container) return;
 
     container.innerHTML = '';
+
     await loadSelectedHalls();
 
     if (!state.hallsDate) {
@@ -644,6 +631,7 @@ export async function loadHallsContent() {
     }
 
     const allSelected = state.selectedHalls.length === ALL_HALLS.length;
+
     container.innerHTML = `
         <div class="halls-main-container">
             <div class="lineups-calendar ${calendarExpanded ? '' : 'collapsed'}" id="lineupsCalendar">
