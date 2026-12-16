@@ -137,13 +137,13 @@ async function showAction(action) {
 
     if (action === 'halls') {
         title.innerHTML = `
-            <h2 class="action-title-3d" data-text="Расписание турниров">Расписание турниров</h2>
+<!--            <h2 class="action-title-3d" data-text="Расписание турниров">Расписание турниров</h2>-->
         `;
         content.innerHTML = '';
         loadHallsContent();
     } else if (action === 'sum') {
         title.innerHTML = `
-            <h2 class="action-title-3d" data-text="Cash">Cash</h2>
+<!--            <h2 class="action-title-3d" data-text="Cash"></h2>-->
         `;
 
         const hasSub = await checkSubscription();
