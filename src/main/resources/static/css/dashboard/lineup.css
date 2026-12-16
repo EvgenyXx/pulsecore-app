@@ -1,134 +1,279 @@
-/* =========================================
-   ГЛАВНЫЙ КОНТЕЙНЕР (Фиксирован на экране)
-   ========================================= */
 .halls-main-container {
     display: flex;
     flex-direction: column;
     width: 100%;
-    height: calc(100dvh - 120px);
-    max-height: calc(100dvh - 120px);
+    height: calc(100dvh - 70px);
+    max-height: calc(100dvh - 70px);
+    min-height: 0;
     margin: 0;
     padding: 0;
     overflow: hidden;
     position: relative;
 }
 
-/* =========================================
-   ШАПКА (Даты + Иконка фильтра)
-   ========================================= */
-.halls-header {
+.lineups-calendar {
     flex-shrink: 0;
     z-index: 10;
-    background: transparent;
-    padding-bottom: 12px;
+    position: relative;
+    overflow: hidden;
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.025) 42%, rgba(255, 255, 255, 0.012) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 16px;
+    padding: 10px 10px 8px;
+    margin-bottom: 10px;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.025),
+        0 8px 26px rgba(0, 0, 0, 0.28),
+        0 2px 6px rgba(0, 0, 0, 0.18);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    transition: padding 0.25s ease, box-shadow 0.3s ease;
+}
+
+.lineups-calendar::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 10%;
+    right: 10%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+    pointer-events: none;
+    z-index: 2;
+}
+
+.lineups-calendar::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 45%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, transparent 100%);
+    pointer-events: none;
+    border-radius: 16px 16px 0 0;
+    z-index: 1;
+}
+
+.lineups-calendar.collapsed {
+    padding-bottom: 6px;
+}
+
+.cal-top {
+    position: relative;
+    z-index: 2;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
+    margin-bottom: 8px;
 }
 
-.date-switcher-container {
+.cal-month-btn {
     flex: 1;
-    position: relative;
-}
-
-.date-switcher {
-    position: relative;
-    display: flex;
-    background: linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%);
-    border: 1px solid rgba(255,255,255,0.08);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
-    border-radius: 12px;
-    padding: 2px;
-    gap: 0;
-    overflow: hidden;
-}
-
-.date-slider {
-    position: absolute;
-    top: 2px;
-    left: 2px;
-    width: calc(33.333% - 2px);
-    height: calc(100% - 4px);
-    background: linear-gradient(180deg, color-mix(in srgb, var(--accent, #6366f1) 24%, transparent) 0%, color-mix(in srgb, var(--accent, #6366f1) 14%, transparent) 100%);
-    border: 1px solid color-mix(in srgb, var(--accent, #6366f1) 42%, transparent);
-    border-radius: 10px;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), inset 0 -1px 0 rgba(0,0,0,0.15), 0 2px 8px color-mix(in srgb, var(--accent, #6366f1) 25%, transparent), 0 4px 16px color-mix(in srgb, var(--accent, #6366f1) 15%, transparent);
-    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-    z-index: 0;
-    will-change: transform;
-}
-
-.date-slider.pos-0 { transform: translateX(0); }
-.date-slider.pos-1 { transform: translateX(100%); }
-.date-slider.pos-2 { transform: translateX(200%); }
-
-.date-tab {
-    position: relative;
-    z-index: 1;
-    flex: 1;
-    padding: 8px 4px;
-    border-radius: 10px;
-    text-align: center;
-    cursor: pointer;
-    transition: color 0.4s cubic-bezier(0.4, 0, 0.2, 1), text-shadow 0.4s ease;
-    user-select: none;
-    -webkit-tap-highlight-color: transparent;
-    border: 1px solid transparent;
-    box-sizing: border-box;
-    background: transparent;
-}
-
-.date-tab-label {
-    display: block;
-    font-size: 12px;
-    font-weight: 600;
-    color: #a1a1aa;
-    transition: color 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.date-tab.active .date-tab-label {
-    color: #ffffff;
-    text-shadow: 0 0 8px color-mix(in srgb, var(--accent, #6366f1) 60%, transparent);
-}
-
-.date-tab-date {
-    display: block;
-    font-size: 10px;
-    color: #71717a;
-    margin-top: 2px;
-    transition: color 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.date-tab.active .date-tab-date {
-    color: var(--accent-light, #a5b4fc);
-}
-
-/* Кнопка-фильтр */
-.halls-filter-btn {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 48px;
-    height: 48px;
-    flex-shrink: 0;
-    border-radius: 12px;
-    background: linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%);
-    border: 1px solid rgba(255,255,255,0.08);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
-    color: var(--accent-light, #a5b4fc);
+    gap: 6px;
+    background: transparent;
+    border: none;
     cursor: pointer;
-    transition: all 0.2s ease;
-}
-.halls-filter-btn:active {
-    transform: scale(0.92);
-    background: rgba(255,255,255,0.08);
+    padding: 4px 0;
+    -webkit-tap-highlight-color: transparent;
 }
 
-/* =========================================
-   ВНУТРЕННИЙ СКРОЛЛ СПИСКА
-   ========================================= */
+.cal-month {
+    font-size: 14px;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 0.2px;
+    text-shadow:
+        0 0 10px color-mix(in srgb, var(--accent, #6366f1) 40%, transparent),
+        0 1px 0 rgba(0, 0, 0, 0.3);
+}
+
+.cal-chevron {
+    color: #a1a1aa;
+    transition: transform 0.25s ease;
+    flex-shrink: 0;
+}
+
+.cal-chevron.expanded {
+    transform: rotate(180deg);
+}
+
+.cal-nav {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.2),
+        0 1px 3px rgba(0, 0, 0, 0.15);
+    color: #a1a1aa;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+    flex-shrink: 0;
+}
+
+.cal-nav:active {
+    transform: scale(0.9);
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+}
+
+.halls-filter-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    border: 1px solid color-mix(in srgb, var(--accent, #6366f1) 40%, transparent);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--accent, #6366f1) 26%, transparent) 0%, color-mix(in srgb, var(--accent, #6366f1) 12%, transparent) 100%);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.18),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.2),
+        0 0 14px color-mix(in srgb, var(--accent, #6366f1) 35%, transparent);
+    color: var(--accent-light, #a5b4fc);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+    flex-shrink: 0;
+}
+
+.halls-filter-btn:active {
+    transform: scale(0.9);
+    filter: brightness(1.2);
+}
+
+.cal-week-row {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 3px;
+}
+
+.cal-week-row .cal-day {
+    height: 42px;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 11px;
+}
+
+.cal-week-row .cal-wd {
+    font-size: 9px;
+    font-weight: 700;
+    color: #71717a;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.cal-week-row .cal-day.weekend .cal-wd {
+    color: color-mix(in srgb, var(--accent-light, #a5b4fc) 75%, #71717a);
+}
+
+.cal-week-row .cal-num {
+    font-size: 13px;
+    font-weight: 700;
+    color: #d4d4d8;
+}
+
+.cal-week-row .cal-day.active .cal-num {
+    color: #ffffff;
+}
+
+.cal-week-row .cal-day.active .cal-wd {
+    color: #e0e7ff;
+}
+
+.cal-weekdays {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+    margin-bottom: 4px;
+}
+
+.cal-weekday {
+    text-align: center;
+    font-size: 10px;
+    font-weight: 700;
+    color: #71717a;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    padding: 2px 0;
+}
+
+.cal-weekday.weekend {
+    color: color-mix(in srgb, var(--accent-light, #a5b4fc) 75%, #71717a);
+}
+
+.cal-grid {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 3px;
+}
+
+.cal-day {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 30px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: #d4d4d8;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+}
+
+.cal-day:active {
+    transform: scale(0.94);
+}
+
+.cal-day.other {
+    color: #3f3f46;
+    font-weight: 500;
+}
+
+.cal-day.today:not(.active) {
+    border-color: rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.04);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.cal-day.active {
+    color: #ffffff;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--accent, #6366f1) 38%, transparent) 0%, color-mix(in srgb, var(--accent, #6366f1) 18%, transparent) 100%);
+    border: 1px solid color-mix(in srgb, var(--accent, #6366f1) 60%, transparent);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.25),
+        0 0 16px color-mix(in srgb, var(--accent, #6366f1) 45%, transparent);
+    text-shadow: 0 0 8px color-mix(in srgb, var(--accent, #6366f1) 80%, transparent);
+}
+
 .halls-scroll-area {
-    flex: 1;
+    flex: 1 1 0;
+    min-height: 0;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     padding-bottom: 120px;
@@ -136,14 +281,14 @@
     flex-direction: column;
     gap: 10px;
     margin-top: 0;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
 }
 
-.halls-scroll-area::-webkit-scrollbar { width: 0; }
-.halls-scroll-area { -ms-overflow-style: none; scrollbar-width: none; }
+.halls-scroll-area::-webkit-scrollbar {
+    width: 0;
+}
 
-/* =========================================
-   ШТОРКА ЗАЛОВ (Поверх всего)
-   ========================================= */
 .halls-sheet-overlay {
     position: fixed;
     top: 0;
@@ -151,8 +296,8 @@
     width: 100vw;
     height: 100vh;
     height: 100dvh;
-    z-index: 99999; /* Максимальный приоритет */
-    background: rgba(0,0,0,0.6);
+    z-index: 99999;
+    background: rgba(0, 0, 0, 0.6);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
     display: flex;
@@ -163,82 +308,323 @@
     transition: opacity 0.3s ease;
     isolation: isolate;
 }
+
 .halls-sheet-overlay.open {
     opacity: 1;
     pointer-events: auto;
 }
 
 .halls-sheet {
-    background: #12121f;
-    border-radius: 20px 20px 0 0;
+    position: relative;
+    display: flex;
+    flex-direction: column;
     width: 100%;
     max-width: 500px;
-    padding: 20px 16px 32px;
+    max-height: 85dvh;
+    padding: 18px 16px 28px;
+    overflow: hidden;
+    background: #10101c;
+    border-radius: 20px 20px 0 0;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: none;
+    box-shadow: 0 -8px 40px rgba(0, 0, 0, 0.5);
     transform: translateY(100%);
     transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1);
-    border: 1px solid rgba(255,255,255,0.08);
-    border-bottom: none;
-    box-shadow: 0 -8px 40px rgba(0,0,0,0.5);
-    max-height: 80vh;
-    overflow-y: auto;
 }
+
 .halls-sheet-overlay.open .halls-sheet {
     transform: translateY(0);
 }
 
 .halls-sheet-handle {
-    width: 36px; height: 4px; background: rgba(255,255,255,0.2);
-    border-radius: 2px; margin: 0 auto 18px;
+    width: 36px;
+    height: 4px;
+    flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 2px;
+    margin: 0 auto 18px;
 }
 
-.halls-sheet-title {
-    color: #fff; font-size: 1rem; font-weight: 700; margin-bottom: 16px; text-align: center;
-}
-
-/* ===== Карточки залов ===== */
-.hall-select-all {
+.hall-sheet-toolbar {
     display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 10px;
-    border-radius: 8px;
-    background: linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%);
-    border: 1px solid rgba(255,255,255,0.08);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
-    cursor: pointer;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-shrink: 0;
+    margin-bottom: 16px;
 }
 
-.hall-checkbox-card {
+.hall-sheet-description {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.hall-sheet-description-title {
+    color: #fafafa;
+    font-size: 20px;
+    font-weight: 850;
+    letter-spacing: -0.4px;
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 10px 14px;
-    border-radius: 10px;
-    background: rgba(255,255,255,0.03);
-    border: 1px solid rgba(255,255,255,0.06);
-    cursor: pointer;
-}
-.hall-checkbox-card.selected {
-    background: color-mix(in srgb, var(--accent, #6366f1) 15%, transparent);
-    border-color: color-mix(in srgb, var(--accent, #6366f1) 40%, transparent);
-}
-.hall-checkbox-card input[type="checkbox"] {
-    accent-color: var(--accent, #6366f1);
-    width: 16px;
-    height: 16px;
-    margin: 0;
 }
 
-/* ===== Твои родные карточки составов ===== */
+.hall-sheet-description-title::before {
+    content: '';
+    width: 18px;
+    height: 18px;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z'/%3E%3Ccircle cx='12' cy='10' r='3'/%3E%3C/svg%3E") center/contain no-repeat;
+    flex-shrink: 0;
+}
+
+.hall-sheet-description-subtitle {
+    color: #858594;
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.hall-select-all {
+    display: none;
+}
+
+.hall-city-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 2px 2px 12px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+
+.hall-city-groups::-webkit-scrollbar {
+    display: none;
+}
+
+.hall-city-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: #151522;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.hall-city-card:active {
+    transform: scale(0.995);
+}
+
+.hall-city-card:has(.hall-city-select input:checked) {
+    border-color: color-mix(in srgb, var(--accent, #6366f1) 60%, transparent);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--accent, #6366f1) 10%, #151522), #151522);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 20px color-mix(in srgb, var(--accent, #6366f1) 14%, transparent);
+}
+
+.hall-city-card-rostov {
+    --city-color: #f0a66d;
+}
+
+.hall-city-card-orenburg {
+    --city-color: #62c5e8;
+}
+
+.hall-city-card-piter {
+    --city-color: #9c9bff;
+}
+
+.hall-city-card-ussuriysk {
+    --city-color: #61d6ad;
+}
+
+.hall-city-card-saransk {
+    --city-color: #c18cff;
+}
+
+.hall-city-content {
+    position: relative;
+    z-index: 2;
+}
+
+.hall-city-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.hall-city-title-group {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    min-width: 0;
+    text-align: left;
+}
+
+.hall-city-name {
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: 750;
+    line-height: 1.15;
+    letter-spacing: -0.3px;
+}
+
+.hall-city-halls-label {
+    color: #858594;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.hall-city-select {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.hall-city-select input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.hall-city-select-check {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    border: 1.5px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.03);
+    color: transparent;
+    transition: all 0.2s ease;
+}
+
+.hall-city-select input:checked + .hall-city-select-check {
+    background: var(--accent, #7c6cff);
+    border-color: var(--accent, #7c6cff);
+    color: #fff;
+    box-shadow: 0 0 12px color-mix(in srgb, var(--accent, #6366f1) 50%, transparent);
+}
+
+.hall-city-select input:indeterminate + .hall-city-select-check {
+    background: color-mix(in srgb, var(--accent, #6366f1) 35%, transparent);
+    border-color: var(--accent, #7c6cff);
+}
+
+.hall-city-halls {
+    display: none;
+}
+
+.hall-city-card.expanded .hall-city-halls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+    padding-left: 0;
+}
+
+.hall-checkbox-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    min-height: 38px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.hall-checkbox-card input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.hall-checkbox-label {
+    flex: 1;
+    color: #c4c4d0;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.hall-checkbox-check {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    border: 1.5px solid rgba(255, 255, 255, 0.2);
+    color: transparent;
+    transition: all 0.2s ease;
+}
+
+.hall-checkbox-card.selected {
+    background: color-mix(in srgb, var(--accent, #6366f1) 14%, rgba(255, 255, 255, 0.03));
+    border-color: color-mix(in srgb, var(--accent, #6366f1) 45%, transparent);
+}
+
+.hall-checkbox-card.selected .hall-checkbox-check {
+    background: var(--accent, #7c6cff);
+    border-color: var(--accent, #7c6cff);
+    color: #fff;
+}
+
+.hall-checkbox-card.selected .hall-checkbox-label {
+    color: #fff;
+}
+
+.apple-save-btn {
+    flex-shrink: 0;
+    width: 100%;
+    margin-top: 14px;
+    padding: 14px 0;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 750;
+    color: #fff;
+    background: linear-gradient(180deg, #8b7bff 0%, #6c5ce7 100%);
+    border: none;
+    box-shadow: 0 6px 20px rgba(108, 92, 231, 0.35);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.apple-save-btn:active {
+    transform: scale(0.98);
+    filter: brightness(1.08);
+}
+
 .lineup-card {
     position: relative;
     display: flex;
     flex-direction: column;
     padding: 14px 14px 12px;
     border-radius: 14px;
-    background: linear-gradient(180deg, color-mix(in srgb, var(--accent, #6366f1) 8%, rgba(255,255,255,0.10)) 0%, color-mix(in srgb, var(--accent, #6366f1) 3%, rgba(255,255,255,0.03)) 55%, color-mix(in srgb, var(--accent, #6366f1) 5%, rgba(255,255,255,0.04)) 100%);
-    border: 1px solid color-mix(in srgb, var(--accent, #6366f1) 20%, rgba(255,255,255,0.12));
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), inset 0 -1px 0 rgba(0,0,0,0.22), inset 0 0 0 1px rgba(255,255,255,0.03), 0 2px 6px rgba(0,0,0,0.18), 0 8px 24px rgba(0,0,0,0.12);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--accent, #6366f1) 8%, rgba(255, 255, 255, 0.10)) 0%, color-mix(in srgb, var(--accent, #6366f1) 3%, rgba(255, 255, 255, 0.03)) 55%, color-mix(in srgb, var(--accent, #6366f1) 5%, rgba(255, 255, 255, 0.04)) 100%);
+    border: 1px solid color-mix(in srgb, var(--accent, #6366f1) 20%, rgba(255, 255, 255, 0.12));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.03), 0 2px 6px rgba(0, 0, 0, 0.18), 0 8px 24px rgba(0, 0, 0, 0.12);
     animation: lineupSlideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
     opacity: 0;
     transition: border-color 0.3s ease, box-shadow 0.3s ease, background 0.3s ease, transform 0.3s ease;
@@ -255,9 +641,9 @@
     justify-content: center;
     border-radius: 8px;
     color: var(--accent-light, #a5b4fc);
-    background: linear-gradient(180deg, color-mix(in srgb, var(--accent, #6366f1) 16%, rgba(255,255,255,0.06)) 0%, color-mix(in srgb, var(--accent, #6366f1) 8%, rgba(255,255,255,0.02)) 100%);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--accent, #6366f1) 16%, rgba(255, 255, 255, 0.06)) 0%, color-mix(in srgb, var(--accent, #6366f1) 8%, rgba(255, 255, 255, 0.02)) 100%);
     border: 1px solid color-mix(in srgb, var(--accent, #6366f1) 32%, transparent);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 2px 6px rgba(0,0,0,0.15);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 6px rgba(0, 0, 0, 0.15);
     text-decoration: none;
     transition: background 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.15s ease, box-shadow 0.22s ease;
     z-index: 3;
@@ -265,18 +651,20 @@
 
 .lineup-ml-icon:hover {
     color: #e0e7ff;
-    background: linear-gradient(180deg, color-mix(in srgb, var(--accent, #6366f1) 26%, rgba(255,255,255,0.08)) 0%, color-mix(in srgb, var(--accent, #6366f1) 14%, rgba(255,255,255,0.03)) 100%);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--accent, #6366f1) 26%, rgba(255, 255, 255, 0.08)) 0%, color-mix(in srgb, var(--accent, #6366f1) 14%, rgba(255, 255, 255, 0.03)) 100%);
     border-color: color-mix(in srgb, var(--accent, #6366f1) 55%, transparent);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 0 14px color-mix(in srgb, var(--accent, #6366f1) 40%, transparent);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 0 14px color-mix(in srgb, var(--accent, #6366f1) 40%, transparent);
     transform: translateY(-1px);
 }
 
 .lineup-card::before {
     content: '';
     position: absolute;
-    top: 0; left: 8%; right: 8%;
+    top: 0;
+    left: 8%;
+    right: 8%;
     height: 1px;
-    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent, #6366f1) 55%, rgba(255,255,255,0.45)), transparent);
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent, #6366f1) 55%, rgba(255, 255, 255, 0.45)), transparent);
     pointer-events: none;
     border-radius: 14px 14px 0 0;
     z-index: 2;
@@ -285,72 +673,185 @@
 .lineup-card::after {
     content: '';
     position: absolute;
-    top: 0; left: 0; right: 0;
+    top: 0;
+    left: 0;
+    right: 0;
     height: 40%;
-    background: linear-gradient(180deg, rgba(255,255,255,0.05) 0%, transparent 100%);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, transparent 100%);
     border-radius: 14px 14px 0 0;
     pointer-events: none;
     z-index: 1;
 }
 
 .lineup-card.is-player {
-    background: linear-gradient(180deg, color-mix(in srgb, var(--accent, #6366f1) 22%, rgba(255,255,255,0.10)) 0%, color-mix(in srgb, var(--accent, #6366f1) 10%, rgba(255,255,255,0.03)) 55%, color-mix(in srgb, var(--accent, #6366f1) 14%, rgba(255,255,255,0.04)) 100%);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--accent, #6366f1) 22%, rgba(255, 255, 255, 0.10)) 0%, color-mix(in srgb, var(--accent, #6366f1) 10%, rgba(255, 255, 255, 0.03)) 55%, color-mix(in srgb, var(--accent, #6366f1) 14%, rgba(255, 255, 255, 0.04)) 100%);
     border: 1px solid color-mix(in srgb, var(--accent, #6366f1) 60%, transparent);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.20), inset 0 -1px 0 rgba(0,0,0,0.22), inset 0 0 0 1px color-mix(in srgb, var(--accent, #6366f1) 20%, transparent), 0 0 0 1px color-mix(in srgb, var(--accent, #6366f1) 25%, transparent), 0 0 32px color-mix(in srgb, var(--accent, #6366f1) 40%, transparent), 0 4px 12px rgba(0,0,0,0.22);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20), inset 0 -1px 0 rgba(0, 0, 0, 0.22), inset 0 0 0 1px color-mix(in srgb, var(--accent, #6366f1) 20%, transparent), 0 0 0 1px color-mix(in srgb, var(--accent, #6366f1) 25%, transparent), 0 0 32px color-mix(in srgb, var(--accent, #6366f1) 40%, transparent), 0 4px 12px rgba(0, 0, 0, 0.22);
 }
 
 .lineup-card.is-player::before {
-    left: 0; right: 0;
+    left: 0;
+    right: 0;
     background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent, #6366f1) 90%, transparent), transparent);
     height: 1.5px;
 }
 
 .lineup-date-row {
-    display: flex; align-items: baseline; gap: 8px; padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.05); position: relative; z-index: 2; padding-right: 40px;
-}
-.lineup-date-row .lineup-meta-label { font-size: 10px; font-weight: 600; color: #71717a; text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; }
-.lineup-date-row .lineup-meta-value { font-size: 13px; font-weight: 600; color: #e5e5e5; white-space: nowrap; }
-
-.lineup-body { display: flex; align-items: flex-start; gap: 12px; position: relative; z-index: 2; min-width: 0; }
-.lineup-meta { display: grid; grid-template-columns: 52px max-content; column-gap: 8px; row-gap: 6px; flex-shrink: 0; }
-.lineup-meta-row { display: contents; }
-.lineup-meta .lineup-meta-label { font-size: 10px; font-weight: 600; color: #71717a; text-transform: uppercase; letter-spacing: 0.5px; line-height: 1.2; white-space: nowrap; align-self: center; }
-.lineup-meta .lineup-meta-value { font-size: 13px; font-weight: 600; color: #e5e5e5; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; align-self: center; min-width: 0; }
-.lineup-meta .lineup-time-value { font-size: 15px; font-weight: 700; color: #ffffff; }
-.lineup-meta .lineup-league-value { color: var(--accent-light, #a5b4fc); }
-
-.lineup-players-wrapper { flex: 1; min-width: 0; display: flex; flex-direction: column; padding-right: 8px; align-self: flex-start; margin-left: 6%; }
-.lineup-players-column { display: flex; flex-direction: column; gap: 6px; }
-.lineup-player-name { font-size: 15px; font-weight: 700; color: #f5f5f7; letter-spacing: -0.2px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 0.3s ease, text-shadow 0.3s ease; }
-.lineup-card.is-player .lineup-player-name { color: #ffffff; font-weight: 800; text-shadow: 0 0 12px color-mix(in srgb, var(--accent, #6366f1) 70%, transparent); }
-
-.lineup-type-badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 6px; letter-spacing: 0.2px; white-space: nowrap; width: fit-content; color: var(--accent-light, #a5b4fc); background: linear-gradient(180deg, color-mix(in srgb, var(--accent, #6366f1) 22%, transparent) 0%, color-mix(in srgb, var(--accent, #6366f1) 10%, transparent) 100%); border: 1px solid color-mix(in srgb, var(--accent, #6366f1) 40%, transparent); box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 0 10px color-mix(in srgb, var(--accent, #6366f1) 20%, transparent); text-shadow: 0 0 8px color-mix(in srgb, var(--accent, #6366f1) 60%, transparent); }
-.lineup-type-new { color: #ffffff; background: linear-gradient(180deg, color-mix(in srgb, var(--accent, #6366f1) 40%, transparent) 0%, color-mix(in srgb, var(--accent, #6366f1) 20%, transparent) 100%); border: 1px solid color-mix(in srgb, var(--accent, #6366f1) 65%, transparent); box-shadow: inset 0 1px 0 rgba(255,255,255,0.20), 0 0 12px color-mix(in srgb, var(--accent, #6366f1) 40%, transparent); text-shadow: 0 0 10px color-mix(in srgb, var(--accent, #6366f1) 80%, transparent); }
-
-@keyframes lineupSlideIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
-
-.apple-save-btn { width: 100%; margin-top: 12px; padding: 12px 0; border-radius: 12px; font-size: 15px; font-weight: 600; color: #ffffff; background: linear-gradient(180deg, color-mix(in srgb, var(--accent, #6366f1) 22%, transparent) 0%, color-mix(in srgb, var(--accent, #6366f1) 12%, transparent) 100%); border: 1px solid color-mix(in srgb, var(--accent, #6366f1) 38%, transparent); box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), inset 0 -1px 0 rgba(0,0,0,0.18), 0 2px 8px color-mix(in srgb, var(--accent, #6366f1) 20%, transparent); cursor: pointer; transition: all 0.3s cubic-bezier(0.25, 0.1, 0.25, 1); text-shadow: 0 0 8px color-mix(in srgb, var(--accent, #6366f1) 50%, transparent); }
-.apple-save-btn:hover { background: linear-gradient(180deg, color-mix(in srgb, var(--accent, #6366f1) 30%, transparent) 0%, color-mix(in srgb, var(--accent, #6366f1) 18%, transparent) 100%); border-color: color-mix(in srgb, var(--accent, #6366f1) 55%, transparent); box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), inset 0 -1px 0 rgba(0,0,0,0.18), 0 0 18px color-mix(in srgb, var(--accent, #6366f1) 35%, transparent); }
-.apple-save-btn:active { transform: scale(0.98); }
-
-@media (max-width: 400px) {
-    .lineup-card { padding: 12px; }
-    .lineup-body { gap: 10px; }
-    .lineup-meta { grid-template-columns: 46px max-content; column-gap: 6px; row-gap: 5px; }
-    .lineup-meta .lineup-meta-label { font-size: 9px; }
-    .lineup-meta .lineup-meta-value { font-size: 12px; }
-    .lineup-meta .lineup-time-value { font-size: 14px; }
-    .lineup-player-name { font-size: 13.5px; }
-    .lineup-ml-icon { width: 26px; height: 26px; top: 8px; right: 8px; }
-    .lineup-players-wrapper { padding-right: 8px; margin-left: 4%; }
-    .lineup-date-row { padding-right: 36px; }
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    position: relative;
+    z-index: 2;
+    padding-right: 40px;
 }
 
-/* ===================================================== */
-/* ★ БЕГУЩАЯ ПОЛОСА ПО КРАЮ ★          */
-/* ===================================================== */
+.lineup-date-row .lineup-meta-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: #71717a;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
 
-@property --lineup-angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+.lineup-date-row .lineup-meta-value {
+    font-size: 13px;
+    font-weight: 600;
+    color: #e5e5e5;
+    white-space: nowrap;
+}
+
+.lineup-body {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    position: relative;
+    z-index: 2;
+    min-width: 0;
+}
+
+.lineup-meta {
+    display: grid;
+    grid-template-columns: 52px max-content;
+    column-gap: 8px;
+    row-gap: 6px;
+    flex-shrink: 0;
+}
+
+.lineup-meta-row {
+    display: contents;
+}
+
+.lineup-meta .lineup-meta-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: #71717a;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    line-height: 1.2;
+    white-space: nowrap;
+    align-self: center;
+}
+
+.lineup-meta .lineup-meta-value {
+    font-size: 13px;
+    font-weight: 600;
+    color: #e5e5e5;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    align-self: center;
+    min-width: 0;
+}
+
+.lineup-meta .lineup-time-value {
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+}
+
+.lineup-meta .lineup-league-value {
+    color: var(--accent-light, #a5b4fc);
+}
+
+.lineup-players-wrapper {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    padding-right: 8px;
+    align-self: flex-start;
+    margin-left: 6%;
+}
+
+.lineup-players-column {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.lineup-player-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: #f5f5f7;
+    letter-spacing: -0.2px;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: color 0.3s ease, text-shadow 0.3s ease;
+}
+
+.lineup-card.is-player .lineup-player-name {
+    color: #fff;
+    font-weight: 800;
+    text-shadow: 0 0 12px color-mix(in srgb, var(--accent, #6366f1) 70%, transparent);
+}
+
+.lineup-type-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 6px;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+    width: fit-content;
+    color: var(--accent-light, #a5b4fc);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--accent, #6366f1) 22%, transparent) 0%, color-mix(in srgb, var(--accent, #6366f1) 10%, transparent) 100%);
+    border: 1px solid color-mix(in srgb, var(--accent, #6366f1) 40%, transparent);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 10px color-mix(in srgb, var(--accent, #6366f1) 20%, transparent);
+    text-shadow: 0 0 8px color-mix(in srgb, var(--accent, #6366f1) 60%, transparent);
+}
+
+.lineup-type-new {
+    color: #fff;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--accent, #6366f1) 40%, transparent) 0%, color-mix(in srgb, var(--accent, #6366f1) 20%, transparent) 100%);
+    border: 1px solid color-mix(in srgb, var(--accent, #6366f1) 65%, transparent);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20), 0 0 12px color-mix(in srgb, var(--accent, #6366f1) 40%, transparent);
+    text-shadow: 0 0 10px color-mix(in srgb, var(--accent, #6366f1) 80%, transparent);
+}
+
+@keyframes lineupSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@property --lineup-angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+}
 
 .lineup-card.is-player .lineup-beam {
     position: absolute;
@@ -359,18 +860,115 @@
     padding: 4px;
     pointer-events: none;
     z-index: 1;
-    background: conic-gradient(from var(--lineup-angle), transparent 0deg, transparent 270deg, color-mix(in srgb, var(--accent, #8B5CF6) 20%, transparent) 290deg, color-mix(in srgb, var(--accent, #8B5CF6) 70%, transparent) 310deg, color-mix(in srgb, var(--accent-light, #A78BFA) 95%, transparent) 325deg, #ffffff 335deg, #ffffff 340deg, color-mix(in srgb, var(--accent-light, #A78BFA) 95%, transparent) 348deg, color-mix(in srgb, var(--accent, #8B5CF6) 60%, transparent) 354deg, color-mix(in srgb, var(--accent, #8B5CF6) 20%, transparent) 358deg, transparent 360deg);
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude;
-    filter: drop-shadow(0 0 4px #ffffff) drop-shadow(0 0 10px color-mix(in srgb, var(--accent-light, #A78BFA) 100%, transparent)) drop-shadow(0 0 20px color-mix(in srgb, var(--accent, #8B5CF6) 90%, transparent)) drop-shadow(0 0 32px color-mix(in srgb, var(--accent, #8B5CF6) 60%, transparent));
+    background: conic-gradient(from var(--lineup-angle), transparent 0deg, transparent 270deg, color-mix(in srgb, var(--accent, #8B5CF6) 20%, transparent) 290deg, color-mix(in srgb, var(--accent, #8B5CF6) 70%, transparent) 310deg, color-mix(in srgb, var(--accent-light, #A78BFA) 95%, transparent) 325deg, #fff 335deg, #fff 340deg, color-mix(in srgb, var(--accent-light, #A78BFA) 95%, transparent) 348deg, color-mix(in srgb, var(--accent, #8B5CF6) 60%, transparent) 354deg, color-mix(in srgb, var(--accent, #8B5CF6) 20%, transparent) 358deg, transparent 360deg);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 10px color-mix(in srgb, var(--accent-light, #A78BFA) 100%, transparent)) drop-shadow(0 0 20px color-mix(in srgb, var(--accent, #8B5CF6) 90%, transparent)) drop-shadow(0 0 32px color-mix(in srgb, var(--accent, #8B5CF6) 60%, transparent));
     animation: lineupOrbit 4s linear infinite;
 }
 
-@keyframes lineupOrbit { from { --lineup-angle: 0deg; } to { --lineup-angle: 360deg; } }
+@keyframes lineupOrbit {
+    from {
+        --lineup-angle: 0deg;
+    }
+    to {
+        --lineup-angle: 360deg;
+    }
+}
+
+@media (max-width: 400px) {
+    .lineup-card {
+        padding: 12px;
+    }
+
+    .lineup-body {
+        gap: 10px;
+    }
+
+    .lineup-meta {
+        grid-template-columns: 46px max-content;
+        column-gap: 6px;
+        row-gap: 5px;
+    }
+
+    .lineup-meta .lineup-meta-label {
+        font-size: 9px;
+    }
+
+    .lineup-meta .lineup-meta-value {
+        font-size: 12px;
+    }
+
+    .lineup-meta .lineup-time-value {
+        font-size: 14px;
+    }
+
+    .lineup-player-name {
+        font-size: 13.5px;
+    }
+
+    .lineup-ml-icon {
+        width: 26px;
+        height: 26px;
+        top: 8px;
+        right: 8px;
+    }
+
+    .lineup-players-wrapper {
+        padding-right: 8px;
+        margin-left: 4%;
+    }
+
+    .lineup-date-row {
+        padding-right: 36px;
+    }
+
+    .cal-day {
+        height: 28px;
+        font-size: 11px;
+    }
+
+    .cal-month {
+        font-size: 12px;
+    }
+
+    .lineups-calendar {
+        padding: 8px 6px;
+    }
+}
+
+@media (max-width: 360px) {
+    .halls-sheet {
+        padding: 16px 12px 24px;
+    }
+
+    .hall-city-card {
+        padding: 12px;
+    }
+
+    .hall-city-name {
+        font-size: 16px;
+    }
+
+    .hall-checkbox-card {
+        padding: 7px 8px;
+        gap: 7px;
+    }
+
+    .hall-checkbox-label {
+        font-size: 11px;
+    }
+}
 
 @media (prefers-reduced-motion: reduce) {
     .lineup-card.is-player .lineup-beam {
         animation: none;
-        background: conic-gradient(from 0deg, transparent 0deg, transparent 270deg, color-mix(in srgb, var(--accent, #8B5CF6) 70%, transparent) 300deg, color-mix(in srgb, var(--accent-light, #A78BFA) 95%, transparent) 325deg, #ffffff 338deg, color-mix(in srgb, var(--accent-light, #A78BFA) 95%, transparent) 348deg, color-mix(in srgb, var(--accent, #8B5CF6) 60%, transparent) 356deg, transparent 360deg);
+        background: conic-gradient(from 0deg, transparent 0deg, transparent 270deg, color-mix(in srgb, var(--accent, #8B5CF6) 70%, transparent) 300deg, color-mix(in srgb, var(--accent-light, #A78BFA) 95%, transparent) 325deg, #fff 338deg, color-mix(in srgb, var(--accent-light, #A78BFA) 95%, transparent) 348deg, color-mix(in srgb, var(--accent, #8B5CF6) 60%, transparent) 356deg, transparent 360deg);
+    }
+
+    .hall-city-card, .hall-checkbox-card, .hall-checkbox-check, .apple-save-btn {
+        transition: none;
     }
 }
-/*v2*/
