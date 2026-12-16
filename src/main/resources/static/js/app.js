@@ -143,7 +143,7 @@ async function showAction(action) {
         loadHallsContent();
     } else if (action === 'sum') {
         title.innerHTML = `
-            <h2 class="action-title-3d" data-text="Cash">Cash</h2>
+<!--            <h2 class="action-title-3d" data-text="Cash"></h2>-->
         `;
 
         const hasSub = await checkSubscription();

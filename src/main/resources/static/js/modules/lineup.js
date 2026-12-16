@@ -647,7 +647,7 @@ export async function loadHallsContent() {
                 <div class="halls-sheet-handle"></div>
                 <div class="hall-sheet-toolbar">
                     <div class="hall-sheet-description">
-                        <span class="hall-sheet-description-title">Выберите города</span>
+                        <span class="hall-sheet-description-title">Выберите город</span>
                         <span class="hall-sheet-description-subtitle">Будут показаны турниры из выбранных городов</span>
                     </div>
                     <label class="hall-select-all" onclick="event.stopPropagation()">

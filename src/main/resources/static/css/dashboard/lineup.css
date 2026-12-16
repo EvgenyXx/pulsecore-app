@@ -14,15 +14,48 @@
 .lineups-calendar {
     flex-shrink: 0;
     z-index: 10;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.02) 100%);
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 6px 20px rgba(0, 0, 0, 0.18);
+    position: relative;
+    overflow: hidden;
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.025) 42%, rgba(255, 255, 255, 0.012) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.11);
     border-radius: 16px;
     padding: 10px 10px 8px;
     margin-bottom: 10px;
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    transition: padding 0.25s ease;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.025),
+        0 8px 26px rgba(0, 0, 0, 0.28),
+        0 2px 6px rgba(0, 0, 0, 0.18);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    transition: padding 0.25s ease, box-shadow 0.3s ease;
+}
+
+.lineups-calendar::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 10%;
+    right: 10%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+    pointer-events: none;
+    z-index: 2;
+}
+
+.lineups-calendar::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 45%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, transparent 100%);
+    pointer-events: none;
+    border-radius: 16px 16px 0 0;
+    z-index: 1;
 }
 
 .lineups-calendar.collapsed {
@@ -30,6 +63,8 @@
 }
 
 .cal-top {
+    position: relative;
+    z-index: 2;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -54,7 +89,9 @@
     font-weight: 700;
     color: #ffffff;
     letter-spacing: 0.2px;
-    text-shadow: 0 0 10px color-mix(in srgb, var(--accent, #6366f1) 40%, transparent);
+    text-shadow:
+        0 0 10px color-mix(in srgb, var(--accent, #6366f1) 40%, transparent),
+        0 1px 0 rgba(0, 0, 0, 0.3);
 }
 
 .cal-chevron {
@@ -71,9 +108,12 @@
     width: 30px;
     height: 30px;
     border-radius: 9px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 100%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.2),
+        0 1px 3px rgba(0, 0, 0, 0.15);
     color: #a1a1aa;
     display: flex;
     align-items: center;
@@ -86,7 +126,7 @@
 
 .cal-nav:active {
     transform: scale(0.9);
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.12);
     color: #fff;
 }
 
@@ -94,9 +134,12 @@
     width: 30px;
     height: 30px;
     border-radius: 9px;
-    border: 1px solid color-mix(in srgb, var(--accent, #6366f1) 35%, transparent);
-    background: linear-gradient(180deg, color-mix(in srgb, var(--accent, #6366f1) 20%, transparent) 0%, color-mix(in srgb, var(--accent, #6366f1) 10%, transparent) 100%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 12px color-mix(in srgb, var(--accent, #6366f1) 30%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent, #6366f1) 40%, transparent);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--accent, #6366f1) 26%, transparent) 0%, color-mix(in srgb, var(--accent, #6366f1) 12%, transparent) 100%);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.18),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.2),
+        0 0 14px color-mix(in srgb, var(--accent, #6366f1) 35%, transparent);
     color: var(--accent-light, #a5b4fc);
     display: flex;
     align-items: center;
@@ -113,6 +156,8 @@
 }
 
 .cal-week-row {
+    position: relative;
+    z-index: 2;
     display: grid;
     grid-template-columns: repeat(7, 1fr);
     gap: 3px;
@@ -152,6 +197,8 @@
 }
 
 .cal-weekdays {
+    position: relative;
+    z-index: 2;
     display: grid;
     grid-template-columns: repeat(7, 1fr);
     gap: 2px;
@@ -173,6 +220,8 @@
 }
 
 .cal-grid {
+    position: relative;
+    z-index: 2;
     display: grid;
     grid-template-columns: repeat(7, 1fr);
     gap: 3px;
@@ -208,13 +257,17 @@
 .cal-day.today:not(.active) {
     border-color: rgba(255, 255, 255, 0.14);
     background: rgba(255, 255, 255, 0.04);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 .cal-day.active {
     color: #ffffff;
     background: linear-gradient(180deg, color-mix(in srgb, var(--accent, #6366f1) 38%, transparent) 0%, color-mix(in srgb, var(--accent, #6366f1) 18%, transparent) 100%);
     border: 1px solid color-mix(in srgb, var(--accent, #6366f1) 60%, transparent);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 0 16px color-mix(in srgb, var(--accent, #6366f1) 45%, transparent);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.25),
+        0 0 16px color-mix(in srgb, var(--accent, #6366f1) 45%, transparent);
     text-shadow: 0 0 8px color-mix(in srgb, var(--accent, #6366f1) 80%, transparent);
 }
 
