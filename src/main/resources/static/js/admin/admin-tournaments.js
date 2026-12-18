@@ -586,7 +586,7 @@ function getStatusBadge(t) {
     if (t.cancelled) return 'badge-inactive';
     if (t.finished) return 'badge-active';
     if (t.started) return 'badge-admin';
-    return '';
+    return 'badge-neutral';
 }
 
 function formatDate(dateStr) {
