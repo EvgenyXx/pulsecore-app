@@ -1,4 +1,3 @@
-
 import {API} from '../core/api.js';
 import {state} from '../core/state.js';
 import {formatMoney} from '../core/utils.js';
@@ -122,6 +121,42 @@ export async function saveEarningsStartDate() {
         message.classList.add('text-red-400');
     }
 }
+
+export async function clearEarningsStartDate() {
+    const startInput = document.getElementById('dateStart');
+    const message = document.getElementById('sumError');
+
+    if (startInput) {
+        if (startInput._flatpickr) {
+            startInput._flatpickr.clear();
+        } else {
+            startInput.value = '';
+        }
+    }
+
+    try {
+        await API.updateEarningsStartDate(null);
+
+        if (message) {
+            message.textContent = 'Дата начала отчёта сброшена';
+            message.classList.remove('hidden', 'text-red-400');
+            message.classList.add('text-emerald-400');
+        }
+
+        state.currentSumPage = 0;
+        await executeSum();
+    } catch (e) {
+        console.error('Ошибка сброса даты начала:', e);
+
+        if (message) {
+            message.textContent = 'Не удалось сбросить дату начала';
+            message.classList.remove('hidden', 'text-emerald-400');
+            message.classList.add('text-red-400');
+        }
+    }
+}
+
+window.clearEarningsStartDate = clearEarningsStartDate;
 
 window.toggleTournamentMatches = async function (resultId, el) {
     const container = el.querySelector('.matches-container');

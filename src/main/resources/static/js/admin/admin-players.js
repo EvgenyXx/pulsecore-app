@@ -310,6 +310,9 @@ async function refreshPlayerUI(section) {
             // ЗАПОЛНЕНИЕ ГОРОДА
             setValue('playerCity', playerData.city || '');
 
+            // ДАТА ОТЧЁТА
+            setValue('playerEarningsStartDate', playerData.earningsStartDate || '');
+
             setValue('playerHalls', playerData.selectedHalls || '');
             setValue('playerLiveHalls', playerData.liveSelectedHalls || '');
             setStatusCheckbox('playerPush', !!playerData.pushEnabled);
@@ -578,6 +581,9 @@ export async function updatePlayer() {
                 // СОХРАНЕНИЕ ГОРОДА
                 city: document.getElementById('playerCity')?.value || null,
 
+                // ДАТА ОТЧЁТА
+                earningsStartDate: document.getElementById('playerEarningsStartDate')?.value || null,
+
                 selectedHalls: document.getElementById('playerHalls').value || null,
                 liveSelectedHalls: document.getElementById('playerLiveHalls').value || null,
                 pushEnabled: isStatusChecked('playerPush'),
@@ -830,3 +836,4 @@ export function subsNextPage() {
 export function refreshSubscriptionsOverview() {
     return loadSubscriptionsOverview(true);
 }
+

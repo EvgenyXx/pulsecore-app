@@ -26,16 +26,17 @@ import java.util.List;
 @Slf4j
 public class ResultService {
 
-    private final DocumentLoader loader;
+
     private final TournamentExtractor tournamentExtractor;
     private final StrategyResolver strategyResolver;
     private final ResultBuilder resultBuilder;
+    private final DocumentLoader document;
 
     /**
      * Загружает страницу по URL и считает результат.
      */
     public ParsedResult calculateAll(String url) {
-        Document doc = loader.load(url);
+        Document doc = document.load(url);
         return calculate(doc);
     }
 

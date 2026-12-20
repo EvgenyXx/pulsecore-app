@@ -9,6 +9,7 @@
 
     <script type="module">
         import {initThemeSync} from '/js/modules/theme-sync.js';
+
         initThemeSync();
     </script>
 
@@ -218,6 +219,18 @@
                                 </div>
 
                                 <div class="player-info-item">
+                                    <span class="player-info-label">Дата отчёта</span>
+                                    <div style="display:flex;gap:6px;align-items:center;">
+                                        <input id="playerEarningsStartDate" class="player-info-input" type="date"
+                                               style="flex:1;min-width:0;">
+                                        <button type="button" onclick="clearEarningsStartDate()"
+                                                class="btn btn-ghost btn-sm" title="Сбросить дату"
+                                                aria-label="Сбросить дату">✕
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="player-info-item">
                                     <span class="player-info-label">Избранные залы</span>
                                     <input id="playerHalls" class="player-info-input" type="text" placeholder="—">
                                 </div>
@@ -240,9 +253,11 @@
                             <div class="subscription-controls">
                                 <div class="subscription-row">
                                     <button onclick="giveSub(30)" id="playerGiveSub30"
-                                            class="sub-btn sub-btn-emerald">30 дней</button>
+                                            class="sub-btn sub-btn-emerald">30 дней
+                                    </button>
                                     <button onclick="giveSub(60)" id="playerGiveSub60"
-                                            class="sub-btn sub-btn-indigo">60 дней</button>
+                                            class="sub-btn sub-btn-indigo">60 дней
+                                    </button>
                                 </div>
 
                                 <div class="subscription-row">
@@ -381,10 +396,12 @@
 
                         <div class="subs-pager">
                             <button class="subs-page-btn" id="subsPrev"
-                                    onclick="subsPrevPage()" type="button">Назад</button>
+                                    onclick="subsPrevPage()" type="button">Назад
+                            </button>
                             <span class="subs-page-label" id="subsPage">— / —</span>
                             <button class="subs-page-btn" id="subsNext"
-                                    onclick="subsNextPage()" type="button">Вперёд</button>
+                                    onclick="subsNextPage()" type="button">Вперёд
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -468,10 +485,12 @@
 
                         <div class="last-login-pager">
                             <button class="last-login-page-btn" id="lastLoginPrev"
-                                    onclick="loadLastLoginPrev()" type="button">Назад</button>
+                                    onclick="loadLastLoginPrev()" type="button">Назад
+                            </button>
                             <span class="last-login-page-label" id="lastLoginPage">— / —</span>
                             <button class="last-login-page-btn" id="lastLoginNext"
-                                    onclick="loadLastLoginNext()" type="button">Вперёд</button>
+                                    onclick="loadLastLoginNext()" type="button">Вперёд
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -692,6 +711,7 @@
     window.subsPrevPage = subsPrevPage;
     window.subsNextPage = subsNextPage;
     window.giveSubPeriod = giveSubPeriod;
+
 
     import {initBurgerMenu} from '/js/modules/burger-menu.js';
     import {initRoleCheck} from '/js/modules/role-check.js';
