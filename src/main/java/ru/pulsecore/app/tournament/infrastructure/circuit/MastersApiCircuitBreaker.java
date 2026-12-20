@@ -8,7 +8,9 @@ import ru.pulsecore.app.notification.application.mail.MailType;
 import ru.pulsecore.app.notification.application.mail.context.admin.MastersApiUnavailableContext;
 import ru.pulsecore.app.shared.dispetcher.MailDispatcher;
 import ru.pulsecore.app.shared.event.MailContent;
+
 import java.time.Duration;
+import java.util.concurrent.TimeUnit;
 
 @Slf4j
 @Component
@@ -29,6 +31,11 @@ public class MastersApiCircuitBreaker {
     private static final Duration BACKOFF = Duration.ofSeconds(60);
 
 
+    public Duration remainingBlock() {
+        Long ttl = redis.getExpire(BLOCKED_KEY, TimeUnit.SECONDS);
+        if (ttl == null || ttl <= 0) return Duration.ZERO;
+        return Duration.ofSeconds(ttl);
+    }
 
 
     public boolean isBlocked() {

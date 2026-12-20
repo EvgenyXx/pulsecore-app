@@ -11,12 +11,12 @@ import ru.pulsecore.app.player.infrastructure.repository.projection.PlayerDataPr
 import ru.pulsecore.app.player.infrastructure.repository.projection.PlayerLastLoginProjection;
 import ru.pulsecore.app.player.infrastructure.repository.projection.PlayerSubscriptionExpiryProjection;
 import ru.pulsecore.app.player.infrastructure.repository.projection.PlayerSyncProjection;
+
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-
 
 
 @Repository
@@ -47,7 +47,6 @@ public interface PlayerRepository extends JpaRepository<Player, UUID> {
     boolean existsByEmail(String email);
 
 
-
     @Query("SELECT p FROM Player p WHERE LOWER(p.email) = LOWER(:email)")
     Optional<Player> findByEmail(@Param("email") String email);
 
@@ -69,6 +68,7 @@ public interface PlayerRepository extends JpaRepository<Player, UUID> {
             "p.pushEnabled as pushEnabled, p.notificationsEnabled as notificationsEnabled, " +
             "p.selectedHalls as selectedHalls, p.liveSelectedHalls as liveSelectedHalls, " +
             "p.lastLoginAt as lastLoginAt, p.city as city, " +
+            "p.earningsStartDate as earningsStartDate, " +
             "COALESCE(s.active, false) as hasActiveSubscription " +
             "FROM Player p LEFT JOIN p.subscription s " +
             "WHERE LOWER(p.name) LIKE LOWER(CONCAT('%', :query, '%'))")

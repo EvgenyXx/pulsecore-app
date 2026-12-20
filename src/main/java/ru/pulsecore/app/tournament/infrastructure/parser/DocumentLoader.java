@@ -23,7 +23,7 @@ public class DocumentLoader {
     private final MastersApiGate apiGate;
 
 
-    public Document load(String url) {
+    public Document load(String url){
         if (breaker.isBlocked()) {
             throw new SiteUnavailableException();
         }

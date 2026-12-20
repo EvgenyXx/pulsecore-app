@@ -32,7 +32,8 @@ export const AdminAPI = {
                 activeSubscription: p.activeSubscription,
                 selectedHalls: p.selectedHalls,
                 liveSelectedHalls: p.liveSelectedHalls,
-                lastLoginAt: p.lastLoginAt
+                lastLoginAt: p.lastLoginAt,
+                earningsStartDate: p.earningsStartDate
             }))),
 
     // ===== СОЗДАНИЕ ИГРОКА =====
