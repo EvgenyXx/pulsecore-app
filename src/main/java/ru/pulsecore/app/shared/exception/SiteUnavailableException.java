@@ -4,6 +4,6 @@ import org.springframework.http.HttpStatus;
 
 public class SiteUnavailableException extends BaseException {
     public SiteUnavailableException() {
-        super(HttpStatus.SERVICE_UNAVAILABLE, "Сайт недоступен, попробуйте позже");
+        super(HttpStatus.SERVICE_UNAVAILABLE, "Сайт недоступен");
     }
 }

@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import ru.pulsecore.app.shared.config.AsyncConfig;
+import ru.pulsecore.app.shared.exception.SiteUnavailableException;
 import ru.pulsecore.app.tournament.application.resolution.BrokenUriService;
 import ru.pulsecore.app.tournament.domain.TournamentPage;
 import ru.pulsecore.app.tournament.domain.enums.TournamentStatus;
@@ -49,13 +50,17 @@ public class TournamentCanceledService {
 
     @Async(AsyncConfig.CANCELED_EXECUTOR)
     public void processLink(String url) {
-        canceledRateLimiter.asBlocking().consumeUninterruptibly(1);
         try {
+            canceledRateLimiter.asBlocking().consumeUninterruptibly(1);
             Document doc = documentLoader.load(url);
             processByStatus(doc);
         } catch (PageNotFoundException e) {
-            log.warn("Пришла битая ссылка:{}", url);
+            log.warn("Пришла битая ссылка: {}", url);
             brokenUriService.handle(url);
+        } catch (SiteUnavailableException e) {
+            log.warn("Сайт недоступен, турнир пропущен: {}", url);
+        } catch (Exception e) {
+            log.error("Непредвиденная ошибка обработки {}: {}", url, e.getMessage(), e);
         }
     }
 

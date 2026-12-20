@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import ru.pulsecore.app.shared.config.AsyncConfig;
+import ru.pulsecore.app.shared.exception.SiteUnavailableException;
 import ru.pulsecore.app.tournament.application.roster.finish.stats.FinishResult;
 import ru.pulsecore.app.tournament.application.roster.finish.stats.FinishStats;
 import ru.pulsecore.app.tournament.domain.TournamentPage;
@@ -50,8 +51,17 @@ public class TournamentAsyncFinishProcessor {
 
     @Async(AsyncConfig.TOURNAMENT_EXECUTOR)
     public CompletableFuture<Void> processAsync(String link) {
-        finishRateLimiter.asBlocking().consumeUninterruptibly(1);
-        process(link);
+        try {
+            finishRateLimiter.asBlocking().consumeUninterruptibly(1);
+            process(link);
+        } catch (SiteUnavailableException e) {
+            log.warn("{}Турнир пропущен {}", e.getMessage(), link);
+        } catch (TournamentNotFoundException e){
+            log.warn(e.getMessage());
+        } catch (Exception e) {
+            log.error("Непредвиденная ошибка обработки турнира {}: {}", link, e.getMessage(), e);
+        }
+
         return CompletableFuture.completedFuture(null);
     }
 
@@ -77,12 +87,7 @@ public class TournamentAsyncFinishProcessor {
 
         tournamentStatusCache.remove(link);
         finishStats.increment(FinishResult.FINISHED);
-
-        try {
-            finishService.handleFinished(link, page);
-        } catch (TournamentNotFoundException e) {
-            log.warn(e.getMessage());
-        }
+        finishService.handleFinished(link, page);
     }
 
 

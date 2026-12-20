@@ -7,6 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 import ru.pulsecore.app.admin.api.dto.UpdatePlayerRequest;
 import ru.pulsecore.app.player.application.player.PlayerSearchService;
 import ru.pulsecore.app.player.application.mapper.PlayerMapper;
+import ru.pulsecore.app.player.domain.Player;
 import ru.pulsecore.app.player.infrastructure.repository.PlayerRepository;
 import ru.pulsecore.app.shared.dto.response.PlayerData;
 
@@ -23,10 +24,8 @@ public class PlayerUpdateAdminService {
 
     @Transactional
     public PlayerData updatePlayer(UUID playerId, UpdatePlayerRequest request) {
-        log.info("Обновление игрока id={}", playerId);
-
-        var player = searchService.getById(playerId);
-
+        Player player = searchService.getById(playerId);
+        log.info("Обновление игрока {}", player.getName());
         playerMapper.updateEntity(request, player);
         playerRepository.save(player);
 

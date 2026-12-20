@@ -1,4 +1,3 @@
-
 import {API} from './core/api.js';
 import {state} from './core/state.js';
 import {formatMoney, capitalizeName} from './core/utils.js';
@@ -37,11 +36,7 @@ window.loadSelectedHalls = loadSelectedHalls;
 
 function escapeHtml(value) {
     return String(value ?? '').replace(/[&<>"']/g, char => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;'
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     })[char]);
 }
 
@@ -51,16 +46,11 @@ function renderLastResult(result) {
     const amount = formatMoney(result.amount);
     const date = escapeHtml(result.date || 'Дата не указана');
 
-    const place = result.place != null
-        ? `<span class="last-result-badge last-result-place">${escapeHtml(result.place)} место</span>`
-        : '';
+    const place = result.place != null ? `<span class="last-result-badge last-result-place">${escapeHtml(result.place)} место</span>` : '';
 
-    const league = result.league
-        ? `<span class="last-result-badge last-result-league">Лига ${escapeHtml(result.league)}</span>`
-        : '';
+    const league = result.league ? `<span class="last-result-badge last-result-league">Лига ${escapeHtml(result.league)}</span>` : '';
 
-    const editButton = result.resultId != null
-        ? `
+    const editButton = result.resultId != null ? `
             <button
                 type="button"
                 class="last-result-edit text-xs text-zinc-400 hover:text-white transition-colors"
@@ -70,8 +60,7 @@ function renderLastResult(result) {
             >
                 Редактировать
             </button>
-        `
-        : '';
+        ` : '';
 
     return `
         <div class="apple-card last-result-card">
@@ -112,11 +101,7 @@ function updateLastResultCard() {
     container.querySelector('.last-result-edit')?.addEventListener('click', event => {
         const button = event.currentTarget;
 
-        openEditTournamentModal(
-            button.dataset.resultId,
-            button.dataset.date,
-            Number(button.dataset.amount)
-        );
+        openEditTournamentModal(button.dataset.resultId, button.dataset.date, Number(button.dataset.amount));
     });
 }
 
@@ -249,44 +234,41 @@ window.showSumCalculator = function () {
                 </svg>
             </button>
 
-            <div id="sumPeriodContent" class="sum-period-content" hidden>
-                <div class="sum-period-fields">
-                    <div class="sum-period-field">
-                        <label for="dateStart">Дата с</label>
-                        <input id="dateStart" type="text" class="flatpickr-input" placeholder="Выберите дату">
-                    </div>
-
-                    <div class="sum-period-field">
-                        <label for="dateEnd">Дата по</label>
-                        <input id="dateEnd" type="text" class="flatpickr-input" placeholder="Выберите дату">
-                    </div>
-                </div>
-
-                <div class="sum-period-actions">
-                    <button onclick="executeSum()" class="apple-save-btn" type="button">
-                        Рассчитать
-                    </button>
-
-                    <button onclick="saveEarningsStartDate()" class="apple-save-btn" type="button">
-                        Сохранить дату начала отчёта
-                    </button>
-                </div>
-            </div>
+           <div id="sumPeriodContent" class="sum-period-content" hidden>
+    <div class="sum-period-fields">
+        <div class="sum-period-field">
+            <label for="dateStart">Дата с</label>
+            <input id="dateStart" type="text" class="flatpickr-input" placeholder="Выберите дату">
         </div>
+
+        <div class="sum-period-field">
+            <label for="dateEnd">Дата по</label>
+            <input id="dateEnd" type="text" class="flatpickr-input" placeholder="Выберите дату">
+        </div>
+    </div>
+
+    <div class="sum-period-actions">
+        <button onclick="executeSum()" class="apple-save-btn" type="button">
+            Рассчитать
+        </button>
+
+        <button onclick="saveEarningsStartDate()" class="apple-save-btn" type="button">
+            Сохранить дату начала отчёта
+        </button>
+
+        <button onclick="clearEarningsStartDate()" class="sum-period-reset-btn" type="button">
+            Сбросить дату
+        </button>
+    </div>
+</div>
     `;
 
     flatpickr('#dateStart', {
-        locale: 'ru',
-        dateFormat: 'Y-m-d',
-        maxDate: 'today',
-        onChange: updateSumPeriodLabel
+        locale: 'ru', dateFormat: 'Y-m-d', maxDate: 'today', onChange: updateSumPeriodLabel
     });
 
     flatpickr('#dateEnd', {
-        locale: 'ru',
-        dateFormat: 'Y-m-d',
-        maxDate: 'today',
-        onChange: updateSumPeriodLabel
+        locale: 'ru', dateFormat: 'Y-m-d', maxDate: 'today', onChange: updateSumPeriodLabel
     });
 
     document.getElementById('dateStart').addEventListener('change', updateSumPeriodLabel);
@@ -300,8 +282,7 @@ window.showSumCalculator = function () {
         });
 
         observer.observe(result, {
-            childList: true,
-            subtree: true
+            childList: true, subtree: true
         });
     }
 

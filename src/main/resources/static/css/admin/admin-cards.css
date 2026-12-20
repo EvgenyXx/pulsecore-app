@@ -461,8 +461,11 @@
 /* --- Панели: равномерные отступы между блоками --- */
 
 #playerSelected .pc-panel {
+    display: flex;
     flex-direction: column;
     gap: 12px;
+    overflow-y: auto;
+    max-height: 60vh; /* или calc(100vh - 260px) — подбери */
     animation: pcFade 0.18s ease;
 }
 

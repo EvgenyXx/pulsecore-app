@@ -15,6 +15,7 @@ import ru.pulsecore.app.shared.dto.response.PlayerData;
 public interface PlayerMapper {
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+    @Mapping(target = "earningsStartDate", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.SET_TO_NULL)
     void updateEntity(UpdatePlayerRequest request, @MappingTarget Player entity);
 
     @Mapping(target = "hasActiveSubscription", expression = "java(player.hasActiveSubscription())")

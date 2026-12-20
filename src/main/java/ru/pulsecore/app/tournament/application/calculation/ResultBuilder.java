@@ -30,14 +30,7 @@ public class ResultBuilder {
             Integer calculatedPlace = matchResult.getPlaceMap().get(player);
 
             if (calculatedPlace == null || calculatedPlace <= 0) {
-                log.error(
-                        "Не определено место игрока: player={}, placeMap={}, points={}, tournamentType={}, date={}",
-                        player,
-                        matchResult.getPlaceMap(),
-                        matchResult.getPointsMap().get(player),
-                        ctx.getTypeId(),
-                        ctx.getDate()
-                );
+                log.warn("Место не определено: player={}, дата:{},стадия:{}", player, ctx.getDate(),ctx.getRemovedStage());
             }
 
             int place = calculatedPlace != null ? calculatedPlace : 0;
