@@ -15,6 +15,7 @@ import ru.pulsecore.app.tournament.domain.model.MatchProcessingResult;
 import ru.pulsecore.app.tournament.domain.model.ParsedResult;
 import ru.pulsecore.app.tournament.domain.model.PointsCalculatorUtils;
 import ru.pulsecore.app.tournament.domain.model.TournamentContext;
+import ru.pulsecore.app.tournament.infrastructure.exception.TournamentParseException;
 import ru.pulsecore.app.tournament.infrastructure.parser.DocumentLoader;
 import ru.pulsecore.app.tournament.infrastructure.util.NameNormalizer;
 
@@ -51,26 +52,25 @@ public class ResultService {
 
     private ParsedResult calculate(Document doc) {
         TournamentContext ctx = tournamentExtractor.extract(doc);
-        if (ctx == null) return null;
-        String url = doc != null ? doc.baseUri() : "null";
-        return buildParsedResult(ctx, url);
+        if (ctx == null) {
+            throw new TournamentParseException(doc.baseUri());
+        }
+
+        return buildParsedResult(ctx, doc.baseUri());
     }
 
     private ParsedResult calculate(TournamentPage page) {
-        if (page == null) return null;
-
         TournamentContext ctx = tournamentExtractor.extract(page);
-        if (ctx == null) return null;
+        if (ctx == null){
+            throw new TournamentParseException(page.document().baseUri());
+        }
 
-        String url = page.document() != null ? page.document().baseUri() : "null";
-        return buildParsedResult(ctx, url);
+        return buildParsedResult(ctx,page.document().baseUri());
     }
 
     private ParsedResult buildParsedResult(TournamentContext ctx, String url) {
         List<ResultDto> results = buildResults(ctx);
         normalizeNames(results);
-        log.debug("🔎 typeId из контекста: '{}'", ctx.getVersion());
-
         applyBonusPoints(ctx, results);
         results.sort((a, b) -> Integer.compare(b.getTotal(), a.getTotal()));
         logResults(ctx, url);
@@ -116,7 +116,7 @@ public class ResultService {
 
     private void logResults(TournamentContext ctx, String url) {
         if (ctx.getTournamentStatus() != TournamentStatus.FINISHED) {
-            log.info("{} {} {} {}",
+            log.debug("{} {} {} {}",
                     ctx.getTournamentStatus(),
                     ctx.getDate(),
                     ctx.getTime() != null ? ctx.getTime() : "?",

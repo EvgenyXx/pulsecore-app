@@ -7,14 +7,13 @@ import ru.pulsecore.app.tournament.api.dto.response.SalaryH2HPlayerDto;
 import ru.pulsecore.app.tournament.infrastructure.exception.PlayerStatsNotFoundException;
 import ru.pulsecore.app.tournament.infrastructure.repository.projection.PlayerCompareResponse;
 import ru.pulsecore.app.tournament.infrastructure.repository.projection.PlayerMatchStatsProjection;
+import ru.pulsecore.app.tournament.infrastructure.repository.projection.PlayerTopStatsProjection;
 import ru.pulsecore.app.shared.util.PlayerNameUtils;
 
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
-/**
- * Ассемблер для сборки DTO игрока из данных о деньгах и матчах.
- * Отвечает за объединение данных из разных источников в один объект.
- */
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -23,21 +22,15 @@ public class SalaryH2HAssembler {
     private static final double PERCENT_MULTIPLIER = 100.0;
     private static final double ROUNDING_FACTOR = 10.0;
 
-    /**
-     * Собирает DTO для конкретного игрока на основе статистики турниров и матчей.
-     *
-     * @param name       имя игрока
-     * @param moneyStats список данных о заработке за период
-     * @param matchStats список данных о матчах за период
-     * @return готовый DTO игрока
-     * @throws PlayerStatsNotFoundException если данных нет ни по деньгам, ни по матчам
-     */
-    public SalaryH2HPlayerDto assemblePlayerDto(String name,
-                                                List<PlayerCompareResponse> moneyStats,
-                                                List<PlayerMatchStatsProjection> matchStats) {
+    public SalaryH2HPlayerDto assemblePlayerDto(
+            String name,
+            List<PlayerCompareResponse> moneyStats,
+            List<PlayerMatchStatsProjection> matchStats,
+            Map<UUID, PlayerTopStatsProjection> placeStats) {
 
         PlayerCompareResponse money = findMoneyStats(name, moneyStats);
         PlayerMatchStatsProjection match = findMatchStats(name, matchStats);
+        PlayerTopStatsProjection place = placeStats.get(money.getPlayerId());
 
         long totalMatches = extractTotalMatches(match);
         long wins = extractWins(match);
@@ -50,6 +43,10 @@ public class SalaryH2HAssembler {
                 .totalAmount(money.getTotalAmount())
                 .avgAmount(money.getAverageAmount())
                 .winratePercent(round(winrate))
+                .firstPlaces(extractPlaces(place, Place.FIRST))
+                .secondPlaces(extractPlaces(place, Place.SECOND))
+                .thirdPlaces(extractPlaces(place, Place.THIRD))
+                .fourthPlaces(extractPlaces(place, Place.FOURTH))
                 .build();
     }
 
@@ -89,4 +86,16 @@ public class SalaryH2HAssembler {
     private double round(double value) {
         return Math.round(value * ROUNDING_FACTOR) / ROUNDING_FACTOR;
     }
+
+    private Long extractPlaces(PlayerTopStatsProjection place, Place p) {
+        if (place == null) return 0L;
+        return switch (p) {
+            case FIRST -> place.getFirstPlaces() != null ? place.getFirstPlaces() : 0L;
+            case SECOND -> place.getSecondPlaces() != null ? place.getSecondPlaces() : 0L;
+            case THIRD -> place.getThirdPlaces() != null ? place.getThirdPlaces() : 0L;
+            case FOURTH -> place.getFourthPlaces() != null ? place.getFourthPlaces() : 0L;
+        };
+    }
+
+    private enum Place { FIRST, SECOND, THIRD, FOURTH }
 }

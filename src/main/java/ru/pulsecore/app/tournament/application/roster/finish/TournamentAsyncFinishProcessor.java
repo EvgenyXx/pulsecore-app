@@ -8,6 +8,8 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import ru.pulsecore.app.shared.config.AsyncConfig;
 import ru.pulsecore.app.shared.exception.SiteUnavailableException;
+import ru.pulsecore.app.tournament.application.roster.canceled.TournamentCanceledAuditor;
+import ru.pulsecore.app.tournament.application.roster.canceled.TournamentCancellationService;
 import ru.pulsecore.app.tournament.application.roster.finish.stats.FinishResult;
 import ru.pulsecore.app.tournament.application.roster.finish.stats.FinishStats;
 import ru.pulsecore.app.tournament.domain.TournamentPage;
@@ -15,6 +17,7 @@ import ru.pulsecore.app.tournament.domain.enums.TournamentStatus;
 import ru.pulsecore.app.tournament.infrastructure.cache.TournamentStatusCache;
 import ru.pulsecore.app.tournament.infrastructure.config.RateLimiterConfig;
 import ru.pulsecore.app.tournament.infrastructure.exception.TournamentNotFoundException;
+import ru.pulsecore.app.tournament.infrastructure.exception.TournamentParseException;
 import ru.pulsecore.app.tournament.infrastructure.parser.DocumentLoader;
 import ru.pulsecore.app.tournament.infrastructure.parser.JsonTournamentParser;
 import ru.pulsecore.app.tournament.infrastructure.parser.JsonTournamentStatusParser;
@@ -33,13 +36,15 @@ public class TournamentAsyncFinishProcessor {
     private final TournamentStatusCache tournamentStatusCache;
     private final Bucket finishRateLimiter;
     private final FinishStats finishStats;
+    private final TournamentCanceledAuditor tournamentCanceledAuditor;
+    private final TournamentCancellationService tournamentCancellationService;
 
     public TournamentAsyncFinishProcessor(DocumentLoader documentLoader,
                                           TournamentFinishService finishService,
                                           JsonTournamentParser jsonTournamentParser,
                                           JsonTournamentStatusParser jsonTournamentStatusParser,
                                           TournamentStatusCache tournamentStatusCache,
-                                          @Qualifier(RateLimiterConfig.FINISH_RATE_LIMITER) Bucket finishRateLimiter, FinishStats finishStats) {
+                                          @Qualifier(RateLimiterConfig.FINISH_RATE_LIMITER) Bucket finishRateLimiter, FinishStats finishStats, TournamentCanceledAuditor tournamentCanceledAuditor, TournamentCancellationService tournamentCancellationService) {
         this.documentLoader = documentLoader;
         this.finishService = finishService;
         this.jsonTournamentParser = jsonTournamentParser;
@@ -47,6 +52,8 @@ public class TournamentAsyncFinishProcessor {
         this.tournamentStatusCache = tournamentStatusCache;
         this.finishRateLimiter = finishRateLimiter;
         this.finishStats = finishStats;
+        this.tournamentCanceledAuditor = tournamentCanceledAuditor;
+        this.tournamentCancellationService = tournamentCancellationService;
     }
 
     @Async(AsyncConfig.TOURNAMENT_EXECUTOR)
@@ -56,7 +63,7 @@ public class TournamentAsyncFinishProcessor {
             process(link);
         } catch (SiteUnavailableException e) {
             log.warn("{}Турнир пропущен {}", e.getMessage(), link);
-        } catch (TournamentNotFoundException e){
+        } catch (TournamentNotFoundException | TournamentParseException e) {
             log.warn(e.getMessage());
         } catch (Exception e) {
             log.error("Непредвиденная ошибка обработки турнира {}: {}", link, e.getMessage(), e);
@@ -75,13 +82,23 @@ public class TournamentAsyncFinishProcessor {
         Document doc = documentLoader.load(link);
 
         TournamentPage page = jsonTournamentParser.parse(doc);
-
+        if (page == null) {
+            throw new TournamentParseException(link);
+        }
 
         TournamentStatus status = jsonTournamentStatusParser.parseStatus(page);
 
         if (status == TournamentStatus.IN_PROGRESS) {
             tournamentStatusCache.setInProgress(link);
             finishStats.increment(FinishResult.IN_PROGRESS);
+            return;
+        }
+
+        if (status == TournamentStatus.CANCELLED) {
+            log.warn("Стартовавший турнир был отменен {}", link);
+            tournamentCanceledAuditor.logCancelled(link);
+            tournamentCancellationService.handleCancelled(link);
+            finishStats.increment(FinishResult.CANCEL);
             return;
         }
 

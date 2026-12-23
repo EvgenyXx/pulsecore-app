@@ -141,7 +141,7 @@ public interface TournamentMatchRepository extends JpaRepository<TournamentMatch
                             UNION
                             SELECT player2_name AS name FROM tournament_match
                         ) AS all_players
-                        WHERE name LIKE CONCAT('%', :query, '%')
+                        WHERE name ILIKE CONCAT('%', :query, '%')
                         ORDER BY name
                     """,
             countQuery = """
@@ -150,12 +150,11 @@ public interface TournamentMatchRepository extends JpaRepository<TournamentMatch
                             UNION
                             SELECT player2_name AS name FROM tournament_match
                         ) AS all_players
-                        WHERE name LIKE CONCAT('%', :query, '%')
+                        WHERE name ILIKE CONCAT('%', :query, '%')
                     """,
             nativeQuery = true
     )
     Page<String> searchPlayerNames(@Param("query") String query, Pageable pageable);
-
 
 
     @Query("SELECT DISTINCT m.tournament.id FROM TournamentMatchEntity m WHERE m.tournament.id IN :tournamentIds")
