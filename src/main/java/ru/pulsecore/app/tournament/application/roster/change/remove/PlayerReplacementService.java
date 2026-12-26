@@ -1,7 +1,6 @@
 package ru.pulsecore.app.tournament.application.roster.change.remove;
 
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.pulsecore.app.shared.dto.response.PlayerData;
@@ -22,7 +21,6 @@ import java.util.*;
  *     <li>Записывает результат замены в аудит через {@link TournamentRosterAuditService}</li>
  * </ol>
  */
-@Slf4j
 @Service
 @RequiredArgsConstructor
 public class PlayerReplacementService {
@@ -38,8 +36,6 @@ public class PlayerReplacementService {
 
         List<String> removedNames = playerRemovalDetector.findRemovedNames(oldPlayers, newTournament);
         if (removedNames.isEmpty()) return false;
-        log.info("Замена: турнир={} | ушел={} | пришел={}", newTournament.getLink(),
-                removedNames, newTournament.getPlayers());
         List<PlayerData> removedPlayers = playerRemovalDetector.findPlayerForReplace(removedNames, oldPlayers);
         removedPlayers.forEach(removedPlayer ->
                 processRemovedPlayer.process(removedPlayer, newTournament, oldTournamentId, allTournaments));

@@ -9,9 +9,10 @@ import ru.pulsecore.app.player.infrastructure.repository.projection.PlayerDataPr
 import ru.pulsecore.app.player.infrastructure.repository.projection.PlayerLastLoginProjection;
 import ru.pulsecore.app.shared.dto.response.LastLoginResponse;
 import ru.pulsecore.app.shared.dto.response.PlayerData;
+import ru.pulsecore.app.shared.util.PlayerNameUtils;
 
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", imports = PlayerNameUtils.class)
 public interface PlayerMapper {
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
@@ -21,6 +22,7 @@ public interface PlayerMapper {
     @Mapping(target = "hasActiveSubscription", expression = "java(player.hasActiveSubscription())")
     PlayerData toData(Player player);
 
+    @Mapping(target = "name", expression = "java(PlayerNameUtils.capitalize(projection.getName()))")
     PlayerData toData(PlayerDataProjection projection);
 
     PlayerProfileResponse toProfileResponse(Player player);

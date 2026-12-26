@@ -19,11 +19,7 @@ public class PaymentService {
         return paymentRepository.existsByPaymentId(paymentId);
     }
 
-    public void save(UUID playerId,
-                     BigDecimal amount,
-                     Integer months,
-                     UUID subscriptionId,
-                     String paymentId,
+    public void save(UUID playerId, BigDecimal amount, Integer months, UUID subscriptionId, String paymentId,
                      LocalDateTime paidAt) {
         Payment payment = Payment.builder()
                 .playerId(playerId)
