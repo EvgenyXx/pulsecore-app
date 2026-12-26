@@ -40,21 +40,6 @@ public class PlayerSearchService {
                 .toList();
     }
 
-
-    public List<PlayerData> getAllActivePlayers() {
-        return playerRepository.findActivePlayers()
-                .stream()
-                .map(playerMapper::toData)
-                .toList();
-    }
-
-
-    public PlayerData findByName(String fullName) {
-        return playerRepository.findByNameIgnoreCase(fullName)
-                .map(playerMapper::toData)
-                .orElseThrow(() -> new PlayerNotFoundException(fullName));
-    }
-
     public List<PlayerData> searchByName(String query) {
         return playerRepository.searchByName(query)
                 .stream()

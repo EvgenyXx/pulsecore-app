@@ -39,11 +39,6 @@ public class TournamentResultSaver {
     @Transactional
     public boolean saveFinished(String link, TournamentPage page) {
         ParsedResult parsed = resultService.calculateAll(page);
-        if (parsed == null) {
-            log.warn("Не удалось распарсить результаты турнира: {}", link);
-            return false;
-        }
-
         if (parsed.status() != TournamentStatus.FINISHED) return false;
 
         TournamentEntity tournament = tournamentRepository.findByLink(link)

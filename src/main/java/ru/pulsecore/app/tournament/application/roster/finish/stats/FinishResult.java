@@ -9,7 +9,8 @@ public enum FinishResult {
 
     IN_CACHE("in_cache"),
     IN_PROGRESS("in_progress"),
-    FINISHED("finished");
+    FINISHED("finished"),
+    CANCEL("cancel");
 
     private final String label;
 }
