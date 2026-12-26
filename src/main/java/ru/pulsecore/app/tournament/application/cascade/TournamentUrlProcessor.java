@@ -13,6 +13,7 @@ import ru.pulsecore.app.tournament.domain.entity.TournamentMatchEntity;
 import ru.pulsecore.app.tournament.domain.entity.TournamentResultEntity;
 import ru.pulsecore.app.tournament.domain.model.ParsedResult;
 import ru.pulsecore.app.tournament.infrastructure.config.RateLimiterConfig;
+import ru.pulsecore.app.tournament.infrastructure.exception.TournamentParseException;
 import ru.pulsecore.app.tournament.infrastructure.util.MonthUtils;
 import java.util.ArrayList;
 import java.util.List;
@@ -70,6 +71,8 @@ public class TournamentUrlProcessor {
                 Thread.currentThread().interrupt();
                 log.warn("Поток прерван. Пропуск: {}", url);
                 break;
+            }catch (TournamentParseException e){
+                log.warn(e.getMessage());
             }
         }
 

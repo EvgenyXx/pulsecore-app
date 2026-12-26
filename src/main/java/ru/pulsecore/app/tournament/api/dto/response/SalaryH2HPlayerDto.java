@@ -12,5 +12,9 @@ public class SalaryH2HPlayerDto {
     private Double totalAmount;
     private Double avgAmount;
     private Double winratePercent;
-    private Double topsisScore;
+    private Long firstPlaces;
+    private Long secondPlaces;
+    private Long thirdPlaces;
+    private Long fourthPlaces;
+    private Double amountDiff;
 }

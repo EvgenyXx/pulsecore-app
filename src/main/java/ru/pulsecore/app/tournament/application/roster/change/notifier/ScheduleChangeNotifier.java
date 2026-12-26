@@ -19,7 +19,7 @@ public class ScheduleChangeNotifier {
     private final ScheduleChangePushNotifier pushNotifier;
 
     public void notifyPlayers(List<PlayerData> oldPlayers, TransferInfo info, TournamentDto newTournament) {
-        log.info("📅 Изменение расписания в турнире {}: уведомлено игроков: {}",
+        log.info("📅 Изменение расписания в турнире {} уведомлено игроков: {}",
                 newTournament.getLink(), oldPlayers.size());
 
         mailNotifier.notifyPlayers(oldPlayers, info);
