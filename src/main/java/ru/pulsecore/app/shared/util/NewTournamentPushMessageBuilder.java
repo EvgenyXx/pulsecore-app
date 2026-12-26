@@ -43,7 +43,8 @@ public class NewTournamentPushMessageBuilder {
         String date = tournament.getDate() != null
                 ? tournament.getDate().getDate()
                 : null;
-
+        List<String>players = tournament.getPlayers()
+                        .stream().map(PlayerNameUtils::shortName).toList();
         body.append(DateTimeUtils.formatHumanDate(date))
                 .append(VALUE_DELIMITER)
                 .append(DateTimeUtils.formatTime(date))
@@ -54,7 +55,7 @@ public class NewTournamentPushMessageBuilder {
                 .append(HALL_LABEL)
                 .append(tournament.getHall());
 
-        appendPlayers(body, tournament.getPlayers());
+        appendPlayers(body, players);
     }
 
     private static void appendPlayers(StringBuilder body, List<String> players) {
