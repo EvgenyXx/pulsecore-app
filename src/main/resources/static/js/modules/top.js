@@ -192,7 +192,7 @@ export async function loadTopWeek(league) {
                         <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
                     </svg>
                 </div>
-                <h3 class="text-[17px] font-semibold text-white tracking-tight">Зал славы</h3>
+<!--                <h3 class="text-[17px] font-semibold text-white tracking-tight">Зал славы</h3>-->
                 <button onclick="toggleTopInfoSheet()"
                         class="flex items-center justify-center w-5 h-5 rounded-full bg-white/10 hover:bg-white/20 text-zinc-400 hover:text-white transition-colors text-[10px] font-bold ml-1"
                         aria-label="Информация">?</button>
@@ -484,7 +484,10 @@ function renderAvgDiff(diff) {
     if (diff == null || !Number.isFinite(Number(diff))) return '';
 
     const value = Number(diff);
-    const abs = Math.abs(value).toFixed(1);
+    const absValue = Math.abs(value);
+    const abs = absValue >= 10
+        ? String(Math.round(absValue))
+        : absValue.toFixed(1);
 
     if (value > 0) {
         return `<span class="rd-avg-diff up">▲ +${abs}%</span>`;
@@ -534,7 +537,7 @@ function handleCardClick(e) {
                 <div class="rd-item">
                     <span class="rd-label">СРЕДНИЙ ЧЕК</span>
                     <span class="rd-value rd-value-with-diff">
-                        ${(data.averageAmount || 0).toLocaleString()} ₽
+                        <span>${(data.averageAmount || 0).toLocaleString()} ₽</span>
                         ${renderAvgDiff(data.leagueAvgDiffPercent)}
                     </span>
                 </div>
