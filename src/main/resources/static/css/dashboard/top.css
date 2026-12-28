@@ -1,4 +1,3 @@
-
 /* Контейнер зала славы */
 
 .top-list-container {
@@ -247,6 +246,37 @@
     font-weight: 600;
     color: #ffffff;
     letter-spacing: -0.3px;
+}
+
+/* ===== СРАВНЕНИЕ СО СРЕДНИМ ЧЕКОМ ПО ЛИГЕ ===== */
+
+.rd-value-with-diff {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.rd-avg-diff {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: -0.1px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.rd-avg-diff.up {
+    color: #34d399;
+    text-shadow: 0 0 10px rgba(52, 211, 153, 0.35);
+}
+
+.rd-avg-diff.down {
+    color: #f87171;
+    text-shadow: 0 0 10px rgba(248, 113, 113, 0.25);
+}
+
+.rd-avg-diff.same {
+    color: #8b87a8;
 }
 
 .text-emerald-400,

@@ -1,4 +1,3 @@
-
 import { API } from '../core/api.js';
 import { state } from '../core/state.js';
 import { capitalizeName } from '../core/utils.js';
@@ -481,6 +480,21 @@ async function refreshTopListOnly(league) {
     }
 }
 
+function renderAvgDiff(diff) {
+    if (diff == null || !Number.isFinite(Number(diff))) return '';
+
+    const value = Number(diff);
+    const abs = Math.abs(value).toFixed(1);
+
+    if (value > 0) {
+        return `<span class="rd-avg-diff up">▲ +${abs}%</span>`;
+    }
+    if (value < 0) {
+        return `<span class="rd-avg-diff down">▼ -${abs}%</span>`;
+    }
+    return `<span class="rd-avg-diff same">= 0%</span>`;
+}
+
 function handleCardClick(e) {
     const summary = e.target.closest('.rank-card');
     if (!summary) return;
@@ -519,8 +533,9 @@ function handleCardClick(e) {
 
                 <div class="rd-item">
                     <span class="rd-label">СРЕДНИЙ ЧЕК</span>
-                    <span class="rd-value">
+                    <span class="rd-value rd-value-with-diff">
                         ${(data.averageAmount || 0).toLocaleString()} ₽
+                        ${renderAvgDiff(data.leagueAvgDiffPercent)}
                     </span>
                 </div>
 
