@@ -16,6 +16,7 @@ public record DetailPeriod(
         Long secondPlaces,
         Long thirdPlaces,
         Long fourthPlaces,
-        @JsonIgnore Double leagueAdjustedPlaceScore
+        @JsonIgnore Double leagueAdjustedPlaceScore,
+        Double leagueAvgDiffPercent
 ) implements Serializable {
 }

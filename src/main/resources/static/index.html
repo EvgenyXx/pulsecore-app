@@ -278,8 +278,8 @@
 
             <div id="morePage" class="hidden" style="display: none;">
                 <div class="more-hub-header">
-<!--                    <h1 class="more-hub-title">Прочее</h1>-->
-<!--                    <p class="more-hub-subtitle">Дополнительные разделы</p>-->
+                    <!--                    <h1 class="more-hub-title">Прочее</h1>-->
+                    <!--                    <p class="more-hub-subtitle">Дополнительные разделы</p>-->
                 </div>
                 <div class="more-hub-list">
                     <a href="#" onclick="event.preventDefault();navigate('live')" class="more-hub-card">
@@ -1038,35 +1038,6 @@
                     </div>
                 </div>
 
-                <div style="height: 1px; background: rgba(255, 255, 255, 0.08); margin: 20px 0;"></div>
-
-                <!-- Блок 2 -->
-                <div style="margin-bottom: 24px;">
-                    <div style="color: #ffffff; font-weight: 600; font-size: 15px; margin-bottom: 8px;">Цвета и
-                        проценты
-                    </div>
-                    <div style="margin-bottom: 12px;">Цифра рядом с именем — это оценка силы игрока от 0 до 100%. Чем
-                        выше процент, тем сильнее игрок.
-                    </div>
-                    <div style="display: flex; flex-direction: column; gap: 8px;">
-                        <div style="display: flex; align-items: baseline; gap: 8px;">
-                            <span style="color: #10b981; font-size: 16px;">●</span>
-                            <span><span
-                                    style="color: #e4e4e7; font-weight: 500;">55% и выше</span> — высокий уровень</span>
-                        </div>
-                        <div style="display: flex; align-items: baseline; gap: 8px;">
-                            <span style="color: #f59e0b; font-size: 16px;">●</span>
-                            <span><span style="color: #e4e4e7; font-weight: 500;">45–54%</span> — средний уровень</span>
-                        </div>
-                        <div style="display: flex; align-items: baseline; gap: 8px;">
-                            <span style="color: #f43f5e; font-size: 16px;">●</span>
-                            <span><span
-                                    style="color: #e4e4e7; font-weight: 500;">Ниже 45%</span> — низкий уровень</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div style="height: 1px; background: rgba(255, 255, 255, 0.08); margin: 20px 0;"></div>
 
                 <!-- Блок 3 -->
                 <div style="margin-bottom: 24px;">
@@ -1086,19 +1057,21 @@
                     <div>Нажмите на игрока, чтобы раскрыть статистику: заработок, средний чек, матчи, винрейт и занятые
                         места.
                     </div>
+                    <div>Проценты рядом с (Средний чек). Показывает то, на сколько ваша средняя больше или меньше за
+                        выбранный период относительно средней вашей лиги
+                        <div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="report-backdrop" id="reportBackdrop" onclick="closeScheduledReports()"></div>
+                <div class="report-dropdown" id="reportDropdown">
+                    <div class="report-dropdown-handle"></div>
+                    <div id="reportSheetContent"></div>
                 </div>
 
             </div>
-        </div>
 
-        <div class="report-backdrop" id="reportBackdrop" onclick="closeScheduledReports()"></div>
-        <div class="report-dropdown" id="reportDropdown">
-            <div class="report-dropdown-handle"></div>
-            <div id="reportSheetContent"></div>
-        </div>
-
-    </div>
-
-    <script type="module" src="/js/boot.js"></script>
+            <script type="module" src="/js/boot.js"></script>
 </body>
 </html>
