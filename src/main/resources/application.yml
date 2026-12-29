@@ -80,7 +80,7 @@ app:
       cookie-name: REMEMBER_ME
       token-validity-seconds: 2592000
       max-age-seconds: 2592000
-      secure-cookie: true
+      secure-cookie: ${REMEMBER_ME_SECURE_COOKIE:true}
     public-urls:
       - /
       - /index.html
