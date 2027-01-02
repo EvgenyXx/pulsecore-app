@@ -1,4 +1,3 @@
-
 /* Переключатель периода - iOS стиль */
 .period-switcher {
     position: relative;
@@ -301,6 +300,7 @@
         opacity: 0.75;
     }
 }
+
 @media (max-width: 640px) {
     #leaderboardPeriodStart,
     #leaderboardPeriodEnd {
@@ -313,9 +313,12 @@
         border-radius: 8px;
     }
 }
+
 /* ================= КНОПКА СОБСТВЕННОГО ПЕРИОДА ================= */
 
 .top-header-row {
+    position: relative;
+    z-index: 1000;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -333,6 +336,7 @@
 
 .custom-leaderboard-period {
     position: relative;
+    z-index: 1001;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -347,14 +351,16 @@
 /* Кнопка с диапазоном */
 
 .leaderboard-period-trigger {
+    position: relative;
+    z-index: 2;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 7px;
+    gap: 9px;
     width: 100%;
     min-width: 0;
     min-height: 38px;
-    padding: 0 10px;
+    padding: 0 14px;
     border: 1px solid rgba(45, 212, 191, 0.2);
     border-radius: 11px;
     color: #d4d4d8;
@@ -382,8 +388,14 @@
     background: rgba(45, 212, 191, 0.09);
 }
 
+.leaderboard-period-trigger[aria-expanded="true"] {
+    border-radius: 11px 11px 0 0;
+    border-bottom-color: transparent;
+    background: #172432;
+}
+
 .leaderboard-period-trigger:active {
-    transform: scale(0.97);
+    transform: none;
 }
 
 .leaderboard-period-trigger:disabled {
@@ -411,23 +423,24 @@
     transform: rotate(180deg);
 }
 
-/* Выпадающее меню */
+/* Раскрытая часть — продолжение кнопки */
 
 .leaderboard-period-menu {
     position: absolute;
-    z-index: 120;
-    top: calc(100% + 9px);
-    left: 50%;
-    width: 270px;
-    max-width: calc(100vw - 32px);
+    z-index: 1002;
+    top: calc(100% - 1px);
+    left: 0;
+    width: 100%;
+    max-width: none;
     padding: 13px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 15px;
+    border: 1px solid rgba(45, 212, 191, 0.35);
+    border-top: 0;
+    border-radius: 0 0 11px 11px;
     background: #172432;
     box-shadow:
-        0 12px 35px rgba(0, 0, 0, 0.4),
-        0 0 18px rgba(45, 212, 191, 0.06);
-    transform: translateX(-50%);
+        0 12px 30px rgba(0, 0, 0, 0.3),
+        0 0 16px rgba(45, 212, 191, 0.05);
+    box-sizing: border-box;
     animation: leaderboardPeriodMenuIn 0.18s ease-out;
 }
 
@@ -438,43 +451,19 @@
 @keyframes leaderboardPeriodMenuIn {
     from {
         opacity: 0;
-        transform: translate(-50%, -5px);
+        transform: translateY(-4px);
     }
 
     to {
         opacity: 1;
-        transform: translate(-50%, 0);
+        transform: translateY(0);
     }
 }
 
+/* Заголовок и крестик больше не отображаются */
+
 .leaderboard-period-menu-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 12px;
-    color: #f4f4f5;
-    font-size: 13px;
-    font-weight: 600;
-}
-
-.leaderboard-period-menu-close {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    width: 27px;
-    height: 27px;
-    border: 0;
-    border-radius: 8px;
-    color: #a1a1aa;
-    background: rgba(255, 255, 255, 0.06);
-    cursor: pointer;
-}
-
-.leaderboard-period-menu-close svg {
-    width: 15px;
-    height: 15px;
+    display: none;
 }
 
 /* Действия с сохранённым периодом */
@@ -557,9 +546,10 @@
 }
 
 .custom-period-input input {
+    display: block;
     width: 100%;
     min-width: 0;
-    height: 40px;
+    height: 56px;
     padding: 0 10px;
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 9px;
@@ -567,7 +557,7 @@
     color: #f4f4f5;
     color-scheme: dark;
     background: rgba(0, 0, 0, 0.2);
-    font-size: 12px;
+    font-size: 14px;
     font-variant-numeric: tabular-nums;
     box-sizing: border-box;
 }
@@ -575,6 +565,38 @@
 .custom-period-input input:focus {
     border-color: var(--accent, #6366f1);
     background: rgba(99, 102, 241, 0.08);
+}
+
+/* Центрирование значения даты внутри поля */
+
+.custom-period-input input[type="date"] {
+    -webkit-appearance: none;
+    appearance: none;
+    display: flex;
+    align-items: center;
+    line-height: normal;
+}
+
+.custom-period-input input[type="date"]::-webkit-date-and-time-value {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    min-width: 0;
+    margin: 0;
+    text-align: center;
+    line-height: normal;
+}
+
+.custom-period-input input[type="date"]::-webkit-datetime-edit {
+    min-width: 0;
+    padding: 0;
+}
+
+.custom-period-input input[type="date"]::-webkit-calendar-picker-indicator {
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
 }
 
 /* Ошибка */
@@ -599,27 +621,19 @@
     margin-top: 2px;
 }
 
+/* Кнопка отмены скрыта */
+
 .leaderboard-period-cancel {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: 1;
-    min-height: 39px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 9px;
-    color: #a1a1aa;
-    background: rgba(255, 255, 255, 0.045);
-    font-size: 12px;
-    font-weight: 500;
-    cursor: pointer;
+    display: none;
 }
 
 .custom-period-apply-inline {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    flex: 1.3;
-    min-height: 39px;
+    flex: 1;
+    width: 100%;
+    min-height: 44px;
     padding: 0 12px;
     border: 1px solid color-mix(
         in srgb,
@@ -633,7 +647,7 @@
         var(--accent, #6366f1) 85%,
         #000
     );
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
     white-space: nowrap;
     cursor: pointer;
@@ -670,8 +684,8 @@
 
     .leaderboard-period-trigger {
         min-height: 36px;
-        gap: 5px;
-        padding: 0 6px;
+        gap: 7px;
+        padding: 0 10px;
         font-size: 10px;
     }
 
@@ -691,7 +705,7 @@
     }
 
     .leaderboard-period-menu {
-        width: 260px;
+        padding: 11px;
     }
 }
 
@@ -705,8 +719,8 @@
     }
 
     .leaderboard-period-trigger {
-        gap: 4px;
-        padding: 0 5px;
+        gap: 6px;
+        padding: 0 9px;
         font-size: 9px;
     }
 
@@ -721,6 +735,7 @@
         font-size: 11px;
     }
 }
+
 /* ================= FIX: ПОЛЯ ВЫБОРА ДАТ ================= */
 
 #topLeaderboardPeriodStart,
@@ -728,12 +743,14 @@
 #leaderboardPeriodStart,
 #leaderboardPeriodEnd,
 .custom-period-input input {
-    display: block;
+    display: flex;
+    align-items: center;
     box-sizing: border-box !important;
     width: 100% !important;
     min-width: 0 !important;
     max-width: 100% !important;
-    height: 44px;
+    height: 56px;
+    min-height: 56px;
     padding: 0 12px;
     margin: 0;
     overflow: hidden;
@@ -747,7 +764,6 @@
     width: 100%;
     min-width: 0;
     max-width: 100%;
-    overflow: hidden;
 }
 
 .custom-period-input input[type="date"] {
@@ -756,7 +772,12 @@
 }
 
 .custom-period-input input[type="date"]::-webkit-date-and-time-value {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
     min-width: 0;
+    margin: 0;
     text-align: center;
 }
 
@@ -777,8 +798,8 @@
     #leaderboardPeriodStart,
     #leaderboardPeriodEnd,
     .custom-period-input input {
-        height: 44px;
-        min-height: 44px;
+        height: 56px;
+        min-height: 56px;
         padding: 0 10px;
         font-size: 14px;
     }

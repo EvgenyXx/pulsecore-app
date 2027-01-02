@@ -23,7 +23,7 @@ const CITY_CODES = {
 };
 
 const CITIES = [
-    { code: '', label: 'Все города' },
+    { code: '', label: 'Все' },
     { code: 'PITER', label: 'Питер', badge: 'SPB' },
     { code: 'ROSTOV', label: 'Ростов', badge: 'RND' },
     { code: 'ORENBURG', label: 'Оренбург', badge: 'ORB' },
@@ -90,7 +90,7 @@ window.selectCity = function(cityCode) {
 
     if (btnText) {
         const city = CITIES.find(c => c.code === cityCode);
-        btnText.textContent = city ? city.label : 'Все города';
+        btnText.textContent = city ? city.label : 'Все';
     }
 
     if (dropdown) {
@@ -844,7 +844,7 @@ export async function loadTopWeek(league) {
             </div>
             <p class="text-[11px] leading-relaxed text-zinc-400">
                 Пока период не установлен. Нажми «Выбрать даты» выше,
-                чтобы задать начало и окончание рейтинга.
+                чтобы задать начало и окончание периода.
             </p>
         </div>
 
