@@ -1,3 +1,4 @@
+
 export async function apiRequest(endpoint, options = {}) {
     const res = await fetch(endpoint, { credentials: 'same-origin', ...options });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -65,6 +66,18 @@ export const API = {
 
     getLeaderboardPeriod: () =>
         apiRequest('/api/player/leaderboard/period'),
+
+    saveLeaderboardPeriod: (start, end) =>
+        apiRequest('/api/player/leaderboard/period', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ start, end })
+        }),
+
+    deleteLeaderboardPeriod: () =>
+        apiRequest('/api/player/leaderboard/period', {
+            method: 'DELETE'
+        }),
 
     getSum: (params) => {
         const query = new URLSearchParams(params).toString();

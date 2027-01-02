@@ -36,6 +36,9 @@ let activeDetailId = null;
 let isCityFetched = false;
 let isCityDropdownOpen = false;
 let leaderboardPeriodLoadError = false;
+let leaderboardPeriodSaving = false;
+let isLeaderboardPeriodMenuOpen = false;
+let isLeaderboardPeriodEditing = false;
 
 window.toggleCityDropdown = function(event) {
     if (event) event.stopPropagation();
@@ -130,9 +133,339 @@ window.toggleTopInfoSheet = function() {
     }
 };
 
-window.openLeaderboardPeriodSettings = function() {
-    navigate('profile');
-    showSettingsPage('account');
+function showLeaderboardPeriodError(message) {
+    const error = document.getElementById('leaderboardPeriodError');
+
+    if (!error) return;
+
+    error.textContent = message;
+    error.classList.remove('hidden');
+}
+
+function clearLeaderboardPeriodError() {
+    const error = document.getElementById('leaderboardPeriodError');
+
+    if (!error) return;
+
+    error.textContent = '';
+    error.classList.add('hidden');
+}
+
+function setLeaderboardPeriodButtonsDisabled(disabled) {
+    const applyButton = document.getElementById('applyLeaderboardPeriodBtn');
+    const editButton = document.getElementById('editLeaderboardPeriodBtn');
+    const deleteButton = document.getElementById('deleteLeaderboardPeriodBtn');
+    const cancelButton = document.getElementById('cancelLeaderboardPeriodBtn');
+    const triggerButton = document.getElementById('leaderboardPeriodTrigger');
+
+    if (applyButton) applyButton.disabled = disabled;
+    if (editButton) editButton.disabled = disabled;
+    if (deleteButton) deleteButton.disabled = disabled;
+    if (cancelButton) cancelButton.disabled = disabled;
+    if (triggerButton) triggerButton.disabled = disabled;
+}
+
+function updateCustomPeriodHint() {
+    const hint = document.getElementById('customLeaderboardPeriodHint');
+
+    if (!hint) return;
+
+    const hasPeriod = Boolean(
+        state.leaderboardPeriodStart &&
+        state.leaderboardPeriodEnd
+    );
+
+    const shouldShow =
+        state.currentPeriod === 'custom' &&
+        !hasPeriod &&
+        !leaderboardPeriodLoadError;
+
+    hint.classList.toggle('hidden', !shouldShow);
+}
+
+function updateCustomPeriodPanel() {
+    const wrapper = document.getElementById('customLeaderboardPeriod');
+    const trigger = document.getElementById('leaderboardPeriodTrigger');
+    const triggerLabel = document.getElementById('leaderboardPeriodTriggerLabel');
+    const menu = document.getElementById('leaderboardPeriodMenu');
+    const summaryActions = document.getElementById('leaderboardPeriodActions');
+    const fields = document.getElementById('customLeaderboardPeriodFields');
+    const startInput = document.getElementById('topLeaderboardPeriodStart');
+    const endInput = document.getElementById('topLeaderboardPeriodEnd');
+
+    if (!wrapper || !trigger || !triggerLabel || !menu) return;
+
+    const isCustom = state.currentPeriod === 'custom';
+    const hasPeriod = Boolean(
+        state.leaderboardPeriodStart &&
+        state.leaderboardPeriodEnd
+    );
+
+    wrapper.classList.toggle('hidden', !isCustom);
+
+    if (!isCustom) {
+        menu.classList.add('hidden');
+        isLeaderboardPeriodMenuOpen = false;
+        isLeaderboardPeriodEditing = false;
+        return;
+    }
+
+    triggerLabel.textContent = hasPeriod
+        ? getLeaderboardPeriodLabel()
+        : 'Выбрать даты';
+
+    trigger.classList.toggle('has-period', hasPeriod);
+    trigger.setAttribute('aria-expanded', String(isLeaderboardPeriodMenuOpen));
+
+    menu.classList.toggle('hidden', !isLeaderboardPeriodMenuOpen);
+
+    if (summaryActions) {
+        summaryActions.classList.toggle(
+            'hidden',
+            !hasPeriod || isLeaderboardPeriodEditing
+        );
+    }
+
+    if (fields) {
+        fields.classList.toggle(
+            'hidden',
+            hasPeriod && !isLeaderboardPeriodEditing
+        );
+    }
+
+    if (startInput && !isLeaderboardPeriodEditing) {
+        startInput.value = state.leaderboardPeriodStart || '';
+    }
+
+    if (endInput && !isLeaderboardPeriodEditing) {
+        endInput.value = state.leaderboardPeriodEnd || '';
+    }
+
+    const menuTitle = document.getElementById('leaderboardPeriodMenuTitle');
+
+    if (menuTitle) {
+        if (!hasPeriod) {
+            menuTitle.textContent = 'Выбери диапазон дат';
+        } else if (isLeaderboardPeriodEditing) {
+            menuTitle.textContent = 'Изменить период';
+        } else {
+            menuTitle.textContent = 'Период рейтинга';
+        }
+    }
+
+    clearLeaderboardPeriodError();
+}
+
+window.toggleLeaderboardPeriodMenu = function(event) {
+    if (event) event.stopPropagation();
+
+    if (state.currentPeriod !== 'custom') return;
+
+    isLeaderboardPeriodMenuOpen = !isLeaderboardPeriodMenuOpen;
+
+    if (isLeaderboardPeriodMenuOpen) {
+        isLeaderboardPeriodEditing = !(
+            state.leaderboardPeriodStart &&
+            state.leaderboardPeriodEnd
+        );
+    } else {
+        isLeaderboardPeriodEditing = false;
+    }
+
+    updateCustomPeriodPanel();
+
+    if (isLeaderboardPeriodMenuOpen) {
+        setTimeout(() => {
+            window.addEventListener(
+                'click',
+                closeLeaderboardPeriodMenuOnClickOutside
+            );
+        }, 10);
+    } else {
+        window.removeEventListener(
+            'click',
+            closeLeaderboardPeriodMenuOnClickOutside
+        );
+    }
+};
+
+function closeLeaderboardPeriodMenuOnClickOutside(event) {
+    const wrapper = document.getElementById('customLeaderboardPeriod');
+
+    if (wrapper && !wrapper.contains(event.target)) {
+        isLeaderboardPeriodMenuOpen = false;
+        isLeaderboardPeriodEditing = false;
+
+        updateCustomPeriodPanel();
+
+        window.removeEventListener(
+            'click',
+            closeLeaderboardPeriodMenuOnClickOutside
+        );
+    }
+}
+
+window.editLeaderboardPeriod = function(event) {
+    if (event) event.stopPropagation();
+
+    const startInput = document.getElementById('topLeaderboardPeriodStart');
+    const endInput = document.getElementById('topLeaderboardPeriodEnd');
+
+    if (!startInput || !endInput) return;
+
+    isLeaderboardPeriodEditing = true;
+    isLeaderboardPeriodMenuOpen = true;
+
+    startInput.value = state.leaderboardPeriodStart || '';
+    endInput.value = state.leaderboardPeriodEnd || '';
+
+    updateCustomPeriodPanel();
+
+    startInput.focus();
+};
+
+window.cancelLeaderboardPeriodEdit = function(event) {
+    if (event) event.stopPropagation();
+
+    isLeaderboardPeriodEditing = false;
+
+    if (!state.leaderboardPeriodStart || !state.leaderboardPeriodEnd) {
+        isLeaderboardPeriodMenuOpen = false;
+        window.removeEventListener(
+            'click',
+            closeLeaderboardPeriodMenuOnClickOutside
+        );
+    }
+
+    updateCustomPeriodPanel();
+};
+
+window.saveLeaderboardPeriod = async function(event) {
+    if (event) event.stopPropagation();
+
+    if (leaderboardPeriodSaving) return;
+
+    const startInput = document.getElementById('topLeaderboardPeriodStart');
+    const endInput = document.getElementById('topLeaderboardPeriodEnd');
+
+    if (!startInput || !endInput) return;
+
+    const start = startInput.value;
+    const end = endInput.value;
+
+    if (!start || !end) {
+        showLeaderboardPeriodError('Укажи дату начала и окончания');
+        return;
+    }
+
+    if (start > end) {
+        showLeaderboardPeriodError(
+            'Дата начала не может быть позже даты окончания'
+        );
+        return;
+    }
+
+    leaderboardPeriodSaving = true;
+    setLeaderboardPeriodButtonsDisabled(true);
+
+    const applyButton = document.getElementById('applyLeaderboardPeriodBtn');
+
+    if (applyButton) {
+        applyButton.textContent = 'Сохранение...';
+    }
+
+    clearLeaderboardPeriodError();
+
+    try {
+        await API.saveLeaderboardPeriod(start, end);
+
+        state.leaderboardPeriodStart = start;
+        state.leaderboardPeriodEnd = end;
+
+        leaderboardPeriodLoadError = false;
+        state.currentPeriod = 'custom';
+
+        isLeaderboardPeriodEditing = false;
+        isLeaderboardPeriodMenuOpen = false;
+
+        window.removeEventListener(
+            'click',
+            closeLeaderboardPeriodMenuOnClickOutside
+        );
+
+        activeDetailId = null;
+        isExpanded = false;
+
+        updatePeriodSwitcher();
+
+        await refreshTopListOnly(state.currentLeague);
+    } catch (e) {
+        console.error('Не удалось сохранить пользовательский период:', e);
+        showLeaderboardPeriodError(
+            'Не удалось сохранить период. Попробуй ещё раз.'
+        );
+    } finally {
+        leaderboardPeriodSaving = false;
+        setLeaderboardPeriodButtonsDisabled(false);
+
+        if (applyButton) {
+            applyButton.textContent = 'Применить';
+        }
+    }
+};
+
+window.deleteLeaderboardPeriod = async function(event) {
+    if (event) event.stopPropagation();
+
+    if (leaderboardPeriodSaving) return;
+
+    const deleteButton = document.getElementById('deleteLeaderboardPeriodBtn');
+
+    if (!deleteButton) return;
+
+    leaderboardPeriodSaving = true;
+    setLeaderboardPeriodButtonsDisabled(true);
+    deleteButton.textContent = 'Удаление...';
+
+    clearLeaderboardPeriodError();
+
+    try {
+        await API.deleteLeaderboardPeriod();
+
+        state.leaderboardPeriodStart = '';
+        state.leaderboardPeriodEnd = '';
+
+        leaderboardPeriodLoadError = false;
+        state.currentPeriod = 'custom';
+
+        isLeaderboardPeriodEditing = true;
+        isLeaderboardPeriodMenuOpen = true;
+
+        activeDetailId = null;
+        isExpanded = false;
+
+        const startInput = document.getElementById('topLeaderboardPeriodStart');
+        const endInput = document.getElementById('topLeaderboardPeriodEnd');
+
+        if (startInput) startInput.value = '';
+        if (endInput) endInput.value = '';
+
+        updatePeriodSwitcher();
+
+        await refreshTopListOnly(state.currentLeague);
+    } catch (e) {
+        console.error('Не удалось удалить пользовательский период:', e);
+        showLeaderboardPeriodError(
+            'Не удалось удалить период. Попробуй ещё раз.'
+        );
+    } finally {
+        leaderboardPeriodSaving = false;
+        setLeaderboardPeriodButtonsDisabled(false);
+
+        if (deleteButton) {
+            deleteButton.textContent = 'Удалить';
+        }
+    }
 };
 
 function getLeagueBadge(league) {
@@ -209,6 +542,9 @@ function updatePeriodSwitcher() {
     if (activePill) {
         activePill.classList.add('active');
     }
+
+    updateCustomPeriodPanel();
+    updateCustomPeriodHint();
 }
 
 async function loadSavedLeaderboardPeriod() {
@@ -282,8 +618,8 @@ export async function loadTopWeek(league) {
     }
 
     let html = `
-        <div class="flex items-center justify-between mb-5">
-            <div class="flex items-center gap-2">
+        <div class="top-header-row">
+            <div class="top-header-info">
                 <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400/20 to-amber-600/10 flex items-center justify-center flex-shrink-0">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
                          stroke="#fbbf24" stroke-width="2">
@@ -294,6 +630,124 @@ export async function loadTopWeek(league) {
                 <button onclick="toggleTopInfoSheet()"
                         class="flex items-center justify-center w-5 h-5 rounded-full bg-white/10 hover:bg-white/20 text-zinc-400 hover:text-white transition-colors text-[10px] font-bold ml-1"
                         aria-label="Информация">?</button>
+            </div>
+
+            <div id="customLeaderboardPeriod"
+                 class="custom-leaderboard-period hidden">
+
+                <button id="leaderboardPeriodTrigger"
+                        type="button"
+                        class="leaderboard-period-trigger"
+                        onclick="toggleLeaderboardPeriodMenu(event)"
+                        aria-haspopup="true"
+                        aria-expanded="false">
+                    <svg class="leaderboard-period-trigger-icon"
+                         viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="1.8"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="5" width="18" height="16" rx="2"/>
+                        <path d="M16 3v4M8 3v4M3 11h18"/>
+                    </svg>
+
+                    <span id="leaderboardPeriodTriggerLabel">
+                        Выбрать даты
+                    </span>
+
+                    <svg class="leaderboard-period-trigger-chevron"
+                         viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="6 9 12 15 18 9"/>
+                    </svg>
+                </button>
+
+                <div id="leaderboardPeriodMenu"
+                     class="leaderboard-period-menu hidden">
+
+                    <div class="leaderboard-period-menu-header">
+                        <span id="leaderboardPeriodMenuTitle">
+                            Выбери диапазон дат
+                        </span>
+
+                        <button type="button"
+                                class="leaderboard-period-menu-close"
+                                onclick="toggleLeaderboardPeriodMenu(event)"
+                                aria-label="Закрыть">
+                            <svg viewBox="0 0 24 24" fill="none"
+                                 stroke="currentColor" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m18 6-12 12M6 6l12 12"/>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div id="leaderboardPeriodActions"
+                         class="leaderboard-period-actions hidden">
+
+                        <button id="editLeaderboardPeriodBtn"
+                                type="button"
+                                class="leaderboard-period-menu-action"
+                                onclick="editLeaderboardPeriod(event)">
+                            <svg viewBox="0 0 24 24" fill="none"
+                                 stroke="currentColor" stroke-width="1.8"
+                                 stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 20h9"/>
+                                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/>
+                            </svg>
+                            Изменить даты
+                        </button>
+
+                        <button id="deleteLeaderboardPeriodBtn"
+                                type="button"
+                                class="leaderboard-period-menu-action danger"
+                                onclick="deleteLeaderboardPeriod(event)">
+                            <svg viewBox="0 0 24 24" fill="none"
+                                 stroke="currentColor" stroke-width="1.8"
+                                 stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 6h18"/>
+                                <path d="M8 6V4h8v2"/>
+                                <path d="m19 6-1 14H6L5 6"/>
+                                <path d="M10 11v5M14 11v5"/>
+                            </svg>
+                            Удалить период
+                        </button>
+                    </div>
+
+                    <div id="customLeaderboardPeriodFields"
+                         class="custom-leaderboard-period-fields">
+
+                        <div class="custom-period-input">
+                            <label for="topLeaderboardPeriodStart">Начало</label>
+                            <input id="topLeaderboardPeriodStart"
+                                   type="date">
+                        </div>
+
+                        <div class="custom-period-input">
+                            <label for="topLeaderboardPeriodEnd">Окончание</label>
+                            <input id="topLeaderboardPeriodEnd"
+                                   type="date">
+                        </div>
+
+                        <p id="leaderboardPeriodError"
+                           class="custom-leaderboard-period-error hidden"></p>
+
+                        <div class="leaderboard-period-form-actions">
+                            <button id="cancelLeaderboardPeriodBtn"
+                                    type="button"
+                                    class="leaderboard-period-cancel"
+                                    onclick="cancelLeaderboardPeriodEdit(event)">
+                                Отмена
+                            </button>
+
+                            <button id="applyLeaderboardPeriodBtn"
+                                    type="button"
+                                    class="custom-period-apply-inline"
+                                    onclick="saveLeaderboardPeriod(event)">
+                                Применить
+                            </button>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <div class="relative" id="cityDropdownContainer">
@@ -333,7 +787,7 @@ export async function loadTopWeek(league) {
             </div>
         </div>
 
-        <div class="period-switcher mb-3">
+        <div class="period-switcher mb-1">
             <div class="period-slider"></div>
 
             <span class="period-pill"
@@ -350,7 +804,7 @@ export async function loadTopWeek(league) {
 
             <span class="period-pill period-pill-custom"
                   data-period="custom"
-                  onclick="switchPeriod('custom')">Мой период</span>
+                  onclick="switchPeriod('custom')">Свой</span>
         </div>
 
         <div class="league-switcher mb-5">
@@ -374,6 +828,26 @@ export async function loadTopWeek(league) {
     html += '</div>';
 
     html += `
+        <div id="customLeaderboardPeriodHint"
+             class="hidden mt-3 mb-5 rounded-xl border border-cyan-400/20 bg-cyan-400/[0.06] px-3 py-3 text-center">
+            <div class="flex items-center justify-center gap-2 mb-1">
+                <svg class="w-4 h-4 text-cyan-300 flex-shrink-0"
+                     viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.8"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="5" width="18" height="16" rx="2"/>
+                    <path d="M16 3v4M8 3v4M3 11h18"/>
+                </svg>
+                <span class="text-[13px] font-semibold text-zinc-200">
+                    Здесь можно установить свои даты
+                </span>
+            </div>
+            <p class="text-[11px] leading-relaxed text-zinc-400">
+                Пока период не установлен. Нажми «Выбрать даты» выше,
+                чтобы задать начало и окончание рейтинга.
+            </p>
+        </div>
+
         <div id="topWeekWrapper" class="top-list-wrapper">
             <div id="topWeekList" class="top-list-container"></div>
         </div>
@@ -402,6 +876,8 @@ export async function loadTopWeek(league) {
 
     isExpanded = false;
     activeDetailId = null;
+    isLeaderboardPeriodMenuOpen = false;
+    isLeaderboardPeriodEditing = false;
 
     updatePeriodSwitcher();
 
@@ -444,6 +920,16 @@ export function switchPeriod(period) {
     activeDetailId = null;
     isExpanded = false;
 
+    if (period !== 'custom') {
+        isLeaderboardPeriodMenuOpen = false;
+        isLeaderboardPeriodEditing = false;
+
+        window.removeEventListener(
+            'click',
+            closeLeaderboardPeriodMenuOnClickOutside
+        );
+    }
+
     updatePeriodSwitcher();
 
     refreshTopListOnly(state.currentLeague);
@@ -463,15 +949,6 @@ async function refreshTopListOnly(league) {
     if (period === 'CUSTOM' && leaderboardPeriodLoadError) {
         container.innerHTML = `
             <div class="custom-period-empty">
-                <div class="custom-period-empty-icon">
-                    <svg viewBox="0 0 24 24" fill="none"
-                         stroke="currentColor" stroke-width="1.7"
-                         stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="5" width="18" height="16" rx="2"/>
-                        <path d="M16 3v4M8 3v4M3 11h18"/>
-                    </svg>
-                </div>
-
                 <p>Не удалось загрузить период</p>
                 <span>Попробуй обновить страницу</span>
             </div>`;
@@ -488,29 +965,7 @@ async function refreshTopListOnly(league) {
     if (period === 'CUSTOM' &&
         (!state.leaderboardPeriodStart || !state.leaderboardPeriodEnd)) {
 
-        container.innerHTML = `
-            <div class="custom-period-empty">
-                <div class="custom-period-empty-icon">
-                    <svg viewBox="0 0 24 24" fill="none"
-                         stroke="currentColor" stroke-width="1.7"
-                         stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="5" width="18" height="16" rx="2"/>
-                        <path d="M16 3v4M8 3v4M3 11h18"/>
-                    </svg>
-                </div>
-
-                <p>Период ещё не настроен</p>
-                <span>Укажи даты начала и окончания в настройках аккаунта</span>
-
-                <button
-                    type="button"
-                    onclick="openLeaderboardPeriodSettings()"
-                    class="mt-4 px-5 py-2.5 rounded-xl text-sm font-semibold text-white
-                           bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700
-                           transition-colors shadow-lg shadow-indigo-500/20">
-                    Настроить период
-                </button>
-            </div>`;
+        container.innerHTML = '';
 
         if (toggleWrapper) toggleWrapper.classList.add('hidden');
         if (myPosBlock) myPosBlock.classList.add('hidden');

@@ -313,3 +313,473 @@
         border-radius: 8px;
     }
 }
+/* ================= КНОПКА СОБСТВЕННОГО ПЕРИОДА ================= */
+
+.top-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-width: 0;
+    margin-bottom: 20px;
+}
+
+.top-header-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.custom-leaderboard-period {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    min-width: 0;
+}
+
+.custom-leaderboard-period.hidden {
+    display: none;
+}
+
+/* Кнопка с диапазоном */
+
+.leaderboard-period-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: 100%;
+    min-width: 0;
+    min-height: 38px;
+    padding: 0 10px;
+    border: 1px solid rgba(45, 212, 191, 0.2);
+    border-radius: 11px;
+    color: #d4d4d8;
+    background: rgba(255, 255, 255, 0.055);
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.leaderboard-period-trigger:hover {
+    background: rgba(45, 212, 191, 0.09);
+    border-color: rgba(45, 212, 191, 0.4);
+}
+
+.leaderboard-period-trigger.has-period {
+    color: #a5f3fc;
+    border-color: rgba(45, 212, 191, 0.35);
+    background: rgba(45, 212, 191, 0.09);
+}
+
+.leaderboard-period-trigger:active {
+    transform: scale(0.97);
+}
+
+.leaderboard-period-trigger:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.leaderboard-period-trigger-icon {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    color: #67e8f9;
+}
+
+.leaderboard-period-trigger-chevron {
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+    color: #71717a;
+    transition: transform 0.2s ease;
+}
+
+.leaderboard-period-trigger[aria-expanded="true"]
+.leaderboard-period-trigger-chevron {
+    transform: rotate(180deg);
+}
+
+/* Выпадающее меню */
+
+.leaderboard-period-menu {
+    position: absolute;
+    z-index: 120;
+    top: calc(100% + 9px);
+    left: 50%;
+    width: 270px;
+    max-width: calc(100vw - 32px);
+    padding: 13px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 15px;
+    background: #172432;
+    box-shadow:
+        0 12px 35px rgba(0, 0, 0, 0.4),
+        0 0 18px rgba(45, 212, 191, 0.06);
+    transform: translateX(-50%);
+    animation: leaderboardPeriodMenuIn 0.18s ease-out;
+}
+
+.leaderboard-period-menu.hidden {
+    display: none;
+}
+
+@keyframes leaderboardPeriodMenuIn {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+}
+
+.leaderboard-period-menu-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+    color: #f4f4f5;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.leaderboard-period-menu-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 27px;
+    height: 27px;
+    border: 0;
+    border-radius: 8px;
+    color: #a1a1aa;
+    background: rgba(255, 255, 255, 0.06);
+    cursor: pointer;
+}
+
+.leaderboard-period-menu-close svg {
+    width: 15px;
+    height: 15px;
+}
+
+/* Действия с сохранённым периодом */
+
+.leaderboard-period-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.leaderboard-period-actions.hidden {
+    display: none;
+}
+
+.leaderboard-period-menu-action {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 42px;
+    padding: 0 11px;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 10px;
+    color: #e4e4e7;
+    background: rgba(255, 255, 255, 0.045);
+    font-size: 12px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.leaderboard-period-menu-action:hover {
+    background: rgba(255, 255, 255, 0.09);
+}
+
+.leaderboard-period-menu-action svg {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+    color: #a5b4fc;
+}
+
+.leaderboard-period-menu-action.danger {
+    color: #fca5a5;
+}
+
+.leaderboard-period-menu-action.danger svg {
+    color: #f87171;
+}
+
+.leaderboard-period-menu-action:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* Поля дат */
+
+.custom-leaderboard-period-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.custom-leaderboard-period-fields.hidden {
+    display: none;
+}
+
+.custom-period-input {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.custom-period-input label {
+    padding-left: 2px;
+    color: #a1a1aa;
+    font-size: 11px;
+}
+
+.custom-period-input input {
+    width: 100%;
+    min-width: 0;
+    height: 40px;
+    padding: 0 10px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 9px;
+    outline: none;
+    color: #f4f4f5;
+    color-scheme: dark;
+    background: rgba(0, 0, 0, 0.2);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    box-sizing: border-box;
+}
+
+.custom-period-input input:focus {
+    border-color: var(--accent, #6366f1);
+    background: rgba(99, 102, 241, 0.08);
+}
+
+/* Ошибка */
+
+.custom-leaderboard-period-error {
+    margin: -2px 0 0;
+    color: #f87171;
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.custom-leaderboard-period-error.hidden {
+    display: none;
+}
+
+/* Кнопки формы */
+
+.leaderboard-period-form-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 2px;
+}
+
+.leaderboard-period-cancel {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    min-height: 39px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 9px;
+    color: #a1a1aa;
+    background: rgba(255, 255, 255, 0.045);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.custom-period-apply-inline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1.3;
+    min-height: 39px;
+    padding: 0 12px;
+    border: 1px solid color-mix(
+        in srgb,
+        var(--accent, #6366f1) 55%,
+        transparent
+    );
+    border-radius: 9px;
+    color: #fff;
+    background: color-mix(
+        in srgb,
+        var(--accent, #6366f1) 85%,
+        #000
+    );
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.custom-period-apply-inline:active {
+    transform: scale(0.97);
+}
+
+.custom-period-apply-inline:disabled,
+.leaderboard-period-cancel:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ================= АДАПТИВ ================= */
+
+@media (max-width: 640px) {
+    .top-header-row {
+        flex-wrap: nowrap;
+        gap: 7px;
+    }
+
+    .top-header-info {
+        gap: 6px;
+        flex-shrink: 0;
+    }
+
+    .custom-leaderboard-period {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .leaderboard-period-trigger {
+        min-height: 36px;
+        gap: 5px;
+        padding: 0 6px;
+        font-size: 10px;
+    }
+
+    .leaderboard-period-trigger-icon {
+        width: 14px;
+        height: 14px;
+    }
+
+    .leaderboard-period-trigger-chevron {
+        width: 10px;
+        height: 10px;
+    }
+
+    #cityDropdownContainer {
+        flex-shrink: 0;
+        margin-left: 0;
+    }
+
+    .leaderboard-period-menu {
+        width: 260px;
+    }
+}
+
+@media (max-width: 380px) {
+    .top-header-row {
+        gap: 5px;
+    }
+
+    .top-header-info {
+        gap: 4px;
+    }
+
+    .leaderboard-period-trigger {
+        gap: 4px;
+        padding: 0 5px;
+        font-size: 9px;
+    }
+
+    .leaderboard-period-trigger-icon {
+        width: 13px;
+        height: 13px;
+    }
+
+    .city-selector-btn {
+        gap: 5px;
+        padding: 6px 8px;
+        font-size: 11px;
+    }
+}
+/* ================= FIX: ПОЛЯ ВЫБОРА ДАТ ================= */
+
+#topLeaderboardPeriodStart,
+#topLeaderboardPeriodEnd,
+#leaderboardPeriodStart,
+#leaderboardPeriodEnd,
+.custom-period-input input {
+    display: block;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: 44px;
+    padding: 0 12px;
+    margin: 0;
+    overflow: hidden;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: normal;
+}
+
+.custom-period-input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+}
+
+.custom-period-input input[type="date"] {
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.custom-period-input input[type="date"]::-webkit-date-and-time-value {
+    min-width: 0;
+    text-align: center;
+}
+
+.custom-period-input input[type="date"]::-webkit-datetime-edit {
+    min-width: 0;
+    padding: 0;
+}
+
+.custom-period-input input[type="date"]::-webkit-calendar-picker-indicator {
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+}
+
+@media (max-width: 640px) {
+    #topLeaderboardPeriodStart,
+    #topLeaderboardPeriodEnd,
+    #leaderboardPeriodStart,
+    #leaderboardPeriodEnd,
+    .custom-period-input input {
+        height: 44px;
+        min-height: 44px;
+        padding: 0 10px;
+        font-size: 14px;
+    }
+}

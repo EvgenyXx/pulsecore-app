@@ -367,7 +367,7 @@
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                      stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <circle cx="12" cy="12" r="3"/>
-                                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-.33-1.82V9a1.65 1.65 0 0 0 1.51-1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 1-.33-1.82 1.65 1.65 0 0 1-1-1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-.33-1.82V9a1.65 1.65 0 0 0 1.51-1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
                                 </svg>
                             </button>
                         </div>
@@ -830,69 +830,6 @@
                         </div>
                     </div>
                 </div>
-
-                <div class="widget-card rounded-2xl p-4 mb-3">
-                    <div class="flex items-center gap-3 mb-3">
-                        <div class="w-9 h-9 rounded-lg bg-indigo-500/10 flex items-center justify-center flex-shrink-0">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-                                 stroke="#818cf8" stroke-width="2"
-                                 stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="3" y="4" width="18" height="17" rx="2"/>
-                                <path d="M16 2v4M8 2v4M3 10h18"/>
-                            </svg>
-                        </div>
-                        <div>
-                            <h3 class="font-semibold text-white text-sm">Период рейтинга</h3>
-                            <p class="text-xs text-zinc-500">
-                                Выберите даты для своего периода в рейтинге
-                            </p>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label for="leaderboardPeriodStart"
-                                   class="block text-xs text-zinc-400 mb-1.5">
-                                Начало
-                            </label>
-                            <input
-                                    id="leaderboardPeriodStart"
-                                    type="date"
-                                    class="input-field w-full"
-                            >
-                        </div>
-
-                        <div>
-                            <label for="leaderboardPeriodEnd"
-                                   class="block text-xs text-zinc-400 mb-1.5">
-                                Окончание
-                            </label>
-                            <input
-                                    id="leaderboardPeriodEnd"
-                                    type="date"
-                                    class="input-field w-full"
-                            >
-                        </div>
-                    </div>
-
-                    <p id="leaderboardPeriodStatus" class="text-xs text-zinc-500 mt-2">
-                        Загрузка...
-                    </p>
-
-                    <button
-                            id="saveLeaderboardPeriodBtn"
-                            onclick="saveLeaderboardPeriod()"
-                            class="btn-indigo w-full mt-3">
-                        Сохранить период
-                    </button>
-
-                    <button
-                            id="deleteLeaderboardPeriodBtn"
-                            onclick="deleteLeaderboardPeriod()"
-                            class="btn-outline w-full mt-2">
-                        Удалить период
-                    </button>
-                </div>
             </div>
 
             <div id="settings-subscription" style="display: none;">
@@ -1118,7 +1055,6 @@
                     </div>
                 </div>
 
-
                 <!-- Блок 3 -->
                 <div style="margin-bottom: 24px;">
                     <div style="color: #ffffff; font-weight: 600; font-size: 15px; margin-bottom: 6px;">Топ-5 и
@@ -1138,20 +1074,20 @@
                         места.
                     </div>
                     <div>Проценты рядом с (Средний чек). Показывает то, на сколько ваша средняя больше или меньше за
-                        выбранный период относительно средней вашей лиги
-                        <div>
-                        </div>
+                        выбранный период относительно средней вашей лиги.
                     </div>
                 </div>
-
-                <div class="report-backdrop" id="reportBackdrop" onclick="closeScheduledReports()"></div>
-                <div class="report-dropdown" id="reportDropdown">
-                    <div class="report-dropdown-handle"></div>
-                    <div id="reportSheetContent"></div>
-                </div>
-
             </div>
+        </div>
+    </div>
 
-            <script type="module" src="/js/boot.js"></script>
+    <div class="report-backdrop" id="reportBackdrop" onclick="closeScheduledReports()"></div>
+    <div class="report-dropdown" id="reportDropdown">
+        <div class="report-dropdown-handle"></div>
+        <div id="reportSheetContent"></div>
+    </div>
+
+    <script type="module" src="/js/boot.js"></script>
+</div>
 </body>
 </html>

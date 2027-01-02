@@ -4,9 +4,6 @@ import { capitalizeName } from './core/utils.js';
 import {
     loadNotificationState,
     loadPushState,
-    loadLeaderboardPeriod,
-    saveLeaderboardPeriod,
-    deleteLeaderboardPeriod,
     toggleNotifications,
     togglePush,
     togglePasswordVisibility,
@@ -24,8 +21,6 @@ window.showPasswordForm = showPasswordForm;
 window.checkOldPassword = checkOldPassword;
 window.changePassword = changePassword;
 window.saveEmail = saveEmail;
-window.saveLeaderboardPeriod = saveLeaderboardPeriod;
-window.deleteLeaderboardPeriod = deleteLeaderboardPeriod;
 window.logout = logout;
 
 async function init() {
@@ -61,8 +56,7 @@ async function init() {
 
         await Promise.all([
             loadNotificationState(),
-            loadPushState(),
-            loadLeaderboardPeriod()
+            loadPushState()
         ]);
 
         try {

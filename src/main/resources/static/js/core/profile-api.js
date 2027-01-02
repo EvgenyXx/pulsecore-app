@@ -31,20 +31,6 @@ export const ProfileAPI = {
 
     getSubscription: () => apiRequest('/player/subscription'),
 
-    getLeaderboardPeriod: () => apiRequest('/player/leaderboard/period'),
-
-    saveLeaderboardPeriod: (start, end) => apiRequest('/player/leaderboard/period', {
-        method: 'PUT',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ start, end })
-    }),
-
-    deleteLeaderboardPeriod: () => apiRequest('/player/leaderboard/period', {
-        method: 'DELETE'
-    }),
-
     verifyPassword: (password) => apiRequest('/player/verify-password', {
         method: 'POST',
         headers: {
