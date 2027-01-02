@@ -6,9 +6,16 @@ export async function apiRequest(endpoint, options = {}) {
 
 export const API = {
     getMe: () => apiRequest('/api/player/me'),
-    logout: () => fetch('/api/player/logout', { method: 'POST', credentials: 'same-origin' }),
+
+    logout: () => fetch('/api/player/logout', {
+        method: 'POST',
+        credentials: 'same-origin'
+    }),
+
     getDashboard: (playerId) => apiRequest(`/api/tournament/${playerId}/dashboard`),
+
     getHalls: () => apiRequest('/api/player/halls'),
+
     saveHalls: (hallsStr) => fetch('/api/player/halls', {
         method: 'PUT',
         credentials: 'same-origin',
@@ -26,33 +33,38 @@ export const API = {
         return res;
     }),
 
-    getMyLineups: (date, page = 0, size = 7) => apiRequest(`/api/tournament/my?date=${date}&page=${page}&size=${size}`),
+    getMyLineups: (date, page = 0, size = 7) =>
+        apiRequest(`/api/tournament/my?date=${date}&page=${page}&size=${size}`),
 
-    getAllLineups: (date) => apiRequest(`/api/tournament/all?date=${date}`),
+    getAllLineups: (date) =>
+        apiRequest(`/api/tournament/all?date=${date}`),
 
     getTop: (period, league, city) => {
-        let url = league ? `/api/tournament/top/${period}/${league}` : `/api/tournament/top/${period}`;
+        let url = league
+            ? `/api/tournament/top/${period}/${encodeURIComponent(league)}`
+            : `/api/tournament/top/${period}`;
+
         if (city) {
-            url += `?city=${city}`;
+            url += `?city=${encodeURIComponent(city)}`;
         }
+
         return apiRequest(url);
     },
 
-    getTopCustom: (start, end, league, city) => {
-        const params = new URLSearchParams({ start, end });
+    getTopCustom: (league, city) => {
+        let url = league
+            ? `/api/tournament/top/CUSTOM/${encodeURIComponent(league)}`
+            : '/api/tournament/top/CUSTOM';
 
         if (city) {
-            params.append('city', city);
+            url += `?city=${encodeURIComponent(city)}`;
         }
 
-        const endpoint = league
-            ? `/api/tournament/top/CUSTOM/${encodeURIComponent(league)}?${params}`
-            : `/api/tournament/top/CUSTOM?${params}`;
-
-        return apiRequest(endpoint);
+        return apiRequest(url);
     },
 
-    getLeaderboardPeriod: () => apiRequest('/api/player/leaderboard/period'),
+    getLeaderboardPeriod: () =>
+        apiRequest('/api/player/leaderboard/period'),
 
     getSum: (params) => {
         const query = new URLSearchParams(params).toString();
@@ -66,7 +78,9 @@ export const API = {
         body: JSON.stringify({ amount, bonus })
     }),
 
-    getVapidKey: () => fetch('/api/push/vapid-public-key', { headers: { 'Accept': 'text/plain' } }).then(r => r.text()),
+    getVapidKey: () => fetch('/api/push/vapid-public-key', {
+        headers: { 'Accept': 'text/plain' }
+    }).then(r => r.text()),
 
     subscribePush: (data) => fetch('/api/push/subscribe', {
         method: 'POST',

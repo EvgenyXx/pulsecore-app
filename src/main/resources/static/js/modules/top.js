@@ -350,7 +350,7 @@ export async function loadTopWeek(league) {
 
             <span class="period-pill period-pill-custom"
                   data-period="custom"
-                  onclick="switchPeriod('custom')">Период</span>
+                  onclick="switchPeriod('custom')">Мой период</span>
         </div>
 
         <div class="league-switcher mb-5">
@@ -554,8 +554,6 @@ async function refreshTopListOnly(league) {
 
         if (period === 'CUSTOM') {
             data = await API.getTopCustom(
-                state.leaderboardPeriodStart,
-                state.leaderboardPeriodEnd,
                 league,
                 state.currentCity || null
             );

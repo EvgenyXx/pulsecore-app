@@ -1,7 +1,7 @@
 package ru.pulsecore.app.shared.api.player;
 
 
-import ru.pulsecore.app.player.api.dto.response.SubscriptionInfoDto;
+
 import ru.pulsecore.app.shared.dto.response.PlayerData;
 
 
@@ -14,10 +14,6 @@ public interface PlayerTournamentClient {
     PlayerData getPlayerById(UUID playerId);
 
     List<PlayerData> searchByName(String query);
-
-
-
-    SubscriptionInfoDto getSubscriptionInfo(UUID playerId);
 
     List<PlayerData> getPlayerDataByIds(Set<UUID> playerIds);
 

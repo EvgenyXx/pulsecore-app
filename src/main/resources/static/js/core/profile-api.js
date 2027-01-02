@@ -41,6 +41,10 @@ export const ProfileAPI = {
         body: JSON.stringify({ start, end })
     }),
 
+    deleteLeaderboardPeriod: () => apiRequest('/player/leaderboard/period', {
+        method: 'DELETE'
+    }),
+
     verifyPassword: (password) => apiRequest('/player/verify-password', {
         method: 'POST',
         headers: {

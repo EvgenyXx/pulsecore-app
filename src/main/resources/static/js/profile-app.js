@@ -6,6 +6,7 @@ import {
     loadPushState,
     loadLeaderboardPeriod,
     saveLeaderboardPeriod,
+    deleteLeaderboardPeriod,
     toggleNotifications,
     togglePush,
     togglePasswordVisibility,
@@ -24,6 +25,7 @@ window.checkOldPassword = checkOldPassword;
 window.changePassword = changePassword;
 window.saveEmail = saveEmail;
 window.saveLeaderboardPeriod = saveLeaderboardPeriod;
+window.deleteLeaderboardPeriod = deleteLeaderboardPeriod;
 window.logout = logout;
 
 async function init() {

@@ -10,7 +10,7 @@ import ru.pulsecore.app.tournament.application.mapping.TopLeagueMapper;
 import ru.pulsecore.app.tournament.domain.entity.TopPlayersView;
 import ru.pulsecore.app.shared.api.player.PlayerTournamentClient;
 
-import java.time.LocalDate;
+
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -24,29 +24,11 @@ public class LeaderboardService {
     private final TopLeagueMapper mapper;
     private final LeaderboardPeriodResolver periodResolver;
 
+    public TopLeagueResponse getTopAllLeagues(String period, City city, UUID playerId) {
+        PlayerData player = playerClient.getPlayerById(playerId);
 
-//    public TopLeagueResponse getTopAllLeagues(String period, City city, UUID playerId) {
-//        List<TopPlayersView> all = cacheService.getTopAll(period, city);
-//        Map<UUID, DetailPeriod> details = cacheService.getDetails(all, period);
-//        return mapper.toLeagueResponse(all, playerId, details);
-//    }
-//
-//    public TopLeagueResponse getTopByLeague(String period, String league, City city, UUID playerId) {
-//        PlayerData player = playerClient.getPlayerById(playerId);
-//        List<TopPlayersView> players = cacheService.getTopByLeague(period, league, city);
-//        Map<UUID, DetailPeriod> details = cacheService.getDetails(players, period);
-//        boolean leagueMatch = league.equals(player.primaryLeague());
-//        boolean cityMatch = city == null || city == player.city();
-//        if (!leagueMatch || !cityMatch) {
-//            return mapper.toLeagueResponseWithoutPlayer(players, details);
-//        }
-//
-//        return mapper.toLeagueResponse(players, playerId, details);
-//    }
-
-
-    public TopLeagueResponse getTopAllLeagues(String period, LocalDate start, LocalDate end, City city, UUID playerId) {
-        LeaderboardPeriod resolved = periodResolver.resolvePeriod(period, start, end);
+        LeaderboardPeriod resolved = periodResolver.resolvePeriod(period, player.leaderboardPeriodStart(),
+                player.leaderboardPeriodEnd());
 
         List<TopPlayersView> all;
 
@@ -60,10 +42,11 @@ public class LeaderboardService {
         return mapper.toLeagueResponse(all, playerId, details);
     }
 
-    public TopLeagueResponse getTopByLeague(String period, LocalDate start, LocalDate end, String league, City city, UUID playerId) {
-        LeaderboardPeriod resolved = periodResolver.resolvePeriod(period, start, end);
-
+    public TopLeagueResponse getTopByLeague(String period, String league, City city, UUID playerId) {
         PlayerData player = playerClient.getPlayerById(playerId);
+
+        LeaderboardPeriod resolved = periodResolver.resolvePeriod(period, player.leaderboardPeriodStart(),
+                player.leaderboardPeriodEnd());
 
         List<TopPlayersView> players;
 

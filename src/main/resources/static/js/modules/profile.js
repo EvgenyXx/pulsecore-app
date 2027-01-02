@@ -39,13 +39,8 @@ export async function loadLeaderboardPeriod() {
         endInput.value = period?.end || '';
 
         if (status) {
-            if (period?.start && period?.end) {
-                status.textContent = 'Период сохранён';
-                status.className = 'text-xs text-emerald-400 mt-2';
-            } else {
-                status.textContent = 'Период ещё не настроен';
-                status.className = 'text-xs text-zinc-500 mt-2';
-            }
+            status.textContent = '';
+            status.className = 'text-xs mt-2';
         }
     } catch (e) {
         if (status) {
@@ -92,11 +87,6 @@ export async function saveLeaderboardPeriod() {
 
     try {
         await ProfileAPI.saveLeaderboardPeriod(start, end);
-
-        if (status) {
-            status.textContent = 'Период сохранён';
-            status.className = 'text-xs text-emerald-400 mt-2';
-        }
     } catch (e) {
         if (status) {
             status.textContent = e.message || 'Не удалось сохранить период';
@@ -118,14 +108,6 @@ export async function deleteLeaderboardPeriod() {
     if (!startInput || !endInput || !button) return;
 
     if (!startInput.value && !endInput.value) {
-        if (status) {
-            status.textContent = 'Период уже не настроен';
-            status.className = 'text-xs text-zinc-500 mt-2';
-        }
-        return;
-    }
-
-    if (!window.confirm('Удалить пользовательский период рейтинга?')) {
         return;
     }
 
@@ -146,11 +128,6 @@ export async function deleteLeaderboardPeriod() {
 
         startInput.value = '';
         endInput.value = '';
-
-        if (status) {
-            status.textContent = 'Пользовательский период удалён';
-            status.className = 'text-xs text-emerald-400 mt-2';
-        }
     } catch (e) {
         if (status) {
             status.textContent = e.message || 'Не удалось удалить период';

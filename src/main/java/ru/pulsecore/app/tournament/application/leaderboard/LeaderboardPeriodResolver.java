@@ -11,35 +11,28 @@ public class LeaderboardPeriodResolver {
     private static final String PERIOD_WEEK = "WEEK";
     private static final String PERIOD_MONTH = "MONTH";
     private static final String PERIOD_YEAR = "YEAR";
+    private static final String PERIOD_CUSTOM = "CUSTOM";
+
     private static final DayOfWeek DEFAULT_START_DAY = DayOfWeek.MONDAY;
 
     public LeaderboardPeriod resolvePeriod(String period, LocalDate start, LocalDate end) {
-        if (isCustomRange(start, end)) {
-            validateRange(start, end);
+        String code = normalizePeriod(period);
+
+        if (PERIOD_CUSTOM.equals(code)) {
             return LeaderboardPeriod.custom(start, end);
         }
 
         LocalDate now = LocalDate.now();
-        String code = normalizePeriod(period);
         LocalDate startDate = resolveStartDate(code, now);
 
         return LeaderboardPeriod.preset(code, startDate, now);
-    }
-
-    private boolean isCustomRange(LocalDate start, LocalDate end) {
-        return start != null && end != null;
-    }
-
-    private void validateRange(LocalDate start, LocalDate end) {
-        if (start.isAfter(end)) {
-            throw new IllegalArgumentException("start must be <= end");
-        }
     }
 
     private String normalizePeriod(String period) {
         if (period == null) {
             return PERIOD_WEEK;
         }
+
         return period.toUpperCase();
     }
 
