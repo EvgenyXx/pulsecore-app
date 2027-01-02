@@ -8,7 +8,7 @@ import java.time.LocalDate;
 
 @Slf4j
 @Component
-public class LeaderboardPeriodResolver {
+public class TopPlayerPeriodResolver {
 
     public LocalDate resolveStart(String period, LocalDate now) {
         String p = period == null ? "" : period.toUpperCase();

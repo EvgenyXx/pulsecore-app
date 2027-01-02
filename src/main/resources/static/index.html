@@ -367,7 +367,7 @@
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                      stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <circle cx="12" cy="12" r="3"/>
-                                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 1-.33-1.82 1.65 1.65 0 0 1-1-1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-.33-1.82V9a1.65 1.65 0 0 0 1.51-1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
                                 </svg>
                             </button>
                         </div>
@@ -759,7 +759,9 @@
                         </svg>
                     </button>
                 </div>
+
                 <h3 class="text-base font-semibold text-white mb-4">Аккаунт</h3>
+
                 <div class="widget-card rounded-2xl p-4 mb-3">
                     <div class="flex items-center gap-3 mb-3">
                         <div class="w-9 h-9 rounded-lg bg-indigo-500/10 flex items-center justify-center flex-shrink-0">
@@ -769,11 +771,19 @@
                                 <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01"/>
                             </svg>
                         </div>
-                        <div><h3 class="font-semibold text-white text-sm">Email</h3></div>
+                        <div>
+                            <h3 class="font-semibold text-white text-sm">Email</h3>
+                        </div>
                     </div>
-                    <input id="settingsEmailInput" type="email" class="input-field mb-3" placeholder="your@email.com">
-                    <button onclick="saveEmail()" id="saveEmailBtn" class="btn-indigo w-full">Сохранить email</button>
+
+                    <input id="settingsEmailInput" type="email" class="input-field mb-3"
+                           placeholder="your@email.com">
+
+                    <button onclick="saveEmail()" id="saveEmailBtn" class="btn-indigo w-full">
+                        Сохранить email
+                    </button>
                 </div>
+
                 <div class="widget-card rounded-2xl p-4 mb-3">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-3">
@@ -784,9 +794,12 @@
                                     <polyline points="22,6 12,13 2,6"/>
                                 </svg>
                             </div>
-                            <div><h3 class="font-semibold text-white text-sm">Уведомления на почту</h3>
-                                <p class="text-xs text-zinc-500" id="notifLabel">Загрузка...</p></div>
+                            <div>
+                                <h3 class="font-semibold text-white text-sm">Уведомления на почту</h3>
+                                <p class="text-xs text-zinc-500" id="notifLabel">Загрузка...</p>
+                            </div>
                         </div>
+
                         <div class="toggle-wrapper" onclick="toggleNotifications()">
                             <div class="toggle-track off" id="toggleTrack">
                                 <div class="toggle-thumb" id="toggleThumb"></div>
@@ -794,6 +807,7 @@
                         </div>
                     </div>
                 </div>
+
                 <div class="widget-card rounded-2xl p-4 mb-3">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-3">
@@ -803,9 +817,12 @@
                                     <polygon points="22 2 15 22 11 13 2 9 22 2"/>
                                 </svg>
                             </div>
-                            <div><h3 class="font-semibold text-white text-sm">Push-уведомления</h3>
-                                <p class="text-xs text-zinc-500" id="pushLabel">Загрузка...</p></div>
+                            <div>
+                                <h3 class="font-semibold text-white text-sm">Push-уведомления</h3>
+                                <p class="text-xs text-zinc-500" id="pushLabel">Загрузка...</p>
+                            </div>
                         </div>
+
                         <div class="toggle-wrapper" onclick="toggleProfilePush()">
                             <div class="toggle-track off" id="pushToggleTrack">
                                 <div class="toggle-thumb" id="pushToggleThumb"></div>
@@ -1038,7 +1055,6 @@
                     </div>
                 </div>
 
-
                 <!-- Блок 3 -->
                 <div style="margin-bottom: 24px;">
                     <div style="color: #ffffff; font-weight: 600; font-size: 15px; margin-bottom: 6px;">Топ-5 и
@@ -1058,20 +1074,20 @@
                         места.
                     </div>
                     <div>Проценты рядом с (Средний чек). Показывает то, на сколько ваша средняя больше или меньше за
-                        выбранный период относительно средней вашей лиги
-                        <div>
-                        </div>
+                        выбранный период относительно средней вашей лиги.
                     </div>
                 </div>
-
-                <div class="report-backdrop" id="reportBackdrop" onclick="closeScheduledReports()"></div>
-                <div class="report-dropdown" id="reportDropdown">
-                    <div class="report-dropdown-handle"></div>
-                    <div id="reportSheetContent"></div>
-                </div>
-
             </div>
+        </div>
+    </div>
 
-            <script type="module" src="/js/boot.js"></script>
+    <div class="report-backdrop" id="reportBackdrop" onclick="closeScheduledReports()"></div>
+    <div class="report-dropdown" id="reportDropdown">
+        <div class="report-dropdown-handle"></div>
+        <div id="reportSheetContent"></div>
+    </div>
+
+    <script type="module" src="/js/boot.js"></script>
+</div>
 </body>
 </html>

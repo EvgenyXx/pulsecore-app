@@ -1,6 +1,7 @@
 package ru.pulsecore.app.player.application.auth;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import ru.pulsecore.app.player.application.player.PlayerSearchService;
@@ -14,6 +15,7 @@ import ru.pulsecore.app.player.infrastructure.exception.OAuthOnlyLoginException;
  * Проверяет что пользователь не OAuth-only и пароль совпадает.
  * Бросает BadCredentialsException при неверных данных, OAuthOnlyLoginException для OAuth-пользователей.
  */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class PlayerAuthenticationService {
@@ -24,7 +26,10 @@ public class PlayerAuthenticationService {
     public Player authenticate(String email, String rawPassword) {
         String normalizedEmail = email.toLowerCase().trim();
         Player player = playerSearchService.findByEmail(normalizedEmail)
-                .orElseThrow(BadCredentialsException::new);
+                .orElseThrow(() -> {
+                    log.warn("Неудачная авторизация:email={}", normalizedEmail);
+                    return new BadCredentialsException();
+                });
 
         checkOAuthOnly(player);
         checkPassword(rawPassword, player);
@@ -39,6 +44,7 @@ public class PlayerAuthenticationService {
 
     private void checkPassword(String rawPassword, Player player) {
         if (!passwordEncoder.matches(rawPassword, player.getPassword())) {
+            log.warn("Неудачная авторизация: неверный пароль, email={}", player.getEmail());
             throw new BadCredentialsException();
         }
     }
