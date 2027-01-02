@@ -1,4 +1,3 @@
-
 export async function apiRequest(endpoint, options = {}) {
     const res = await fetch(endpoint, { credentials: 'same-origin', ...options });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -38,23 +37,44 @@ export const API = {
         }
         return apiRequest(url);
     },
+
+    getTopCustom: (start, end, league, city) => {
+        const params = new URLSearchParams({ start, end });
+
+        if (city) {
+            params.append('city', city);
+        }
+
+        const endpoint = league
+            ? `/api/tournament/top/CUSTOM/${encodeURIComponent(league)}?${params}`
+            : `/api/tournament/top/CUSTOM?${params}`;
+
+        return apiRequest(endpoint);
+    },
+
+    getLeaderboardPeriod: () => apiRequest('/api/player/leaderboard/period'),
+
     getSum: (params) => {
         const query = new URLSearchParams(params).toString();
         return apiRequest(`/api/tournament/sum?${query}`);
     },
+
     updateResult: (resultId, amount, bonus) => fetch(`/api/tournament/result/${resultId}`, {
         method: 'PUT',
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ amount, bonus })
     }),
+
     getVapidKey: () => fetch('/api/push/vapid-public-key', { headers: { 'Accept': 'text/plain' } }).then(r => r.text()),
+
     subscribePush: (data) => fetch('/api/push/subscribe', {
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
     }),
+
     unsubscribePush: (data) => fetch('/api/push/unsubscribe', {
         method: 'POST',
         credentials: 'same-origin',

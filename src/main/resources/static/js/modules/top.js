@@ -1,17 +1,25 @@
+
 import { API } from '../core/api.js';
 import { state } from '../core/state.js';
 import { capitalizeName } from '../core/utils.js';
 import { checkSubscription, subBlockHtml } from './subscription-block.js';
 
 const LEAGUES = ['A', 'B', 'C', 'D', 'SUPER_LEAGUE'];
-const LABELS = { 'A': 'A', 'B': 'B', 'C': 'C', 'D': 'D', 'SUPER_LEAGUE': 'SL' };
+
+const LABELS = {
+    A: 'A',
+    B: 'B',
+    C: 'C',
+    D: 'D',
+    SUPER_LEAGUE: 'SL'
+};
 
 const CITY_CODES = {
-    'PITER': 'SPB',
-    'ROSTOV': 'RND',
-    'ORENBURG': 'ORB',
-    'SARANSK': 'SRN',
-    'USSURIYSK': 'USS'
+    PITER: 'SPB',
+    ROSTOV: 'RND',
+    ORENBURG: 'ORB',
+    SARANSK: 'SRN',
+    USSURIYSK: 'USS'
 };
 
 const CITIES = [
@@ -27,6 +35,7 @@ let isExpanded = false;
 let activeDetailId = null;
 let isCityFetched = false;
 let isCityDropdownOpen = false;
+let leaderboardPeriodLoadError = false;
 
 window.toggleCityDropdown = function(event) {
     if (event) event.stopPropagation();
@@ -51,7 +60,10 @@ function closeCityDropdownOnClickOutside(e) {
 
     if (container && !container.contains(e.target)) {
         const dropdown = document.getElementById('cityDropdown');
-        if (dropdown) dropdown.classList.remove('show');
+
+        if (dropdown) {
+            dropdown.classList.remove('show');
+        }
 
         isCityDropdownOpen = false;
         window.removeEventListener('click', closeCityDropdownOnClickOutside);
@@ -61,7 +73,9 @@ function closeCityDropdownOnClickOutside(e) {
 window.selectCity = function(cityCode) {
     const dropdown = document.getElementById('cityDropdown');
 
-    if (dropdown) dropdown.classList.remove('show');
+    if (dropdown) {
+        dropdown.classList.remove('show');
+    }
 
     isCityDropdownOpen = false;
     window.removeEventListener('click', closeCityDropdownOnClickOutside);
@@ -111,8 +125,14 @@ window.toggleTopInfoSheet = function() {
 
     if (overlay) {
         overlay.classList.toggle('open');
-        document.body.style.overflow = overlay.classList.contains('open') ? 'hidden' : '';
+        document.body.style.overflow =
+            overlay.classList.contains('open') ? 'hidden' : '';
     }
+};
+
+window.openLeaderboardPeriodSettings = function() {
+    navigate('profile');
+    showSettingsPage('account');
 };
 
 function getLeagueBadge(league) {
@@ -143,8 +163,75 @@ function getPercentage(value) {
     return Math.min(100, Math.max(0, number));
 }
 
+function formatDateShort(date) {
+    if (!date) return '';
+
+    const parts = date.split('-');
+
+    if (parts.length !== 3) return date;
+
+    return `${parts[2]}.${parts[1]}.${parts[0]}`;
+}
+
+function getLeaderboardPeriodLabel() {
+    if (!state.leaderboardPeriodStart || !state.leaderboardPeriodEnd) {
+        return '';
+    }
+
+    return `${formatDateShort(state.leaderboardPeriodStart)} — ${formatDateShort(state.leaderboardPeriodEnd)}`;
+}
+
+function updatePeriodSwitcher() {
+    const slider = document.querySelector('.period-slider');
+
+    if (slider) {
+        let position = 0;
+
+        if (state.currentPeriod === 'month') {
+            position = 1;
+        } else if (state.currentPeriod === 'year') {
+            position = 2;
+        } else if (state.currentPeriod === 'custom') {
+            position = 3;
+        }
+
+        slider.className = `period-slider pos-${position}`;
+    }
+
+    document.querySelectorAll('.period-pill').forEach(pill => {
+        pill.classList.remove('active');
+    });
+
+    const activePill = document.querySelector(
+        `.period-pill[data-period="${state.currentPeriod}"]`
+    );
+
+    if (activePill) {
+        activePill.classList.add('active');
+    }
+}
+
+async function loadSavedLeaderboardPeriod() {
+    try {
+        const period = await API.getLeaderboardPeriod();
+
+        state.leaderboardPeriodStart = period?.start || '';
+        state.leaderboardPeriodEnd = period?.end || '';
+
+        leaderboardPeriodLoadError = false;
+    } catch (e) {
+        console.error('Не удалось загрузить пользовательский период:', e);
+
+        state.leaderboardPeriodStart = '';
+        state.leaderboardPeriodEnd = '';
+
+        leaderboardPeriodLoadError = true;
+    }
+}
+
 export async function loadTopWeek(league) {
     const panel = document.getElementById('topWeekPanel');
+
     if (!panel) return;
 
     const hasSub = await checkSubscription();
@@ -174,14 +261,25 @@ export async function loadTopWeek(league) {
         }
     }
 
+    await loadSavedLeaderboardPeriod();
+
     state.currentLeague = league;
 
     if (state.currentCity === undefined) {
         state.currentCity = '';
     }
 
-    const activeCity = CITIES.find(c => c.code === (state.currentCity || '')) || CITIES[0];
-    const activeLeagueIndex = league === null ? 0 : LEAGUES.indexOf(league) + 1;
+    const activeCity = CITIES.find(
+        c => c.code === (state.currentCity || '')
+    ) || CITIES[0];
+
+    let activeLeagueIndex = league === null
+        ? 0
+        : LEAGUES.indexOf(league) + 1;
+
+    if (activeLeagueIndex < 0) {
+        activeLeagueIndex = 0;
+    }
 
     let html = `
         <div class="flex items-center justify-between mb-5">
@@ -192,7 +290,7 @@ export async function loadTopWeek(league) {
                         <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
                     </svg>
                 </div>
-<!--                <h3 class="text-[17px] font-semibold text-white tracking-tight">Зал славы</h3>-->
+
                 <button onclick="toggleTopInfoSheet()"
                         class="flex items-center justify-center w-5 h-5 rounded-full bg-white/10 hover:bg-white/20 text-zinc-400 hover:text-white transition-colors text-[10px] font-bold ml-1"
                         aria-label="Информация">?</button>
@@ -235,20 +333,32 @@ export async function loadTopWeek(league) {
             </div>
         </div>
 
-        <div class="period-switcher mb-4">
-            <div class="period-slider ${state.currentPeriod === 'week' ? 'pos-0' : state.currentPeriod === 'month' ? 'pos-1' : 'pos-2'}"></div>
-            <span class="period-pill ${state.currentPeriod === 'week' ? 'active' : ''}"
+        <div class="period-switcher mb-3">
+            <div class="period-slider"></div>
+
+            <span class="period-pill"
+                  data-period="week"
                   onclick="switchPeriod('week')">Неделя</span>
-            <span class="period-pill ${state.currentPeriod === 'month' ? 'active' : ''}"
+
+            <span class="period-pill"
+                  data-period="month"
                   onclick="switchPeriod('month')">Месяц</span>
-            <span class="period-pill ${state.currentPeriod === 'year' ? 'active' : ''}"
+
+            <span class="period-pill"
+                  data-period="year"
                   onclick="switchPeriod('year')">Год</span>
+
+            <span class="period-pill period-pill-custom"
+                  data-period="custom"
+                  onclick="switchPeriod('custom')">Период</span>
         </div>
 
         <div class="league-switcher mb-5">
             <div class="league-slider pos-${activeLeagueIndex}"></div>
+
             <span class="league-pill ${league === null ? 'active' : ''}"
-                  data-league="null" onclick="switchLeague(null)">Все</span>
+                  data-league="null"
+                  onclick="switchLeague(null)">Все</span>
     `;
 
     LEAGUES.forEach(l => {
@@ -257,7 +367,8 @@ export async function loadTopWeek(league) {
 
         html += `
             <span class="league-pill ${isActive ? 'active' : ''} ${isMy ? 'my' : ''}"
-                  data-league="${l}" onclick="switchLeague('${l}')">${LABELS[l]}</span>`;
+                  data-league="${l}"
+                  onclick="switchLeague('${l}')">${LABELS[l]}</span>`;
     });
 
     html += '</div>';
@@ -265,17 +376,17 @@ export async function loadTopWeek(league) {
     html += `
         <div id="topWeekWrapper" class="top-list-wrapper">
             <div id="topWeekList" class="top-list-container"></div>
-        </div>`;
+        </div>
 
-    html += `
         <div id="myPositionBlock" class="my-position-block hidden">
             <div class="my-position-label">Твоя позиция</div>
             <div id="myPositionCard"></div>
-        </div>`;
+        </div>
 
-    html += `
         <div id="topToggleWrapper" class="mt-4 hidden">
-            <button id="topToggleBtn" class="top-toggle-btn-full" onclick="toggleTopList()">
+            <button id="topToggleBtn"
+                    class="top-toggle-btn-full"
+                    onclick="toggleTopList()">
                 Показать всех
             </button>
         </div>`;
@@ -292,13 +403,18 @@ export async function loadTopWeek(league) {
     isExpanded = false;
     activeDetailId = null;
 
+    updatePeriodSwitcher();
+
     await refreshTopListOnly(league);
 }
 
 export function switchLeague(league) {
     state.currentLeague = league;
 
-    const activeIndex = league === null ? 0 : LEAGUES.indexOf(league) + 1;
+    const activeIndex = league === null
+        ? 0
+        : LEAGUES.indexOf(league) + 1;
+
     const slider = document.querySelector('.league-slider');
 
     if (slider) {
@@ -318,29 +434,18 @@ export function switchLeague(league) {
     });
 
     activeDetailId = null;
+
     refreshTopListOnly(league);
 }
 
 export function switchPeriod(period) {
     state.currentPeriod = period;
 
-    const slider = document.querySelector('.period-slider');
-
-    if (slider) {
-        slider.className = `period-slider ${period === 'week' ? 'pos-0' : period === 'month' ? 'pos-1' : 'pos-2'}`;
-    }
-
-    document.querySelectorAll('.period-pill').forEach(pill => {
-        pill.classList.remove('active');
-    });
-
-    const target = document.querySelector(`.period-pill[onclick*="'${period}'"]`);
-
-    if (target) {
-        target.classList.add('active');
-    }
-
     activeDetailId = null;
+    isExpanded = false;
+
+    updatePeriodSwitcher();
+
     refreshTopListOnly(state.currentLeague);
 }
 
@@ -354,10 +459,114 @@ async function refreshTopListOnly(league) {
     if (!container) return;
 
     const period = state.currentPeriod.toUpperCase();
-    const periodLabel = period === 'WEEK' ? '7 дней' : period === 'MONTH' ? '30 дней' : '365 дней';
+
+    if (period === 'CUSTOM' && leaderboardPeriodLoadError) {
+        container.innerHTML = `
+            <div class="custom-period-empty">
+                <div class="custom-period-empty-icon">
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="1.7"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="5" width="18" height="16" rx="2"/>
+                        <path d="M16 3v4M8 3v4M3 11h18"/>
+                    </svg>
+                </div>
+
+                <p>Не удалось загрузить период</p>
+                <span>Попробуй обновить страницу</span>
+            </div>`;
+
+        if (toggleWrapper) toggleWrapper.classList.add('hidden');
+        if (myPosBlock) myPosBlock.classList.add('hidden');
+
+        container.classList.remove('expanded');
+        container.classList.add('collapsed');
+
+        return;
+    }
+
+    if (period === 'CUSTOM' &&
+        (!state.leaderboardPeriodStart || !state.leaderboardPeriodEnd)) {
+
+        container.innerHTML = `
+            <div class="custom-period-empty">
+                <div class="custom-period-empty-icon">
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="1.7"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="5" width="18" height="16" rx="2"/>
+                        <path d="M16 3v4M8 3v4M3 11h18"/>
+                    </svg>
+                </div>
+
+                <p>Период ещё не настроен</p>
+                <span>Укажи даты начала и окончания в настройках аккаунта</span>
+
+                <button
+                    type="button"
+                    onclick="openLeaderboardPeriodSettings()"
+                    class="mt-4 px-5 py-2.5 rounded-xl text-sm font-semibold text-white
+                           bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700
+                           transition-colors shadow-lg shadow-indigo-500/20">
+                    Настроить период
+                </button>
+            </div>`;
+
+        if (toggleWrapper) toggleWrapper.classList.add('hidden');
+        if (myPosBlock) myPosBlock.classList.add('hidden');
+
+        container.classList.remove('expanded');
+        container.classList.add('collapsed');
+
+        return;
+    }
+
+    if (period === 'CUSTOM' &&
+        state.leaderboardPeriodStart > state.leaderboardPeriodEnd) {
+
+        container.innerHTML = `
+            <div class="custom-period-empty">
+                <p>Проверь сохранённые даты</p>
+                <span>Начало периода не может быть позже окончания</span>
+            </div>`;
+
+        if (toggleWrapper) toggleWrapper.classList.add('hidden');
+        if (myPosBlock) myPosBlock.classList.add('hidden');
+
+        container.classList.remove('expanded');
+        container.classList.add('collapsed');
+
+        return;
+    }
+
+    let periodLabel = '7 дней';
+
+    if (period === 'MONTH') {
+        periodLabel = '30 дней';
+    } else if (period === 'YEAR') {
+        periodLabel = '365 дней';
+    } else if (period === 'CUSTOM') {
+        periodLabel = getLeaderboardPeriodLabel();
+    }
 
     try {
-        const data = await API.getTop(period, league, state.currentCity || null);
+        let data;
+
+        if (period === 'CUSTOM') {
+            data = await API.getTopCustom(
+                state.leaderboardPeriodStart,
+                state.leaderboardPeriodEnd,
+                league,
+                state.currentCity || null
+            );
+        } else {
+            data = await API.getTop(
+                period,
+                league,
+                state.currentCity || null
+            );
+        }
+
         const currentPlayerName = state.playerName || '';
         const fullList = data.all || data.top5 || [];
 
@@ -366,19 +575,26 @@ async function refreshTopListOnly(league) {
         if (fullList.length === 0) {
             html = `
                 <div class="text-center py-10">
-                    <p class="text-[13px] text-zinc-500 mt-3">Нет данных за ${periodLabel}</p>
+                    <p class="text-[13px] text-zinc-500 mt-3">
+                        Нет данных за ${periodLabel}
+                    </p>
                 </div>`;
 
             if (toggleWrapper) toggleWrapper.classList.add('hidden');
             if (myPosBlock) myPosBlock.classList.add('hidden');
         } else {
             if (toggleWrapper) {
-                toggleWrapper.classList.toggle('hidden', fullList.length <= 5);
+                toggleWrapper.classList.toggle(
+                    'hidden',
+                    fullList.length <= 5
+                );
             }
 
             fullList.forEach((p, i) => {
                 const name = capitalizeName(p.name || '');
-                const isMe = currentPlayerName && name.toLowerCase() === currentPlayerName.toLowerCase();
+                const isMe = currentPlayerName &&
+                    name.toLowerCase() === currentPlayerName.toLowerCase();
+
                 const position = i + 1;
                 const isFirst = position === 1;
 
@@ -386,13 +602,16 @@ async function refreshTopListOnly(league) {
                 const showCity = !state.currentCity && p.city;
                 const cityBadge = showCity ? getCityBadge(p.city) : '';
 
-                const detail = p.detailPeriod || {};
                 const strengthRating = getPercentage(p.strengthRating);
                 const ratingClass = getRatingClass(strengthRating);
 
-                const isHiddenClass = (!isExpanded && position > 5) ? 'hidden-item' : '';
+                const isHiddenClass =
+                    (!isExpanded && position > 5) ? 'hidden-item' : '';
 
-                const detailJson = p.detailPeriod ? JSON.stringify(p.detailPeriod) : '';
+                const detailJson = p.detailPeriod
+                    ? JSON.stringify(p.detailPeriod)
+                    : '';
+
                 const safeDetails = detailJson.replace(/"/g, '&quot;');
 
                 html += `
@@ -401,12 +620,15 @@ async function refreshTopListOnly(league) {
                              data-details="${safeDetails}"
                              data-player-id="${p.playerId || ''}"
                              data-no-swipe="true">
-                        <summary class="rank-card ${ratingClass}" style="--strength: ${strengthRating}%;">
+                        <summary class="rank-card ${ratingClass}"
+                                 style="--strength: ${strengthRating}%;">
                             <div class="rank-number">${position}</div>
 
                             <div class="flex-1 min-w-0">
                                 <div class="flex items-center justify-between gap-2">
-                                    <span class="text-[15px] font-medium text-white truncate">${name}</span>
+                                    <span class="text-[15px] font-medium text-white truncate">
+                                        ${name}
+                                    </span>
 
                                     <div class="rank-meta flex items-center gap-2">
                                         <span class="rank-strength">${strengthRating}%</span>
@@ -425,7 +647,10 @@ async function refreshTopListOnly(league) {
                 if (data.playerPosition > 5 && !isExpanded) {
                     myPosBlock.classList.remove('hidden');
 
-                    const myBadge = data.playerLeague ? getLeagueBadge(data.playerLeague) : '';
+                    const myBadge = data.playerLeague
+                        ? getLeagueBadge(data.playerLeague)
+                        : '';
+
                     const myCityBadge = (!state.currentCity && data.playerCity)
                         ? getCityBadge(data.playerCity)
                         : '';
@@ -459,12 +684,16 @@ async function refreshTopListOnly(league) {
             container.classList.add('expanded');
             container.classList.remove('collapsed');
 
-            if (toggleBtn) toggleBtn.textContent = 'Свернуть';
+            if (toggleBtn) {
+                toggleBtn.textContent = 'Свернуть';
+            }
         } else {
             container.classList.add('collapsed');
             container.classList.remove('expanded');
 
-            if (toggleBtn) toggleBtn.textContent = 'Показать всех';
+            if (toggleBtn) {
+                toggleBtn.textContent = 'Показать всех';
+            }
         }
 
     } catch (e) {
@@ -485,6 +714,7 @@ function renderAvgDiff(diff) {
 
     const value = Number(diff);
     const absValue = Math.abs(value);
+
     const abs = absValue >= 10
         ? String(Math.round(absValue))
         : absValue.toFixed(1);
@@ -492,14 +722,17 @@ function renderAvgDiff(diff) {
     if (value > 0) {
         return `<span class="rd-avg-diff up">▲ +${abs}%</span>`;
     }
+
     if (value < 0) {
         return `<span class="rd-avg-diff down">▼ -${abs}%</span>`;
     }
+
     return `<span class="rd-avg-diff same">= 0%</span>`;
 }
 
 function handleCardClick(e) {
     const summary = e.target.closest('.rank-card');
+
     if (!summary) return;
 
     const detailsEl = summary.parentElement;
@@ -510,6 +743,7 @@ function handleCardClick(e) {
         detailsEl.open = true;
 
         const detailJson = detailsEl.getAttribute('data-details');
+
         if (!detailJson || detailJson === '""') return;
 
         const data = JSON.parse(detailJson);
@@ -633,7 +867,9 @@ window.toggleTopList = function() {
             el.classList.remove('hidden-item');
         });
 
-        if (myPosBlock) myPosBlock.classList.add('hidden');
+        if (myPosBlock) {
+            myPosBlock.classList.add('hidden');
+        }
 
     } else {
         isExpanded = false;

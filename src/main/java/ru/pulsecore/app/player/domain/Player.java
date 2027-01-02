@@ -1,3 +1,4 @@
+
 package ru.pulsecore.app.player.domain;
 
 import jakarta.persistence.*;
@@ -107,6 +108,12 @@ public class Player {
 
     @Column(name = "earnings_start_date")
     private LocalDate earningsStartDate;
+
+    @Column(name = "leaderboard_period_start")
+    private LocalDate leaderboardPeriodStart;
+
+    @Column(name = "leaderboard_period_end")
+    private LocalDate leaderboardPeriodEnd;
 
     public boolean hasActiveSubscription() {
         return subscription != null && subscription.isActiveNow();

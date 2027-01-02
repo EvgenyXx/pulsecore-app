@@ -25,6 +25,8 @@ public class CacheEvictionService {
     public void evictHallOfFame() {
         clear(CacheNames.Leaderboard.TOP_ALL);
         clear(CacheNames.Leaderboard.TOP_LEAGUE);
+        clear(CacheNames.Leaderboard.TOP_CUSTOM);
+        clear(CacheNames.Leaderboard.TOP_CUSTOM_LEAGUE);
         log.debug("Кеш зала славы очищен");
     }
 

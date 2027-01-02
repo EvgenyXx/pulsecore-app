@@ -759,7 +759,9 @@
                         </svg>
                     </button>
                 </div>
+
                 <h3 class="text-base font-semibold text-white mb-4">Аккаунт</h3>
+
                 <div class="widget-card rounded-2xl p-4 mb-3">
                     <div class="flex items-center gap-3 mb-3">
                         <div class="w-9 h-9 rounded-lg bg-indigo-500/10 flex items-center justify-center flex-shrink-0">
@@ -769,11 +771,19 @@
                                 <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01"/>
                             </svg>
                         </div>
-                        <div><h3 class="font-semibold text-white text-sm">Email</h3></div>
+                        <div>
+                            <h3 class="font-semibold text-white text-sm">Email</h3>
+                        </div>
                     </div>
-                    <input id="settingsEmailInput" type="email" class="input-field mb-3" placeholder="your@email.com">
-                    <button onclick="saveEmail()" id="saveEmailBtn" class="btn-indigo w-full">Сохранить email</button>
+
+                    <input id="settingsEmailInput" type="email" class="input-field mb-3"
+                           placeholder="your@email.com">
+
+                    <button onclick="saveEmail()" id="saveEmailBtn" class="btn-indigo w-full">
+                        Сохранить email
+                    </button>
                 </div>
+
                 <div class="widget-card rounded-2xl p-4 mb-3">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-3">
@@ -784,9 +794,12 @@
                                     <polyline points="22,6 12,13 2,6"/>
                                 </svg>
                             </div>
-                            <div><h3 class="font-semibold text-white text-sm">Уведомления на почту</h3>
-                                <p class="text-xs text-zinc-500" id="notifLabel">Загрузка...</p></div>
+                            <div>
+                                <h3 class="font-semibold text-white text-sm">Уведомления на почту</h3>
+                                <p class="text-xs text-zinc-500" id="notifLabel">Загрузка...</p>
+                            </div>
                         </div>
+
                         <div class="toggle-wrapper" onclick="toggleNotifications()">
                             <div class="toggle-track off" id="toggleTrack">
                                 <div class="toggle-thumb" id="toggleThumb"></div>
@@ -794,6 +807,7 @@
                         </div>
                     </div>
                 </div>
+
                 <div class="widget-card rounded-2xl p-4 mb-3">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-3">
@@ -803,15 +817,74 @@
                                     <polygon points="22 2 15 22 11 13 2 9 22 2"/>
                                 </svg>
                             </div>
-                            <div><h3 class="font-semibold text-white text-sm">Push-уведомления</h3>
-                                <p class="text-xs text-zinc-500" id="pushLabel">Загрузка...</p></div>
+                            <div>
+                                <h3 class="font-semibold text-white text-sm">Push-уведомления</h3>
+                                <p class="text-xs text-zinc-500" id="pushLabel">Загрузка...</p>
+                            </div>
                         </div>
+
                         <div class="toggle-wrapper" onclick="toggleProfilePush()">
                             <div class="toggle-track off" id="pushToggleTrack">
                                 <div class="toggle-thumb" id="pushToggleThumb"></div>
                             </div>
                         </div>
                     </div>
+                </div>
+
+                <div class="widget-card rounded-2xl p-4 mb-3">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="w-9 h-9 rounded-lg bg-indigo-500/10 flex items-center justify-center flex-shrink-0">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                 stroke="#818cf8" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="4" width="18" height="17" rx="2"/>
+                                <path d="M16 2v4M8 2v4M3 10h18"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-white text-sm">Период рейтинга</h3>
+                            <p class="text-xs text-zinc-500">
+                                Выберите даты для своего периода в рейтинге
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="leaderboardPeriodStart"
+                                   class="block text-xs text-zinc-400 mb-1.5">
+                                Начало
+                            </label>
+                            <input
+                                    id="leaderboardPeriodStart"
+                                    type="date"
+                                    class="input-field w-full"
+                            >
+                        </div>
+
+                        <div>
+                            <label for="leaderboardPeriodEnd"
+                                   class="block text-xs text-zinc-400 mb-1.5">
+                                Окончание
+                            </label>
+                            <input
+                                    id="leaderboardPeriodEnd"
+                                    type="date"
+                                    class="input-field w-full"
+                            >
+                        </div>
+                    </div>
+
+                    <p id="leaderboardPeriodStatus" class="text-xs text-zinc-500 mt-2">
+                        Загрузка...
+                    </p>
+
+                    <button
+                            id="saveLeaderboardPeriodBtn"
+                            onclick="saveLeaderboardPeriod()"
+                            class="btn-indigo w-full mt-3">
+                        Сохранить период
+                    </button>
                 </div>
             </div>
 

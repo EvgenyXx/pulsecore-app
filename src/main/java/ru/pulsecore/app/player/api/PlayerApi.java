@@ -1,7 +1,7 @@
+
 package ru.pulsecore.app.player.api;
 
 public final class PlayerApi {
-
 
     private PlayerApi() {
     }
@@ -28,7 +28,6 @@ public final class PlayerApi {
     public static final String GET_PLAYER_HALLS = "/halls";
     public static final String GET_LIVE_HALLS = "/live/halls";
 
-
     /**
      * Авторизация и регистрация.
      * REGISTER — регистрация нового пользователя.
@@ -54,7 +53,6 @@ public final class PlayerApi {
     public static final String OK = "ok";
     public static final String CODE_EXPIRED = "Код не найден или истек";
 
-
     /**
      * Профиль и настройки.
      * UPDATE_PLAYER — обновление данных профиля.
@@ -74,14 +72,11 @@ public final class PlayerApi {
     public static final String QR = "/qr";
     public static final String VERIFY_PASSWORD = "/verify-password";
 
-
     /**
-     * Настройки заработка.
-     * EARNINGS_START_DATE — изменение начальной даты периода заработка.
-     * Profile.
+     * Настройки заработка и рейтинга.
      */
     public static final String EARNINGS_START_DATE = "/earnings/start-date";
-
+    public static final String LEADERBOARD_PERIOD = "/leaderboard/period";
 
     /**
      * Онлайн трансляции.
@@ -89,5 +84,4 @@ public final class PlayerApi {
      * Online.
      */
     public static final String ONLINE = "/api/online";
-
 }
