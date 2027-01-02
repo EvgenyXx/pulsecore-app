@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import ru.pulsecore.app.player.api.dto.request.UpdateLeaderboardPeriodRequest;
 import ru.pulsecore.app.player.api.dto.response.NotificationsStatusResponse;
 import ru.pulsecore.app.player.api.dto.response.PlayerProfileResponse;
 import ru.pulsecore.app.player.application.player.PlayerSearchService;
@@ -27,6 +28,20 @@ public class ProfileFacade {
     private final ThemeService themeService;
     private final QrCodeService qrCodeService;
     private final PlayerSearchService playerSearchService;
+    private final LeaderboardPeriodService leaderboardPeriodService;
+
+
+    public MessageResponse deleteDate(UUID playerId){
+        return leaderboardPeriodService.deleteLeaderBoardDate(playerId);
+    }
+
+    public void updateLeaderboardPeriod(UUID playerId, UpdateLeaderboardPeriodRequest request) {
+        leaderboardPeriodService.updatePeriod(playerId, request);
+    }
+
+    public LeaderboardPeriodService.LeaderboardPeriod getLeaderboardPeriod(UUID playerId) {
+        return leaderboardPeriodService.getPeriod(playerId);
+    }
 
 
     public void verifyPassword(UUID id, String rawPassword) {
@@ -68,7 +83,7 @@ public class ProfileFacade {
     public void updateEarningsStartDate(UUID uuid, @NotNull LocalDate localDate) {
         Player player = playerSearchService.getById(uuid);
         player.setEarningsStartDate(localDate);
-        log.info("Обновление даты для: {} дата: {}",player.getName(),localDate);
+        log.info("Обновление даты для: {} дата: {}", player.getName(), localDate);
 
     }
 }

@@ -15,17 +15,20 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class TopPlayerDetailsHelper {
 
-    private final LeaderboardPeriodResolver periodResolver;
+    private final TopPlayerPeriodResolver periodResolver;
     private final TopPlayerStatsFetcher fetcher;
     private final TopPlayerDetailFactory factory;
 
     public Map<UUID, DetailPeriod> prepareDetails(List<TopPlayersView> players, String period) {
+        LocalDate end = LocalDate.now();
+        LocalDate start = periodResolver.resolveStart(period, end);
+        return prepareDetails(players, start, end);
+    }
+
+    public Map<UUID, DetailPeriod> prepareDetails(List<TopPlayersView> players, LocalDate start, LocalDate end) {
         if (players == null || players.isEmpty()) {
             return Map.of();
         }
-
-        LocalDate end = LocalDate.now();
-        LocalDate start = periodResolver.resolveStart(period, end);
 
         var ids = fetcher.ids(players);
         var names = fetcher.names(players);

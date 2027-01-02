@@ -1,3 +1,4 @@
+
 package ru.pulsecore.app.player.infrastructure.repository;
 
 import org.springframework.data.domain.Page;
@@ -18,12 +19,10 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-
 @Repository
 public interface PlayerRepository extends JpaRepository<Player, UUID> {
 
     List<PlayerSyncProjection> findAllByCity(String city);
-
 
     @Query(value = """
             SELECT
@@ -46,7 +45,6 @@ public interface PlayerRepository extends JpaRepository<Player, UUID> {
 
     boolean existsByEmail(String email);
 
-
     @Query("SELECT p FROM Player p WHERE LOWER(p.email) = LOWER(:email)")
     Optional<Player> findByEmail(@Param("email") String email);
 
@@ -54,11 +52,12 @@ public interface PlayerRepository extends JpaRepository<Player, UUID> {
 
     Optional<Player> findByOauthProviderAndOauthId(String provider, String oauthId);
 
-
     @Query("SELECT p.id as id, p.name as name, p.email as email, p.primaryLeague as primaryLeague, " +
             "p.pushEnabled as pushEnabled, p.notificationsEnabled as notificationsEnabled, " +
             "p.selectedHalls as selectedHalls, p.liveSelectedHalls as liveSelectedHalls, " +
             "p.lastLoginAt as lastLoginAt, " +
+            "p.leaderboardPeriodStart as leaderboardPeriodStart, " +
+            "p.leaderboardPeriodEnd as leaderboardPeriodEnd, " +
             "COALESCE(s.active, false) as hasActiveSubscription " +
             "FROM Player p LEFT JOIN p.subscription s " +
             "WHERE LOWER(p.name) LIKE LOWER(CONCAT('%', :query, '%'))")
@@ -69,23 +68,21 @@ public interface PlayerRepository extends JpaRepository<Player, UUID> {
             "p.selectedHalls as selectedHalls, p.liveSelectedHalls as liveSelectedHalls, " +
             "p.lastLoginAt as lastLoginAt, p.city as city, " +
             "p.earningsStartDate as earningsStartDate, " +
+            "p.leaderboardPeriodStart as leaderboardPeriodStart, " +
+            "p.leaderboardPeriodEnd as leaderboardPeriodEnd, " +
             "COALESCE(s.active, false) as hasActiveSubscription " +
             "FROM Player p LEFT JOIN p.subscription s " +
             "WHERE LOWER(p.name) LIKE LOWER(CONCAT('%', :query, '%'))")
     Page<PlayerDataProjection> searchByName(@Param("query") String query, Pageable pageable);
 
-    @Query("SELECT p.id as id, p.name as name, p.email as email, p.primaryLeague as primaryLeague, " +
-            "p.pushEnabled as pushEnabled, p.notificationsEnabled as notificationsEnabled, " +
-            "p.selectedHalls as selectedHalls, p.liveSelectedHalls as liveSelectedHalls, " +
-            "p.lastLoginAt as lastLoginAt, " +
-            "COALESCE(p.subscription.active, false) as hasActiveSubscription " +
-            "FROM Player p WHERE LOWER(p.name) = LOWER(:name)")
-    Optional<PlayerDataProjection> findByNameIgnoreCase(@Param("name") String name);
+
 
     @Query("SELECT p.id as id, p.name as name, p.email as email, p.primaryLeague as primaryLeague, " +
             "p.pushEnabled as pushEnabled, p.notificationsEnabled as notificationsEnabled, " +
             "p.selectedHalls as selectedHalls, p.liveSelectedHalls as liveSelectedHalls, " +
             "p.lastLoginAt as lastLoginAt, " +
+            "p.leaderboardPeriodStart as leaderboardPeriodStart, " +
+            "p.leaderboardPeriodEnd as leaderboardPeriodEnd, " +
             "COALESCE(p.subscription.active, false) as hasActiveSubscription " +
             "FROM Player p WHERE p.verified = true AND p.isBlocked = false")
     List<PlayerDataProjection> findByVerifiedTrueAndIsBlockedFalse();
@@ -95,6 +92,8 @@ public interface PlayerRepository extends JpaRepository<Player, UUID> {
             "p.selectedHalls as selectedHalls, p.liveSelectedHalls as liveSelectedHalls, " +
             "p.lastLoginAt as lastLoginAt, p.city as city, " +
             "p.earningsStartDate as earningsStartDate, " +
+            "p.leaderboardPeriodStart as leaderboardPeriodStart, " +
+            "p.leaderboardPeriodEnd as leaderboardPeriodEnd, " +
             "COALESCE(p.subscription.active, false) as hasActiveSubscription " +
             "FROM Player p WHERE p.id = :id")
     Optional<PlayerDataProjection> findProjectionById(@Param("id") UUID id);
@@ -103,22 +102,20 @@ public interface PlayerRepository extends JpaRepository<Player, UUID> {
             "p.pushEnabled AS pushEnabled, p.notificationsEnabled AS notificationsEnabled, " +
             "p.selectedHalls AS selectedHalls, p.liveSelectedHalls AS liveSelectedHalls, " +
             "p.lastLoginAt AS lastLoginAt, " +
+            "p.leaderboardPeriodStart as leaderboardPeriodStart, " +
+            "p.leaderboardPeriodEnd as leaderboardPeriodEnd, " +
             "COALESCE(p.subscription.active, false) AS hasActiveSubscription " +
             "FROM Player p WHERE p.id IN :ids")
     List<PlayerDataProjection> findProjectionsByIds(@Param("ids") Set<UUID> ids);
 
-    @Query("SELECT p.id as id, p.name as name, p.email as email, p.primaryLeague as primaryLeague, " +
-            "p.pushEnabled as pushEnabled, p.notificationsEnabled as notificationsEnabled, " +
-            "p.selectedHalls as selectedHalls, p.liveSelectedHalls as liveSelectedHalls, " +
-            "p.lastLoginAt as lastLoginAt, " +
-            "true as hasActiveSubscription " +
-            "FROM Player p WHERE p.subscription.active = true")
-    List<PlayerDataProjection> findActivePlayers();
+
 
     @Query("SELECT p.id as id, p.name as name, p.email as email, p.primaryLeague as primaryLeague, " +
             "p.pushEnabled as pushEnabled, p.notificationsEnabled as notificationsEnabled, " +
             "p.selectedHalls as selectedHalls, p.liveSelectedHalls as liveSelectedHalls, " +
             "p.lastLoginAt as lastLoginAt, " +
+            "p.leaderboardPeriodStart as leaderboardPeriodStart, " +
+            "p.leaderboardPeriodEnd as leaderboardPeriodEnd, " +
             "COALESCE(s.active, false) AND s.expiresAt > CURRENT_TIMESTAMP as hasActiveSubscription " +
             "FROM Player p LEFT JOIN p.subscription s")
     List<PlayerDataProjection> findAllPlayers();

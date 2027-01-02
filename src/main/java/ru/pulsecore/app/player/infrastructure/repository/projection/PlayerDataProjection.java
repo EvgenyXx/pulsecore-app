@@ -1,3 +1,4 @@
+
 package ru.pulsecore.app.player.infrastructure.repository.projection;
 
 import ru.pulsecore.app.shared.enums.City;
@@ -19,4 +20,6 @@ public interface PlayerDataProjection {
     LocalDateTime getLastLoginAt();
     City getCity();
     LocalDate getEarningsStartDate();
+    LocalDate getLeaderboardPeriodStart();
+    LocalDate getLeaderboardPeriodEnd();
 }

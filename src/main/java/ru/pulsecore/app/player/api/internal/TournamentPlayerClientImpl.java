@@ -3,11 +3,8 @@ package ru.pulsecore.app.player.api.internal;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import ru.pulsecore.app.player.api.dto.response.SubscriptionInfoDto;
 import ru.pulsecore.app.player.application.player.PlayerSearchService;
-import ru.pulsecore.app.player.application.subscription.SubscriptionQueryService;
 import ru.pulsecore.app.shared.dto.response.PlayerData;
-import ru.pulsecore.app.shared.dto.response.SubscriptionStatusResponse;
 import ru.pulsecore.app.shared.api.player.PlayerTournamentClient;
 
 import java.util.List;
@@ -23,7 +20,6 @@ import java.util.UUID;
 public class TournamentPlayerClientImpl implements PlayerTournamentClient {
 
 
-    private final SubscriptionQueryService subscriptionQueryService;
     private final PlayerSearchService playerSearchService;
 
 
@@ -35,15 +31,6 @@ public class TournamentPlayerClientImpl implements PlayerTournamentClient {
     @Override
     public List<PlayerData> getPlayerDataByIds(Set<UUID> playerIds) {
         return playerSearchService.getPlayersIds(playerIds);
-    }
-
-    @Override
-    public SubscriptionInfoDto getSubscriptionInfo(UUID playerId) {
-        SubscriptionStatusResponse status = subscriptionQueryService.getSubscription(playerId);
-        return SubscriptionInfoDto.builder()
-                .active(status.activeNow())
-                .expiresAt(status.expiresAt())
-                .build();
     }
 
     @Override

@@ -18,5 +18,8 @@ public record PlayerData(
         String liveSelectedHalls,
         LocalDateTime lastLoginAt,
         City city,
-        LocalDate earningsStartDate
-) {}
+        LocalDate earningsStartDate,
+        LocalDate leaderboardPeriodStart,
+        LocalDate leaderboardPeriodEnd
+) {
+}

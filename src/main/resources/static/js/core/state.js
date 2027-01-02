@@ -4,7 +4,11 @@ export const state = {
     isAdmin: false,
     primaryLeague: 'A',
     editingTournamentResultId: null,
+
     currentPeriod: 'week',
+    leaderboardPeriodStart: '',
+    leaderboardPeriodEnd: '',
+
     currentSumPage: 0,
     selectedHalls: [],
     hallsDate: new Date().toISOString().split('T')[0]

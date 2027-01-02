@@ -11,12 +11,20 @@ public class CacheNames {
     public static class Leaderboard {
         public final String TOP_ALL = "top-all";
         public final String TOP_LEAGUE = "top-league";
+        public final String TOP_CUSTOM = "top-custom";
+        public final String TOP_CUSTOM_LEAGUE = "top-custom-league";
 
         public final String KEY_PERIOD_CITY =
                 "#period + ':' + (#city != null ? #city.name() : 'ALL')";
 
         public final String KEY_PERIOD_LEAGUE_CITY =
                 "#period + ':' + #league + ':' + (#city != null ? #city.name() : 'ALL')";
+
+        public final String KEY_CUSTOM_CITY =
+                "#start + ':' + #end + ':' + (#city != null ? #city.name() : 'ALL')";
+
+        public final String KEY_CUSTOM_LEAGUE_CITY =
+                "#start + ':' + #end + ':' + #league + ':' + (#city != null ? #city.name() : 'ALL')";
     }
 
     @UtilityClass
